@@ -56,6 +56,7 @@ class Renderer(private val ctx: Context, private val prefs: Prefs) {
     val frameMs: Float get() = ema
     val lodLevel: Int get() = lod
     private val scenes = Scenes(ctx, prefs)
+    private var warmBmp: Bitmap? = null
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = Typeface.MONOSPACE; textAlign = Paint.Align.CENTER }
     private val glowPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val bgPaint = Paint()
@@ -283,52 +284,36 @@ class Renderer(private val ctx: Context, private val prefs: Prefs) {
         // ASCII-режим: сцена рисуется в маленькую картинку, затем превращается в символы
         val asc: Canvas? = if (ascii.active(home == 8 || (pair && lockSc == 8))) ascii.begin(w, h) else null
         val c: Canvas = asc ?: cOut
-                if (lockSc != home && prog < 0.999f) {
+        if (lockSc != home && prog < 0.999f) {
             val kk = k.coerceIn(0f, 1f)
-            val st = prefs.pairStyle
-            // Раньше здесь рисовались ДВЕ полноэкранные сцены, каждая в своём saveLayerAlpha.
-            // Два offscreen-слоя по ~10 МБ на каждый кадр перехода — отсюда дёрганая анимация.
-            // Теперь рабочая сцена рисуется как есть (без слоя), а блокировка ложится поверх с альфой:
-            // композит получается тот же самый — a*lock + (1-a)*home, — но слой ровно один.
+            val style = prefs.pairStyle
+            // Draw the home scene once, then composite the lock scene over it.
             c.drawColor(Color.BLACK)
-            if (st == 1) {
+            if (style == 1) {
                 c.save()
                 val z = 0.9f + 0.1f * kk
                 c.scale(z, z, w / 2f, h / 2f)
                 layer(c, w, h, vt, home, sc, cx, cy, col, 1f)
                 c.restore()
-            } else layer(c, w, h, vt, home, sc, cx, cy, col, 1f)
+            } else {
+                layer(c, w, h, vt, home, sc, cx, cy, col, 1f)
+            }
             if (kk < 0.999f) {
                 c.save()
-                when (st) {
+                when (style) {
                     1 -> c.scale(1f + 0.35f * kk, 1f + 0.35f * kk, w / 2f, h / 2f)
                     2 -> c.translate(0f, -h * 0.22f * kk)
                 }
                 layer(c, w, h, vt, lockSc, sc, cx, cy, lcol, 1f - kk)
                 c.restore()
-                if (st == 3) {
-                    val fl = sin(Math.PI * kk).toFloat() * 0.55f
-                    if (fl > 0.01f) c.drawColor(((fl * 255f).toInt() shl 24) or 0x00FFFFFF)
+                if (style == 3) {
+                    val flash = sin(Math.PI * kk).toFloat() * 0.55f
+                    if (flash > 0.01f) c.drawColor(((flash * 255f).toInt() shl 24) or 0x00FFFFFF)
                 }
             }
-        } else layer(c, w, h, vt, home, sc, cx, cy, colNow, 1f)
-            else {
-                val kk = k.coerceIn(0f, 1f)
-                val st = prefs.pairStyle
-                c.save()
-                when (st) { 1 -> c.scale(1f + 0.35f * kk, 1f + 0.35f * kk, w / 2f, h / 2f); 2 -> c.translate(0f, -h * 0.22f * kk) }
-                layer(c, w, h, vt, lockSc, sc, cx, cy, lcol, 1f - kk)
-                c.restore()
-                c.save()
-                when (st) { 1 -> { val z = 0.8f + 0.2f * kk; c.scale(z, z, w / 2f, h / 2f) }; 2 -> c.translate(0f, h * 0.12f * (1f - kk)) }
-                layer(c, w, h, vt, home, sc, cx, cy, col, kk)
-                c.restore()
-                if (st == 3) {
-                    val fl = sin(Math.PI * kk).toFloat() * 0.55f
-                    if (fl > 0.01f) c.drawColor(((fl * 255f).toInt() shl 24) or 0x00FFFFFF)
-                }
-            }
-        } else layer(c, w, h, vt, home, sc, cx, cy, colNow, 1f)
+        } else {
+            layer(c, w, h, vt, home, sc, cx, cy, colNow, 1f)
+        }
         if (showBrush && prefs.brushOn) {
             val js = prefs.brushJson
             if (js != neonSrc) { neon.load(js); neonSrc = js }
@@ -347,32 +332,38 @@ class Renderer(private val ctx: Context, private val prefs: Prefs) {
 
     private fun layer(c: Canvas, w: Float, h: Float, t: Float, scene: Int, sc: Float, cx: Float, cy: Float, col: Int, alpha: Float) {
         val a = (alpha * 255f).toInt()
-        if (a <= 2) return                       // почти прозрачный слой не рисуем вовсе
+        if (a <= 2) return
         val layered = a < 254
-        if (layered) c.saveLayerAlpha(null, a)
+        if (layered) {
+            c.saveLayerAlpha(null, a)
             c.save()
-            // ASCII-картинка привязывается к сетке символов: при перемещении она не «дрожит»
+            // Keep ASCII artwork aligned to its character grid while moving the scene.
             val cell = if (scene == 8) ascii.cellSize(w) else 0f
-            val ddx = cx - w / 2; val ddy = cy - h * 0.46f
-            c.translate(if (cell > 0f) Math.round(ddx / cell) * cell else ddx, if (cell > 0f) Math.round(ddy / (cell * 1.75f)) * cell * 1.75f else ddy)
+            val ddx = cx - w / 2f
+            val ddy = cy - h * 0.46f
+            c.translate(
+                if (cell > 0f) Math.round(ddx / cell) * cell else ddx,
+                if (cell > 0f) Math.round(ddy / (cell * 1.75f)) * cell * 1.75f else ddy
+            )
             c.scale(sc, sc, cx, cy)
             scenes.draw(scene, c, w, h, t, 0.46f)
             c.restore()
             if (prefs.bg > 0) background(c, w, h, col, t, false)
+            c.restore()
         } else {
             val sl = slotA
             if (sl != null) {
                 background(c, w, h, col, t, true)
-                val s = sc.coerceAtMost(2f)
-                val b = slotB
-                if (b == null) shape(c, sl, cx, cy, w * 0.84f * s, h * 0.8f * s, t, 0, col)
-                else {
-                    shape(c, sl, cx - w * 0.23f, cy, w * 0.46f * s, h * 0.8f * s, t, 0, col)
-                    shape(c, b, cx + w * 0.23f, cy, w * 0.46f * s, h * 0.8f * s, t, 1, col)
+                val scale = sc.coerceAtMost(2f)
+                val second = slotB
+                if (second == null) {
+                    shape(c, sl, cx, cy, w * 0.84f * scale, h * 0.8f * scale, t, 0, col)
+                } else {
+                    shape(c, sl, cx - w * 0.23f, cy, w * 0.46f * scale, h * 0.8f * scale, t, 0, col)
+                    shape(c, second, cx + w * 0.23f, cy, w * 0.46f * scale, h * 0.8f * scale, t, 1, col)
                 }
             }
         }
-        if (layered) c.restore()
     }
 
     private fun ripples(c: Canvas, w: Float, h: Float, col: Int) {
@@ -651,6 +642,15 @@ class Renderer(private val ctx: Context, private val prefs: Prefs) {
         anyGyro = false
         if (l.isEmpty()) return
         for (wd in l) { if (wd.gyro > 0f) anyGyro = true; one(c, w, h, t, wd) }
+    }
+
+    /** Draw one configured widget into an AppWidget bitmap without rendering the wallpaper. */
+    fun drawSingleWidget(c: Canvas, w: Float, h: Float, t: Float, wd: Wdg) {
+        tickTime()
+        pairOn = false
+        scrK = 1f
+        anyGyro = wd.gyro > 0f
+        one(c, w, h, t, wd)
     }
 
     private fun plateSize(wd: Wdg, u: Float) {
