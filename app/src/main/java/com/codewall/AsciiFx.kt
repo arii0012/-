@@ -227,7 +227,7 @@ half4 main(float2 fc) {
         if (sh == null) { sh = RuntimeShader(AGSL); shader = sh }
         val at = atlas(ceil(cw).toInt(), ceil(chh).toInt())
         var ash = atlasSh
-        if (ash == null || ash.bitmap !== at) {
+        if (ash == null) {
             ash = BitmapShader(at, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP)
             // атлас совпадает с ячейкой один к одному — сглаживание только размывало бы глиф
             ash.setFilterMode(BitmapShader.FILTER_MODE_NEAREST)
