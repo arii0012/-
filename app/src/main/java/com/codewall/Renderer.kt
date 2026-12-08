@@ -644,15 +644,6 @@ class Renderer(private val ctx: Context, private val prefs: Prefs) {
         for (wd in l) { if (wd.gyro > 0f) anyGyro = true; one(c, w, h, t, wd) }
     }
 
-    /** Draw one configured widget into an AppWidget bitmap without rendering the wallpaper. */
-    fun drawSingleWidget(c: Canvas, w: Float, h: Float, t: Float, wd: Wdg) {
-        tickTime()
-        pairOn = false
-        scrK = 1f
-        anyGyro = wd.gyro > 0f
-        one(c, w, h, t, wd)
-    }
-
     private fun plateSize(wd: Wdg, u: Float) {
         var hw = u * 2.4f; var hh2 = u * 0.9f
         when (wd.type) {
@@ -1086,6 +1077,7 @@ class Renderer(private val ctx: Context, private val prefs: Prefs) {
         val k = min(w * 0.46f / max(pz[0], 1f), h * 0.46f / max(pz[1], 1f)).coerceIn(0.2f, 9f)
         wd.size = k
         pairOn = false; scrK = 1f
+        anyGyro = wd.gyro > 0f
         one(c, w, h, t, wd)
     }
 
