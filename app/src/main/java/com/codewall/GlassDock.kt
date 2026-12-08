@@ -15,7 +15,7 @@ import kotlin.math.abs
 import kotlin.math.min
 
 /** Простая пружина: значение x тянется к target с затуханием. Шаг считается по реальному времени кадра. */
-private class DockDockSpring(var x: Float, var target: Float = x, private val k: Float = 380f, private val c: Float = 24f) {
+private class DockSpring(var x: Float, var target: Float = x, private val k: Float = 380f, private val c: Float = 24f) {
     var v = 0f
     fun step(dt: Float) {
         val d = min(dt, 0.033f)
