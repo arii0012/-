@@ -63,3 +63,5 @@ jobs:
         with:
           name: poipaper
           path: dist/poipaper.apk
+
+# Rebuild after Kotlin compiler fixes.
