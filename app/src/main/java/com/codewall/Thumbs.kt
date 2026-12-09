@@ -94,9 +94,16 @@ object Gallery {
             for (t in Themes.ALL) {
                 if (a.isFinishing) return@Thread
                 try {
-                    val bmp = Thumbs.render(a, "t:" + t.name, 200, 360, Thumbs.timeFor(t.scene)) { tp -> Themes.apply(tp, t) }
-                    a.runOnUiThread { views[t.name]?.setImageBitmap(bmp) }
-                } catch (e: Exception) { }
+                    val bmp = Thumbs.render(a, "t:" + t.name, 160, 280, Thumbs.timeFor(t.scene)) { tp ->
+                        try { Themes.apply(tp, t) } catch (_: Exception) {}
+                        tp.skin = tp.skin.coerceIn(0, Skin.COUNT - 1)
+                    }
+                    a.runOnUiThread {
+                        try { views[t.name]?.setImageBitmap(bmp) } catch (_: Exception) {}
+                    }
+                } catch (e: Throwable) {
+                    CrashLog.add(a, "Тема-превью: " + t.name, e)
+                }
             }
         }.start()
     }

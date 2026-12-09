@@ -63,7 +63,7 @@ object Themes {
         }
         p.stamp = System.currentTimeMillis()
         if (p.skinWithTheme && t.skin >= 0 && (p.skin != t.skin || p.accentCustom != 0)) {
-            p.skin = t.skin; p.accentCustom = 0
+            p.skin = t.skin.coerceIn(0, Skin.COUNT - 1); p.accentCustom = 0
             return true
         }
         return false

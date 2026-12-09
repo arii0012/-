@@ -11,8 +11,8 @@ android {
         applicationId = "com.codewall"
         minSdk = 26
         targetSdk = 34
-        versionCode = 62
-        versionName = "6.1.1-fix-panel2"
+        versionCode = 63
+        versionName = "6.2-user-fixes"
     }
 
     compileOptions {

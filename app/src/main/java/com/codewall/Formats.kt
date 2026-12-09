@@ -116,24 +116,35 @@ object Formats {
         return parseShape(o)
     }
 
-    fun buildPoa(p: Prefs, shapeName: String, shape: Mask?, name: String, author: String, category: String, desc: String): String {
+    fun buildPoa(
+        p: Prefs, shapeName: String, shape: Mask?, name: String, author: String, category: String, desc: String,
+        withShape: Boolean = true, withSettings: Boolean = true, withWidgets: Boolean = true, withScene: Boolean = true
+    ): String {
         val o = JSONObject(); o.put("format", "poa"); o.put("v", 1)
         o.put("name", name.take(32)); o.put("author", author.take(24)); o.put("category", category); o.put("description", desc.take(120))
-        if (shape != null && (p.scene == 0 || (p.scene == 2 && p.target == 1))) o.put("shape", shapeJson(shapeName, shape))
-        val s = JSONObject()
-        s.put("color", p.colorInt); s.put("rainbow", p.rainbow); s.put("mode", p.mode)
-        s.put("speed", p.speed.toDouble()); s.put("depth", p.depth.toDouble()); s.put("scale", p.scale.toDouble())
-        s.put("lineW", p.lineW.toDouble()); s.put("glow", p.glow); s.put("bg", p.bg)
-        s.put("x", p.posX.toDouble()); s.put("y", p.posY.toDouble())
-        o.put("settings", s)
-        val wl = JSONObject(); wl.put("list", JSONArray(p.wJson)); o.put("widgets", wl)
-        val sc = JSONObject()
-        sc.put("type", p.scene); sc.put("target", p.target); sc.put("density", p.density.toDouble())
-        val wa = JSONArray(); for (w in p.words.split(',').map { it.trim() }.filter { it.isNotEmpty() }.take(14)) wa.put(w.take(18))
-        sc.put("words", wa); sc.put("message", p.message.take(120)); sc.put("label", p.label.take(14))
-        if (p.modelId.startsWith("m:")) sc.put("model", (p.modelId.substring(2).toIntOrNull() ?: 0).coerceIn(0, 29))
-        sc.put("modelStyle", p.modelStyle)
-        o.put("scene", sc)
+        if (withShape && shape != null && (p.scene == 0 || (p.scene == 2 && p.target == 1))) o.put("shape", shapeJson(shapeName, shape))
+        if (withSettings) {
+            val s = JSONObject()
+            s.put("color", p.colorInt); s.put("rainbow", p.rainbow); s.put("mode", p.mode)
+            s.put("speed", p.speed.toDouble()); s.put("depth", p.depth.toDouble()); s.put("scale", p.scale.toDouble())
+            s.put("lineW", p.lineW.toDouble()); s.put("glow", p.glow); s.put("bg", p.bg)
+            s.put("x", p.posX.toDouble()); s.put("y", p.posY.toDouble())
+            if (p.multiColor) { s.put("color2", p.color2); s.put("color3", p.color3); s.put("multiColor", true) }
+            s.put("shapeSpin", p.shapeSpin.toDouble())
+            o.put("settings", s)
+        }
+        if (withWidgets) {
+            val wl = JSONObject(); wl.put("list", JSONArray(p.wJson)); o.put("widgets", wl)
+        }
+        if (withScene) {
+            val sc = JSONObject()
+            sc.put("type", p.scene); sc.put("target", p.target); sc.put("density", p.density.toDouble())
+            val wa = JSONArray(); for (w in p.words.split(',').map { it.trim() }.filter { it.isNotEmpty() }.take(14)) wa.put(w.take(18))
+            sc.put("words", wa); sc.put("message", p.message.take(120)); sc.put("label", p.label.take(14))
+            if (p.modelId.startsWith("m:")) sc.put("model", (p.modelId.substring(2).toIntOrNull() ?: 0).coerceIn(0, 29))
+            sc.put("modelStyle", p.modelStyle)
+            o.put("scene", sc)
+        }
         val plain = JSONObject(o.toString())
         o.put("sum", Crypto.sha256(canon(plain)))
         return o.toString()

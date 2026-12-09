@@ -307,6 +307,8 @@ class Renderer(private val ctx: Context, private val prefs: Prefs) {
             val ddx = cx - w / 2; val ddy = cy - h * 0.46f
             c.translate(if (cell > 0f) Math.round(ddx / cell) * cell else ddx, if (cell > 0f) Math.round(ddy / (cell * 1.75f)) * cell * 1.75f else ddy)
             c.scale(sc, sc, cx, cy)
+            val spin = prefs.shapeSpin
+            if (spin > 0.5f && scene != 8) c.rotate((t * spin) % 360f, w / 2f, h * 0.46f)
             scenes.draw(scene, c, w, h, t, 0.46f)
             c.restore()
             if (prefs.bg > 0) background(c, w, h, col, t, false)
@@ -316,11 +318,23 @@ class Renderer(private val ctx: Context, private val prefs: Prefs) {
                 background(c, w, h, col, t, true)
                 val s = sc.coerceAtMost(2f)
                 val b = slotB
-                if (b == null) shape(c, sl, cx, cy, w * 0.84f * s, h * 0.8f * s, t, 0, col)
-                else {
-                    shape(c, sl, cx - w * 0.23f, cy, w * 0.46f * s, h * 0.8f * s, t, 0, col)
-                    shape(c, b, cx + w * 0.23f, cy, w * 0.46f * s, h * 0.8f * s, t, 1, col)
+                val spin = prefs.shapeSpin
+                if (spin > 0.5f) {
+                    c.save()
+                    c.rotate((t * spin) % 360f, cx, cy)
                 }
+                // мульти-цвет: лёгкая подмена оттенка
+                val drawCol = if (prefs.multiColor && prefs.color2 != 0) {
+                    val u = ((sin(t * 1.7f) * 0.5f + 0.5f))
+                    lerpCol(col, prefs.color2, u)
+                } else col
+                if (b == null) shape(c, sl, cx, cy, w * 0.84f * s, h * 0.8f * s, t, 0, drawCol)
+                else {
+                    shape(c, sl, cx - w * 0.23f, cy, w * 0.46f * s, h * 0.8f * s, t, 0, drawCol)
+                    val c3 = if (prefs.multiColor && prefs.color3 != 0) prefs.color3 else drawCol
+                    shape(c, b, cx + w * 0.23f, cy, w * 0.46f * s, h * 0.8f * s, t, 1, c3)
+                }
+                if (spin > 0.5f) c.restore()
             }
         }
         if (a < 255) c.restore()

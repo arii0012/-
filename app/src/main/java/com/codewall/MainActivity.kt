@@ -644,7 +644,7 @@ class MainActivity : Activity() {
         if (sub != 3) r.setLocked(false, false)
         when (sub) {
             0 -> { dsScene(a); dsFigures(a); dsFine(a) }
-            1 -> { dsColor(a); dsMotion(a); dsFx(a); dsBrush(a); if (p.scene != 8) asciiUi(a) }
+            1 -> { dsColor(a); dsMotion(a); dsSpinAndColors(a); dsFx(a); dsBrush(a); if (p.scene != 8) asciiUi(a) }
             2 -> { dsPlace(a); dsNight(a); dsBattery(a); dsGestures(a) }
             3 -> dsPair(a)
             else -> dsCharacters(a)
@@ -703,7 +703,47 @@ class MainActivity : Activity() {
     }
 
     private fun dsScene(a: LinearLayout) {
-        Gallery.scenes(this, ui, a, p) { p.tutSteps = p.tutSteps or 2; fillDesign(a) }
+        // Группы сцен: Космос / Фигуры / ASCII+Герои / Стандарт / Остальное
+        ui.section(a, "Космос", p.scene in listOf(1, 4, 5),
+            "Чёрная дыра, планета и галактика — в одной ветке.").let { c ->
+            ui.chips(c, listOf("Чёрная дыра", "Планета", "Галактика"),
+                when (p.scene) { 1 -> 0; 4 -> 1; 5 -> 2; else -> -1 }) { i ->
+                p.scene = listOf(1, 4, 5)[i]; p.tutSteps = p.tutSteps or 2; fillDesign(a)
+            }
+        }
+        ui.section(a, "Код-фигура и эффекты", p.scene in listOf(0, 2, 3, 6, 7)).let { c ->
+            ui.chips(c, listOf("Код-фигура", "Подарок", "Сердце", "Матрица", "3D"),
+                when (p.scene) { 0 -> 0; 2 -> 1; 3 -> 2; 6 -> 3; 7 -> 4; else -> -1 }) { i ->
+                p.scene = listOf(0, 2, 3, 6, 7)[i]; p.tutSteps = p.tutSteps or 2; fillDesign(a)
+            }
+        }
+        ui.section(a, "ASCII / Герои", p.scene == 8,
+            "ASCII-фото и пресеты персонажей (вкладка «Герои»).").let { c ->
+            ui.chips(c, listOf("ASCII-фото", "Открыть героев"), if (p.scene == 8) 0 else -1) { i ->
+                if (i == 0) { p.scene = 8; p.tutSteps = p.tutSteps or 2; fillDesign(a) }
+                else { sub = 4; fillDesign(a) }
+            }
+        }
+        ui.section(a, "Стандарт (фото/видео)", p.mediaMode > 0,
+            "Обычные обои из своего фото. Видео как живые — в следующих обновлениях.").let { c ->
+            ui.chips(c, listOf("Выкл", "Своё фото как обои"), p.mediaMode.coerceIn(0, 1)) { i ->
+                p.mediaMode = i
+                if (i == 1) {
+                    p.scene = 8 // reuse ascii photo pipeline without forced ascii
+                    p.asciiOn = false
+                    val intent = Intent(Intent.ACTION_OPEN_DOCUMENT)
+                    intent.addCategory(Intent.CATEGORY_OPENABLE)
+                    intent.type = "image/*"
+                    startActivityForResult(intent, 10)
+                }
+                fillDesign(a)
+            }
+            ui.note(c, "Фото: тот же импорт, что ASCII-фото. Для «просто картинки» выключи ASCII-фильтр в стиле.")
+        }
+        // старая сетка миниатюр тоже доступна
+        ui.section(a, "Все сцены (миниатюры)", false).let { c ->
+            Gallery.scenes(this, ui, c, p) { p.tutSteps = p.tutSteps or 2; fillDesign(a) }
+        }
         if (p.scene == 0) return
         ui.section(a, "Скорость и параметры").let {
             ui.slider(it, "скорость", 0.3f, 2.5f, p.speed) { v -> p.speed = v }
@@ -883,10 +923,15 @@ class MainActivity : Activity() {
                 if (dest == 1 && p.shapeB.isNotEmpty()) ui.btn(it, "УБРАТЬ ФИГУРУ 2", false) { p.shapeB = ""; fillDesign(a) }
             }
             if (p.scene == 0 || p.target == 1) {
-                ui.seg(it, listOf("Классика", "Новые", "Конструктор"), fsub) { i -> fsub = i; fillDesign(a) }
+                // «Новые» влиты в «Классику»; отдельная вкладка — только конструктор
+                if (fsub > 1) fsub = 0
+                ui.seg(it, listOf("Классика", "Конструктор"), if (fsub > 0) 1 else 0) { i -> fsub = if (i == 0) 0 else 2; fillDesign(a) }
                 when (fsub) {
-                    0 -> flipGrid(it, a, Shapes.NAMES.mapIndexed { i, n -> n to "b:$i" }, "?")
-                    1 -> flipGrid(it, a, ShapeGen.PRESETS.map { pr -> pr.first to ("g:" + pr.second) }, "✦")
+                    0 -> {
+                        flipGrid(it, a, Shapes.NAMES.mapIndexed { i, n -> n to "b:$i" }, "?")
+                        ui.note(it, "Ещё фигуры")
+                        flipGrid(it, a, ShapeGen.PRESETS.map { pr -> pr.first to ("g:" + pr.second) }, "✦")
+                    }
                     else -> constructorUi(it, a)
                 }
             }
@@ -1123,6 +1168,19 @@ class MainActivity : Activity() {
             spacer(it, 8)
             ui.btn(it, "ДВИГАТЬ ПАЛЬЦЕМ НА ЭКРАНЕ", true) { startActivity(Intent(this, LayoutActivity::class.java)) }
             ui.btn(it, "СБРОСИТЬ ПОЛОЖЕНИЕ", false) { p.posX = 0.5f; p.posY = 0.46f; p.scale = 1f; fillDesign(a) }
+        }
+    }
+
+    private fun dsSpinAndColors(a: LinearLayout) {
+        ui.section(a, "Вращение и цвета", false,
+            "Вращение действует на код-фигуру и 3D. Мульти-цвет — до 3 цветов с переливом.").let { c ->
+            ui.slider(c, "вращение фигуры", 0f, 120f, p.shapeSpin, { v -> if (v < 1f) "выкл" else "" + v.toInt() + "°/с" }) { v -> p.shapeSpin = v }
+            ui.toggle(c, "Несколько цветов", p.multiColor) { v -> p.multiColor = v; fillDesign(a) }
+            if (p.multiColor) {
+                ui.note(c, "Цвет 1 — основной (сфера выше). Цвет 2 и 3:")
+                ui.swatches(c, Prefs.PALETTE, Prefs.PALETTE.indexOf(p.color2).let { if (it < 0) 0 else it }) { i -> p.color2 = Prefs.PALETTE[i] }
+                ui.swatches(c, Prefs.PALETTE2, Prefs.PALETTE2.indexOf(p.color3).let { if (it < 0) 0 else it }) { i -> p.color3 = Prefs.PALETTE2[i] }
+            }
         }
     }
 
@@ -1473,17 +1531,39 @@ class MainActivity : Activity() {
 
     // ================= ТЕМЫ =================
     private fun pageThemes() {
-        previewCard(0.22f)
-        val a = vbox()
-        ui.seg(content, listOf("Обои", "Сборки", "Приложение"), tsub) { i -> tsub = i; fillThemes(a) }
-        content.addView(a)
-        fillThemes(a)
+        try {
+            previewCard(0.22f)
+            val a = vbox()
+            ui.seg(content, listOf("Обои", "Сборки", "Приложение"), tsub.coerceIn(0, 2)) { i -> tsub = i; fillThemes(a) }
+            content.addView(a)
+            fillThemes(a)
+        } catch (e: Throwable) {
+            CrashLog.add(this, "Темы", e)
+            ui.toast("Темы: ошибка, см. лог")
+        }
     }
 
     private fun fillThemes(a: LinearLayout) {
         a.removeAllViews()
-        when (tsub) {
-            0 -> Gallery.themes(this, ui, a, p) { changed -> if (changed) recreate() else pv?.invalidate() }
+        when (tsub.coerceIn(0, 2)) {
+            0 -> try {
+                Gallery.themes(this, ui, a, p) { changed -> if (changed) recreate() else pv?.invalidate() }
+            } catch (e: Throwable) {
+                CrashLog.add(this, "Галерея тем", e)
+                ui.note(a, "Не удалось показать превью тем. Можно выбрать тему без картинки.")
+                for (th in Themes.ALL) {
+                    ui.btn(a, th.name, false) {
+                        try {
+                            val changed = Themes.apply(p, th)
+                            ui.toast(th.name)
+                            if (changed) recreate() else { r.reload(); pv?.invalidate() }
+                        } catch (ex: Throwable) {
+                            CrashLog.add(this, "Применить тему", ex)
+                            ui.toast("Тема не применилась")
+                        }
+                    }
+                }
+            }
             1 -> {
                 val list = Presets.list(this)
                 ui.section(a, "Мои сборки").let { c ->
@@ -1691,37 +1771,21 @@ class MainActivity : Activity() {
                 }
             }
         }
-        // Одноразовая кнопка «Найти альтушку»
-        if (!p.altUsed) {
-            ui.card(content, "", "✨  Найти альтушку").let { c ->
-                val note = TextView(this)
-                note.text = "Сработает только один раз. Откроется Дайвинчик в Telegram (или браузер)."
-                note.setTextColor(ui.DIM)
-                note.textSize = 13f
-                note.setPadding(0, 0, 0, ui.dp(8))
-                c.addView(note)
-                ui.btn(c, "НАЙТИ АЛЬТУШКУ", true) {
-                    p.altUsed = true
-                    try {
-                        startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("tg://resolve?domain=daivinchik")))
-                    } catch (_: Exception) {
-                        try {
-                            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://t.me/daivinchik")))
-                        } catch (_: Exception) {
-                            ui.toast("Не удалось открыть ссылку")
-                        }
-                    }
-                    showTab(4)
+        // «Найти альтушку» → Google / сайт знакомств
+        ui.card(content, "", "✨  Найти альтушку").let { c ->
+            val note = TextView(this)
+            note.text = "Откроет Google с поиском сайтов знакомств. Можно нажимать снова."
+            note.setTextColor(ui.DIM)
+            note.textSize = 13f
+            note.setPadding(0, 0, 0, ui.dp(8))
+            c.addView(note)
+            ui.btn(c, "НАЙТИ АЛЬТУШКУ", true) {
+                try {
+                    val q = Uri.encode("сайт знакомств")
+                    startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.google.com/search?q=" + q)))
+                } catch (_: Exception) {
+                    ui.toast("Не удалось открыть браузер")
                 }
-            }
-        } else {
-            ui.card(content, "", "✨  Найти альтушку").let { c ->
-                val note = TextView(this)
-                note.text = "Попытка использована"
-                note.setTextColor(ui.DIM)
-                note.textSize = 14f
-                note.gravity = Gravity.CENTER
-                c.addView(note)
             }
         }
         ui.card(content, "", Lang.t("diagnostics")).let {
@@ -1754,14 +1818,27 @@ class MainActivity : Activity() {
     }
 
     private fun exportPoa() {
-        ui.prompt("Название пака", "например: Неоновая планета", "") { name ->
-            if (name.isNotEmpty()) {
-                AlertDialog.Builder(this).setTitle("Категория").setItems(Formats.CATEGORIES.toTypedArray()) { _, w ->
-                    pendingBytes = Formats.buildPoa(p, Shapes.nameOf(p.shapeA), Shapes.resolve(this, p.shapeA), name, p.author, Formats.CATEGORIES[w], "").toByteArray(Charsets.UTF_8)
-                    createDoc("$name.poa")
-                }.show()
+        val labels = arrayOf("Фигура", "Цвета и стиль", "Сцена", "Виджеты")
+        val checked = booleanArrayOf(true, true, true, true)
+        AlertDialog.Builder(this)
+            .setTitle("Что экспортировать?")
+            .setMultiChoiceItems(labels, checked) { _, which, isChecked -> checked[which] = isChecked }
+            .setPositiveButton("ДАЛЕЕ") { _, _ ->
+                if (!checked.any { it }) { ui.toast("Выбери хотя бы один пункт"); return@setPositiveButton }
+                ui.prompt("Название пака", "например: Неоновая планета", "") { name ->
+                    if (name.isNotEmpty()) {
+                        AlertDialog.Builder(this).setTitle("Категория").setItems(Formats.CATEGORIES.toTypedArray()) { _, w ->
+                            pendingBytes = Formats.buildPoa(
+                                p, Shapes.nameOf(p.shapeA), Shapes.resolve(this, p.shapeA), name, p.author, Formats.CATEGORIES[w], "",
+                                withShape = checked[0], withSettings = checked[1], withScene = checked[2], withWidgets = checked[3]
+                            ).toByteArray(Charsets.UTF_8)
+                            createDoc("$name.poa")
+                        }.show()
+                    }
+                }
             }
-        }
+            .setNegativeButton("Отмена", null)
+            .show()
     }
 
     private fun importFile(uri: Uri) {

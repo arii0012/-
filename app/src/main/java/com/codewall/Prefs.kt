@@ -166,6 +166,15 @@ class Prefs(ctx: Context, name: String = "cfg") {
     var altUsed: Boolean get() = sb("altUsed", false); set(v) = pb("altUsed", v)
     /** Использовать свой .ttf/.otf для интерфейса */
     var useCustomFont: Boolean get() = sb("useCustomFont", false); set(v) = pb("useCustomFont", v)
+    /** Вращение фигуры/сцены (град/сек), 0 = выкл */
+    var shapeSpin: Float get() = sf("shapeSpin", 0f); set(v) = pf("shapeSpin", v)
+    /** Доп. цвета (мульти-палитра), 0 = не задан */
+    var color2: Int get() = si("color2", 0); set(v) = pi("color2", v)
+    var color3: Int get() = si("color3", 0); set(v) = pi("color3", v)
+    var multiColor: Boolean get() = sb("multiColor", false); set(v) = pb("multiColor", v)
+    /** Стандарт: 0=нет, 1=фото, 2=видео путь в mediaPath */
+    var mediaMode: Int get() = si("mediaMode", 0); set(v) = pi("mediaMode", v)
+    var mediaPath: String get() = ss("mediaPath", ""); set(v) = ps("mediaPath", v)
     // автосмена сборок
     var shuffle: Int get() = si("shuffle", 0); set(v) = pi("shuffle", v)
     var shuffleAt: Long get() = sp.getLong("shuffleAt", 0); set(v) { sp.edit().putLong("shuffleAt", v).apply() }

@@ -1,5 +1,11 @@
 name: Build APK
-on: [push, workflow_dispatch]
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -8,58 +14,50 @@ jobs:
 
       - name: Unpack app archive
         run: |
-          Z=$(ls PoiPaper*.zip 2>/dev/null | sort -V | tail -n 1 || true)
+          Z=$(ls PoiPaper*.zip poipaper*.zip 2>/dev/null | sort -V | tail -n 1 || true)
           if [ -n "$Z" ]; then
             echo "Архив: $Z"
             rm -rf app/src
-            rm -f *.kt AndroidManifest.xml colors.xml strings.xml wallpaper.xml ic_avatar.xml ic_fg.xml ic_launcher.xml
             unzip -oq "$Z"
-          fi
-
-      - name: Ensure app build file exists
-        run: |
-          if [ ! -f app/build.gradle.kts ]; then
-            echo "app/build.gradle.kts не найден, создаю стандартный"
-            mkdir -p app
-            cat > app/build.gradle.kts <<'GRADLE'
-          plugins {
-              id("com.android.application")
-              id("org.jetbrains.kotlin.android")
-          }
-          android {
-              namespace = "com.codewall"
-              compileSdk = 34
-              defaultConfig {
-                  applicationId = "com.codewall"
-                  minSdk = 26
-                  targetSdk = 34
-                  versionCode = 13
-                  versionName = "4.1-real-widgets"
-              }
-              compileOptions {
-                  sourceCompatibility = JavaVersion.VERSION_17
-                  targetCompatibility = JavaVersion.VERSION_17
-              }
-              kotlinOptions { jvmTarget = "17" }
-          }
-          GRADLE
           fi
 
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v3
         with: { gradle-version: "8.9" }
-      - run: gradle assembleDebug
+
+      - name: Build
+        run: gradle assembleDebug
 
       - name: Name the APK poipaper.apk
+        id: apk
         run: |
           APK=$(find app/build/outputs/apk -name '*.apk' | head -n 1)
           echo "Найден: $APK"
           mkdir -p dist
           cp "$APK" dist/poipaper.apk
+          VER=$(grep versionName app/build.gradle.kts | head -1 | sed 's/.*"\(.*\)".*/\1/')
+          CODE=$(grep versionCode app/build.gradle.kts | head -1 | sed 's/[^0-9]//g')
+          echo "version=$VER" >> $GITHUB_OUTPUT
+          echo "code=$CODE" >> $GITHUB_OUTPUT
           ls -la dist
 
       - uses: actions/upload-artifact@v4
         with:
           name: poipaper
           path: dist/poipaper.apk
+
+      - name: Create GitHub Release
+        if: success()
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.apk.outputs.code }}-${{ steps.apk.outputs.version }}
+          name: PoiPaper ${{ steps.apk.outputs.version }}
+          body: |
+            Автосборка после успешного `assembleDebug`.
+            APK: `poipaper.apk`
+          files: dist/poipaper.apk
+          fail_on_unmatched_files: false
+          generate_release_notes: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

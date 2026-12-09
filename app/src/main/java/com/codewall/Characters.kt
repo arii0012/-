@@ -296,14 +296,21 @@ object Characters {
         p.glow = h.glow
         p.speed = h.speed
         p.depth = h.depth
-        p.rainbow = h.rainbow
+        p.rainbow = h.rainbow || styleIndex == 5
+        // Герои — не «капюшон»: сцена + процедурный пресет фигуры по имени
         if (h.scene in 0..8) p.scene = h.scene
-        // styleIndex 0..6 → лёгкая подстройка modelStyle / ascii
+        val hash = (h.name.hashCode() and 0x7fffffff)
+        val gen = listOf(
+            "g:star:5:45", "g:star:8:50", "g:gear:8:25", "g:petals:5:0", "g:rose:7:0",
+            "g:spiral:5:9", "g:blob:5:55", "g:liss:3:2", "g:cardioid:1:100", "g:koch:3:0",
+            "g:ring:2:12", "g:cross:4:30", "g:poly:6:0", "g:rpoly:5:55", "g:wave:3:25"
+        )
+        if (p.scene == 0) p.shapeA = gen[hash % gen.size]
         when (styleIndex.coerceIn(0, 6)) {
-            4 -> { p.asciiOn = true; p.asciiCols = p.asciiCols.coerceAtLeast(90) }
-            5 -> { p.modelStyle = 2; if (p.scene != 7) { /* hologram look via rainbow */ p.rainbow = true } }
-            6 -> { p.asciiOn = true; p.asciiMode = 1 }
-            else -> p.asciiOn = false
+            4 -> { p.asciiOn = true; p.asciiCols = p.asciiCols.coerceAtLeast(90); p.scene = 8 }
+            5 -> { p.rainbow = true; p.glow = true }
+            6 -> { p.asciiOn = true; p.asciiMode = 1; p.scene = 8 }
+            else -> if (styleIndex != 4 && styleIndex != 6) p.asciiOn = false
         }
         p.stamp = System.currentTimeMillis()
     }
