@@ -1773,7 +1773,7 @@ class MainActivity : Activity() {
             c.addView(hint)
             ui.btn(c, "⬆  " + Lang.t("update_btn").uppercase(), true) {
                 try {
-                    startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/codewall/poipaper/releases")))
+                    startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/arii0012/-/releases")))
                 } catch (e: Exception) {
                     ui.toast("GitHub")
                 }
