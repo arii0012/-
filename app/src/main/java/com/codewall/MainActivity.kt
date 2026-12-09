@@ -669,7 +669,7 @@ class MainActivity : Activity() {
                 row.orientation = LinearLayout.HORIZONTAL
                 row.gravity = Gravity.CENTER_VERTICAL
                 row.setPadding(ui.dp(12), ui.dp(10), ui.dp(12), ui.dp(10))
-                row.background = ui.bg(ui.PANEL2, ui.LINE, 14)
+                row.background = ui.bg(ui.DARK, ui.LINE, 14)
                 val dot = View(this)
                 val g = GradientDrawable()
                 g.shape = GradientDrawable.OVAL
@@ -1135,7 +1135,7 @@ class MainActivity : Activity() {
             ui.chips(it, listOf("Чёрный", "Градиент", "Сетка", "Звёзды", "Дождь"), p.bg) { i -> p.bg = i }
             if (p.scene == 0) ui.chips(it, listOf("Свечение вкл", "Свечение выкл"), if (p.glow) 0 else 1) { i -> p.glow = (i == 0) }
             ui.note(it, "Пост-эффекты (поверх сцены)")
-            ui.chips(it, listOf("Выкл", "Scanlines", "CRT", "Зерно", "Виньетка", "Микс"), p.postFx) { i -> p.postFx = i }
+            twoRows(it, PostFx.NAMES, p.postFx.coerceIn(0, PostFx.NAMES.size - 1)) { i -> p.postFx = i }
             if (p.postFx > 0) ui.slider(it, "сила эффекта", 0.15f, 1f, p.postFxStrength, { v -> pct(v) }) { v -> p.postFxStrength = v }
         }
     }
@@ -1347,7 +1347,7 @@ class MainActivity : Activity() {
         head.orientation = LinearLayout.HORIZONTAL
         head.gravity = Gravity.CENTER_VERTICAL
         head.setPadding(ui.dp(12), ui.dp(12), ui.dp(12), ui.dp(12))
-        head.background = ui.bg(ui.PANEL2, ui.LINE, 14)
+        head.background = ui.bg(ui.DARK, ui.LINE, 14)
         val t = TextView(this)
         val safeCur = cur.coerceIn(0, (labels.size - 1).coerceAtLeast(0))
         t.text = title + "  ·  " + (labels.getOrNull(safeCur) ?: "—")

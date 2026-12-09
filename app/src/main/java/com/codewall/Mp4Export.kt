@@ -39,16 +39,34 @@ object Mp4Export {
         if (out.exists()) out.delete()
 
         val mime = MediaFormat.MIMETYPE_VIDEO_AVC
-        val format = MediaFormat.createVideoFormat(mime, w, h).apply {
-            setInteger(MediaFormat.KEY_COLOR_FORMAT, MediaCodecInfo.CodecCapabilities.COLOR_FormatYUV420SemiPlanar)
-            setInteger(MediaFormat.KEY_BIT_RATE, (w * h * f * 0.25f).toInt().coerceIn(400_000, 3_500_000))
-            setInteger(MediaFormat.KEY_FRAME_RATE, f)
-            setInteger(MediaFormat.KEY_I_FRAME_INTERVAL, 1)
+        val bitrate = (w * h * f * 0.25f).toInt().coerceIn(400_000, 3_500_000)
+        val colorFormats = intArrayOf(
+            MediaCodecInfo.CodecCapabilities.COLOR_FormatYUV420SemiPlanar,
+            MediaCodecInfo.CodecCapabilities.COLOR_FormatYUV420Planar,
+            0x7F000789 // COLOR_FormatYUV420Flexible
+        )
+        var codec: MediaCodec? = null
+        var lastErr: Exception? = null
+        for (cf in colorFormats) {
+            try {
+                val format = MediaFormat.createVideoFormat(mime, w, h).apply {
+                    setInteger(MediaFormat.KEY_COLOR_FORMAT, cf)
+                    setInteger(MediaFormat.KEY_BIT_RATE, bitrate)
+                    setInteger(MediaFormat.KEY_FRAME_RATE, f)
+                    setInteger(MediaFormat.KEY_I_FRAME_INTERVAL, 1)
+                }
+                val c = MediaCodec.createEncoderByType(mime)
+                c.configure(format, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE)
+                c.start()
+                codec = c
+                break
+            } catch (e: Exception) {
+                lastErr = e
+                try { codec?.release() } catch (_: Exception) {}
+                codec = null
+            }
         }
-
-        val codec = MediaCodec.createEncoderByType(mime)
-        codec.configure(format, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE)
-        codec.start()
+        val enc = codec ?: throw ModelException("Нет H.264 кодека: " + (lastErr?.message ?: "?"))
 
         val muxer = MediaMuxer(out.absolutePath, MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4)
         var track = -1
@@ -70,40 +88,40 @@ object Mp4Export {
                 rr.render(canvas, w.toFloat(), h.toFloat(), t)
                 argbToNv12(bmp, nv12, w, h)
 
-                var inIndex = codec.dequeueInputBuffer(20_000)
+                var inIndex = enc.dequeueInputBuffer(20_000)
                 var spins = 0
                 while (inIndex < 0 && spins < 25) {
-                    val dr = drain(codec, muxer, info, track, muxerStarted)
+                    val dr = drain(enc, muxer, info, track, muxerStarted)
                     track = dr.first; muxerStarted = dr.second
-                    inIndex = codec.dequeueInputBuffer(20_000)
+                    inIndex = enc.dequeueInputBuffer(20_000)
                     spins++
                 }
                 if (inIndex >= 0) {
-                    val inBuf = codec.getInputBuffer(inIndex)!!
+                    val inBuf = enc.getInputBuffer(inIndex)!!
                     inBuf.clear()
                     inBuf.put(nv12)
-                    codec.queueInputBuffer(inIndex, 0, nv12.size, i * frameUs, 0)
+                    enc.queueInputBuffer(inIndex, 0, nv12.size, i * frameUs, 0)
                 }
-                val dr = drain(codec, muxer, info, track, muxerStarted)
+                val dr = drain(enc, muxer, info, track, muxerStarted)
                 track = dr.first; muxerStarted = dr.second
                 onProgress(((i + 1) * 100) / n)
             }
 
-            val eos = codec.dequeueInputBuffer(50_000)
+            val eos = enc.dequeueInputBuffer(50_000)
             if (eos >= 0) {
-                codec.queueInputBuffer(eos, 0, 0, n * frameUs, MediaCodec.BUFFER_FLAG_END_OF_STREAM)
+                enc.queueInputBuffer(eos, 0, 0, n * frameUs, MediaCodec.BUFFER_FLAG_END_OF_STREAM)
             }
             var done = false
             var guard = 0
             while (!done && guard < 100) {
-                val dr = drain(codec, muxer, info, track, muxerStarted)
+                val dr = drain(enc, muxer, info, track, muxerStarted)
                 track = dr.first; muxerStarted = dr.second
                 if (info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM != 0) done = true
                 guard++
             }
         } finally {
-            try { codec.stop() } catch (_: Exception) {}
-            try { codec.release() } catch (_: Exception) {}
+            try { enc.stop() } catch (_: Exception) {}
+            try { enc.release() } catch (_: Exception) {}
             try {
                 if (muxerStarted) muxer.stop()
                 muxer.release()
