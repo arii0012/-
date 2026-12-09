@@ -50,8 +50,10 @@ class MainActivity : Activity() {
     private var launchBtn: LaunchButton? = null
     private var presetSel = 0
     private var proOpen = false
-    private val dockItems = listOf("⌂" to "Главная", "✎" to "Холст", "✦" to "Стиль и шейдеры", "⇄" to "Парные обои",
-        "▣" to "Виджеты", "⚙" to "Экран и жесты", "◐" to "Темы", "☺" to "Профиль")
+    private fun dockItems() = listOf(
+        "⌂" to Lang.home(), "✎" to Lang.canvas(), "✦" to Lang.style(), "⇄" to Lang.pair(),
+        "▣" to Lang.widgets(), "⚙" to Lang.screen(), "◐" to Lang.themes(), "☺" to Lang.profile()
+    )
     private lateinit var rootFrame: FrameLayout
     private lateinit var backdrop: ThemeBackdrop
     private var pendingBytes: ByteArray? = null
@@ -60,7 +62,7 @@ class MainActivity : Activity() {
     @Suppress("DEPRECATION")
     override fun onCreate(b: Bundle?) {
         super.onCreate(b)
-        p = Prefs(this); Skin.load(p); r = Renderer(this, p); ui = Ui(this)
+        p = Prefs(this); Lang.set(p.lang); Skin.load(p); r = Renderer(this, p); ui = Ui(this)
         if (b != null) { tab = b.getInt("tab"); sub = b.getInt("sub"); tsub = b.getInt("tsub") }
         window.statusBarColor = ui.BG; window.navigationBarColor = ui.BG
         if (Skin.isLight()) window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
@@ -91,7 +93,7 @@ class MainActivity : Activity() {
         nav.setBackgroundColor(ui.PANEL)
         root.addView(nav, LinearLayout.LayoutParams(-1, ui.dp(60)))
         navBar = nav
-        val items = listOf("⌂" to "Главная", "✎" to "Дизайн", "▣" to "Виджеты", "◐" to "Темы", "☺" to "Профиль")
+        val items = listOf("⌂" to Lang.home(), "✎" to Lang.canvas(), "▣" to Lang.widgets(), "◐" to Lang.themes(), "☺" to Lang.profile())
         for (i in items.indices) {
             val tv = TextView(this)
             tv.text = items[i].first + "\n" + items[i].second
@@ -102,7 +104,7 @@ class MainActivity : Activity() {
         }
         rootFrame.addView(backdrop, FrameLayout.LayoutParams(-1, -1))
         rootFrame.addView(root, FrameLayout.LayoutParams(-1, -1))
-        dock = GlassDock(this, ui, dockItems) { i -> dockPick(i) }
+        dock = GlassDock(this, ui, dockItems()) { i -> dockPick(i) }
         rootFrame.addView(dock, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER_VERTICAL or Gravity.END))
         overlay = InstallOverlay(this, ui)
         rootFrame.addView(overlay, FrameLayout.LayoutParams(-1, -1))
@@ -1367,6 +1369,13 @@ class MainActivity : Activity() {
             it.addView(ProgressButton(this, ui, "⬇  СОХРАНИТЬ КАДР В ГАЛЕРЕЮ") { saveFrame() }, LinearLayout.LayoutParams(-1, ui.dp(50)).apply { bottomMargin = ui.dp(8) })
             ui.btn(it, "ОТКАТИТЬ ПОСЛЕДНИЙ ПАК", false) {
                 if (p.restoreBackup()) { r.reload(); ui.toast("Откат выполнен"); showTab(4) } else ui.toast("Нечего откатывать")
+            }
+        }
+        ui.card(content, "", Lang.t("language")).let { c ->
+            ui.chips(c, Lang.names.toList(), p.lang.coerceIn(0, 3)) { k ->
+                p.lang = k
+                Lang.set(k)
+                recreate()
             }
         }
         ui.card(content, "", "Диагностика").let {

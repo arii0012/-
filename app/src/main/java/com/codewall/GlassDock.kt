@@ -15,7 +15,7 @@ import kotlin.math.abs
 import kotlin.math.min
 
 /** Простая пружина: значение x тянется к target с затуханием. Шаг считается по реальному времени кадра. */
-private class DockSpring(var x: Float, var target: Float = x, private val k: Float = 380f, private val c: Float = 24f) {
+class Spring(var x: Float, var target: Float = x, private val k: Float = 380f, private val c: Float = 24f) {
     var v = 0f
     fun step(dt: Float) {
         val d = min(dt, 0.033f)
@@ -40,9 +40,9 @@ class GlassDock(ctx: Context, private val ui: Ui, private val items: List<Pair<S
     var selected = 0
         set(v) { field = v; pillS.target = (v + 1).toFloat(); kick() }
 
-    private val open = DockSpring(0f)
-    private val pillS = DockSpring(1f)
-    private val hide = DockSpring(0f)
+    private val open = Spring(0f)
+    private val pillS = Spring(1f)
+    private val hide = Spring(0f)
     private var lastT = 0L
     private val base = Paint(Paint.ANTI_ALIAS_FLAG)
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG)

@@ -17,14 +17,11 @@ import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
 import android.text.Editable
-import android.text.TextUtils
 import android.text.TextWatcher
 import android.view.Gravity
 import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.View
-import android.view.WindowManager
-import android.view.animation.OvershootInterpolator
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
@@ -40,8 +37,7 @@ import kotlin.math.sin
 
 fun lerpColor(a: Int, b: Int, k: Float): Int {
     val t = k.coerceIn(0f, 1f)
-    return Color.rgb(
-        (Color.red(a) + (Color.red(b) - Color.red(a)) * t).toInt(),
+    return Color.rgb((Color.red(a) + (Color.red(b) - Color.red(a)) * t).toInt(),
         (Color.green(a) + (Color.green(b) - Color.green(a)) * t).toInt(),
         (Color.blue(a) + (Color.blue(b) - Color.blue(a)) * t).toInt())
 }
@@ -50,22 +46,7 @@ fun withAlpha(c: Int, a: Int): Int = (c and 0x00FFFFFF) or (a.coerceIn(0, 255) s
 
 private const val RED = 0xFFFF3D5A.toInt()
 
-/** Пружина: значение x тянется к target с затуханием. Шаг считается по реальному времени кадра. */
-class Spring(var x: Float, var target: Float = x, private val k: Float = 380f, private val c: Float = 24f) {
-    var v = 0f
-    fun step(dt: Float) {
-        val d = min(dt, 0.033f)
-        val a = -k * (x - target) - c * v
-        v += a * d
-        x += v * d
-    }
-    fun atRest() = abs(v) < 0.02f && abs(x - target) < 0.002f
-}
-
-/**
- * Кнопка «Запустить ↔ Остановить»: форма и цвет перетекают друг в друга, по нажатию бежит волна,
- * пока обои запущены — неоновое «дыхание».
- */
+/** Кнопка «Запустить ↔ Остановить»: форма и цвет перетекают друг в друга, по нажатию бежит волна, пока обои запущены — неоновое «дыхание». */
 class LaunchButton(ctx: Context, private val ui: Ui, private val onTap: (Boolean) -> Unit) : View(ctx) {
     private var running = false
     private val morph = Spring(0f, 0f, 300f, 20f)
@@ -93,8 +74,7 @@ class LaunchButton(ctx: Context, private val ui: Ui, private val onTap: (Boolean
         val now = SystemClock.uptimeMillis()
         val dt = if (lastT == 0L) 0.016f else (now - lastT) / 1000f
         lastT = now
-        morph.step(dt)
-        wt += dt
+        morph.step(dt); wt += dt
         val w = width.toFloat(); val h = height.toFloat()
         val k = morph.x.coerceIn(0f, 1f)
         val col = lerpColor(ui.G, RED, k)
@@ -122,37 +102,25 @@ class LaunchButton(ctx: Context, private val ui: Ui, private val onTap: (Boolean
             c.drawCircle(wx, wy, wt / 0.7f * w, p)
             c.restore()
         }
-        tp.typeface = Skin.tf
-        tp.textAlign = Paint.Align.CENTER
+        tp.typeface = Skin.tf; tp.textSize = dp(17f); tp.textAlign = Paint.Align.CENTER
         val ty = h / 2f - (tp.ascent() + tp.descent()) / 2f
-        // Текст подгоняется под ширину кнопки: длинная подпись уменьшается, а не обрезается.
-        val startLabel = "▶  ЗАПУСТИТЬ ОБОИ"
-        val stopLabel = "■  ОСТАНОВИТЬ"
-        tp.textSize = dp(17f)
-        val maxW = w - dp(28f)
-        val m0 = tp.measureText(if (k < 0.5f) startLabel else stopLabel)
-        if (m0 > maxW) tp.textSize = dp(17f) * maxW / m0
         tp.color = withAlpha(ui.ON, ((1f - k) * 255).toInt())
-        c.drawText(startLabel, w / 2f, ty - k * dp(10f), tp)
+        c.drawText("▶  ЗАПУСТИТЬ ОБОИ", w / 2f, ty - k * dp(10f), tp)
         tp.color = withAlpha(col, (k * 255).toInt())
-        c.drawText(stopLabel, w / 2f, ty + (1f - k) * dp(10f), tp)
+        c.drawText("■  ОСТАНОВИТЬ", w / 2f, ty + (1f - k) * dp(10f), tp)
         if (!morph.atRest() || wt < 0.7f || running) postInvalidateOnAnimation()
     }
 
     override fun onTouchEvent(e: MotionEvent): Boolean {
         when (e.actionMasked) {
-            MotionEvent.ACTION_DOWN -> {
-                wx = e.x; wy = e.y; wt = 0f
-                performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
-                invalidate()
-            }
+            MotionEvent.ACTION_DOWN -> { wx = e.x; wy = e.y; wt = 0f; performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY); invalidate() }
             MotionEvent.ACTION_UP -> if (e.x in 0f..width.toFloat() && e.y in 0f..height.toFloat()) onTap(running)
         }
         return true
     }
 }
 
-/** Кнопка «Сохранить / Экспорт»: заполняется как полоса прогресса и превращается в галочку. */
+/** Кнопка «Скачать / Экспорт»: заполняется как полоса прогресса и превращается в галочку. Действие запускается на середине. */
 class ProgressButton(ctx: Context, private val ui: Ui, private val label: String, private val action: () -> Unit) : View(ctx) {
     private var state = 0
     private var prog = 0f
@@ -210,22 +178,11 @@ class ProgressButton(ctx: Context, private val ui: Ui, private val label: String
         }
         p.style = Paint.Style.STROKE; p.strokeWidth = dp(1.5f); p.color = if (state == 0) ui.LINE else ui.G
         c.drawRoundRect(rect, rr, rr, p)
-        tp.typeface = Skin.tf
-        tp.textAlign = Paint.Align.CENTER
-        tp.textSize = dp(15f)
+        tp.typeface = Skin.tf; tp.textSize = dp(15f); tp.textAlign = Paint.Align.CENTER
         val ty = h / 2f - (tp.ascent() + tp.descent()) / 2f
         when (state) {
-            0 -> {
-                tp.color = ui.TXT
-                val maxW = w - dp(28f)
-                val m0 = tp.measureText(label)
-                if (m0 > maxW) tp.textSize = dp(15f) * maxW / m0
-                c.drawText(label, w / 2f, ty, tp)
-            }
-            1 -> {
-                tp.color = if (prog > 0.5f) ui.ON else ui.TXT
-                c.drawText("Сохраняю…  " + (prog * 100).toInt() + "%", w / 2f, ty, tp)
-            }
+            0 -> { tp.color = ui.TXT; c.drawText(label, w / 2f, ty, tp) }
+            1 -> { tp.color = if (prog > 0.5f) ui.ON else ui.TXT; c.drawText("Сохраняю…  " + (prog * 100).toInt() + "%", w / 2f, ty, tp) }
             else -> {
                 check.reset()
                 val cx = w / 2f - dp(34f); val cy = h / 2f
@@ -233,29 +190,21 @@ class ProgressButton(ctx: Context, private val ui: Ui, private val label: String
                 val pm = PathMeasure(check, false)
                 seg.reset()
                 pm.getSegment(0f, pm.length * checkK, seg, true)
-                p.style = Paint.Style.STROKE
-                p.strokeWidth = dp(3f)
-                p.strokeCap = Paint.Cap.ROUND
-                p.strokeJoin = Paint.Join.ROUND
-                p.color = ui.ON
+                p.style = Paint.Style.STROKE; p.strokeWidth = dp(3f); p.strokeCap = Paint.Cap.ROUND; p.strokeJoin = Paint.Join.ROUND; p.color = ui.ON
                 c.drawPath(seg, p)
-                tp.color = ui.ON
-                tp.textAlign = Paint.Align.LEFT
+                tp.color = ui.ON; tp.textAlign = Paint.Align.LEFT
                 c.drawText("Готово", cx + dp(18f), ty, tp)
             }
         }
     }
 
     override fun onTouchEvent(e: MotionEvent): Boolean {
-        if (e.actionMasked == MotionEvent.ACTION_UP) {
-            performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
-            start()
-        }
+        if (e.actionMasked == MotionEvent.ACTION_UP) { performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY); start() }
         return true
     }
 }
 
-/** Кнопка «Удалить»: нужно удерживать. Крышка открывается, кольцо заполняется, предмет рассыпается. */
+/** Кнопка «Удалить»: нужно удерживать. Крышка корзины открывается, кольцо заполняется, в конце предмет рассыпается. */
 class DeleteButton(ctx: Context, private val ui: Ui, private val onDelete: () -> Unit) : View(ctx) {
     private var hold = 0f
     private var holdAnim: ValueAnimator? = null
@@ -286,8 +235,7 @@ class DeleteButton(ctx: Context, private val ui: Ui, private val onDelete: () ->
             c.rotate(shake, cx, cy)
             p.strokeWidth = dp(2f); p.color = col
             body.reset()
-            body.moveTo(cx - 9 * s, cy - 4 * s); body.lineTo(cx - 7 * s, cy + 12 * s)
-            body.lineTo(cx + 7 * s, cy + 12 * s); body.lineTo(cx + 9 * s, cy - 4 * s)
+            body.moveTo(cx - 9 * s, cy - 4 * s); body.lineTo(cx - 7 * s, cy + 12 * s); body.lineTo(cx + 7 * s, cy + 12 * s); body.lineTo(cx + 9 * s, cy - 4 * s)
             c.drawPath(body, p)
             c.drawLine(cx - 3 * s, cy, cx - 3 * s, cy + 8 * s, p)
             c.drawLine(cx + 3 * s, cy, cx + 3 * s, cy + 8 * s, p)
@@ -313,11 +261,9 @@ class DeleteButton(ctx: Context, private val ui: Ui, private val onDelete: () ->
     private fun explode() {
         val rnd = java.util.Random()
         for (i in 0 until 16) {
-            part[4 * i] = (rnd.nextFloat() - 0.5f) * dp(14f)
-            part[4 * i + 1] = (rnd.nextFloat() - 0.5f) * dp(14f)
+            part[4 * i] = (rnd.nextFloat() - 0.5f) * dp(14f); part[4 * i + 1] = (rnd.nextFloat() - 0.5f) * dp(14f)
             val a = rnd.nextFloat() * 6.2831855f
-            part[4 * i + 2] = cos(a) * (0.4f + rnd.nextFloat())
-            part[4 * i + 3] = sin(a) * (0.4f + rnd.nextFloat()) - 0.3f
+            part[4 * i + 2] = cos(a) * (0.4f + rnd.nextFloat()); part[4 * i + 3] = sin(a) * (0.4f + rnd.nextFloat()) - 0.3f
         }
         burst = 0f
         ValueAnimator.ofFloat(0f, 1f).apply {
@@ -343,10 +289,7 @@ class DeleteButton(ctx: Context, private val ui: Ui, private val onDelete: () ->
                         var cancelled = false
                         override fun onAnimationCancel(a: Animator) { cancelled = true }
                         override fun onAnimationEnd(a: Animator) {
-                            if (!cancelled) {
-                                performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
-                                explode()
-                            }
+                            if (!cancelled) { performHapticFeedback(HapticFeedbackConstants.LONG_PRESS); explode() }
                         }
                     })
                     start()
@@ -364,11 +307,7 @@ class DeleteButton(ctx: Context, private val ui: Ui, private val onDelete: () ->
                 if (short && e.actionMasked == MotionEvent.ACTION_UP) {
                     ValueAnimator.ofFloat(0f, 1f).apply {
                         duration = 380
-                        addUpdateListener {
-                            val f = it.animatedValue as Float
-                            shake = sin(f * 25f) * 9f * (1f - f)
-                            invalidate()
-                        }
+                        addUpdateListener { shake = sin(it.animatedValue as Float * 25f) * 9f * (1f - it.animatedValue as Float); invalidate() }
                         start()
                     }
                     ui.toast("Удерживай, чтобы удалить")
@@ -379,7 +318,7 @@ class DeleteButton(ctx: Context, private val ui: Ui, private val onDelete: () ->
     }
 }
 
-/** Гипнотический загрузчик: тоннель квадратов и вращающийся куб. Превращается в галочку. */
+/** Гипнотический геометрический загрузчик: тоннель вращающихся квадратов и вращающийся куб. Превращается в галочку. */
 class LoaderView(ctx: Context, private val col: Int) : View(ctx) {
     var doneK = 0f
     private val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND; strokeJoin = Paint.Join.ROUND }
@@ -422,8 +361,7 @@ class LoaderView(ctx: Context, private val col: Int) : View(ctx) {
                 val f = 3.2f / (3.2f - z2)
                 sx[i] = cx + x1 * sc * f; sy[i] = cy + y2 * sc * f
             }
-            p.strokeWidth = dp(2.2f)
-            p.color = withAlpha(Color.WHITE, (240 * lk).toInt())
+            p.strokeWidth = dp(2.2f); p.color = withAlpha(Color.WHITE, (240 * lk).toInt())
             var i = 0
             while (i < ed.size) { c.drawLine(sx[ed[i]], sy[ed[i]], sx[ed[i + 1]], sy[ed[i + 1]], p); i += 2 }
         }
@@ -431,9 +369,7 @@ class LoaderView(ctx: Context, private val col: Int) : View(ctx) {
             p.strokeWidth = dp(4f); p.color = col
             c.drawCircle(cx, cy, rad * 0.55f * doneK, p)
             check.reset()
-            check.moveTo(cx - rad * 0.22f, cy)
-            check.lineTo(cx - rad * 0.06f, cy + rad * 0.17f)
-            check.lineTo(cx + rad * 0.26f, cy - rad * 0.18f)
+            check.moveTo(cx - rad * 0.22f, cy); check.lineTo(cx - rad * 0.06f, cy + rad * 0.17f); check.lineTo(cx + rad * 0.26f, cy - rad * 0.18f)
             val pm = PathMeasure(check, false)
             seg.reset()
             pm.getSegment(0f, pm.length * ((doneK - 0.3f) / 0.7f).coerceIn(0f, 1f), seg, true)
@@ -461,25 +397,14 @@ class InstallOverlay(ctx: Context, private val ui: Ui) : FrameLayout(ctx) {
         col.orientation = LinearLayout.VERTICAL
         col.gravity = Gravity.CENTER_HORIZONTAL
         col.addView(loader, LinearLayout.LayoutParams(ui.dp(170), ui.dp(170)))
-        title.setTextColor(Color.WHITE)
-        title.textSize = 20f
-        title.gravity = Gravity.CENTER
-        title.typeface = Skin.tf
+        title.setTextColor(Color.WHITE); title.textSize = 20f; title.gravity = Gravity.CENTER; title.typeface = Skin.tf
         title.setPadding(ui.dp(24), ui.dp(18), ui.dp(24), ui.dp(4))
-        sub.setTextColor(ui.DIM)
-        sub.textSize = 14f
-        sub.gravity = Gravity.CENTER
+        sub.setTextColor(ui.DIM); sub.textSize = 14f; sub.gravity = Gravity.CENTER
         sub.setPadding(ui.dp(24), 0, ui.dp(24), 0)
-        close.text = "ЗАКРЫТЬ"
-        close.setTextColor(ui.G)
-        close.textSize = 15f
-        close.gravity = Gravity.CENTER
-        close.setPadding(ui.dp(24), ui.dp(18), ui.dp(24), ui.dp(10))
-        close.visibility = GONE
+        close.text = "ЗАКРЫТЬ"; close.setTextColor(ui.G); close.textSize = 15f; close.gravity = Gravity.CENTER
+        close.setPadding(ui.dp(24), ui.dp(18), ui.dp(24), ui.dp(10)); close.visibility = GONE
         close.setOnClickListener { dismiss() }
-        col.addView(title)
-        col.addView(sub)
-        col.addView(close)
+        col.addView(title); col.addView(sub); col.addView(close)
         addView(col, LayoutParams(-2, -2, Gravity.CENTER))
     }
 
@@ -490,31 +415,19 @@ class InstallOverlay(ctx: Context, private val ui: Ui) : FrameLayout(ctx) {
 
     fun showWaiting(msg: String, hint: String) {
         appear()
-        loader.doneK = 0f
-        title.text = msg
-        sub.text = hint
-        close.visibility = GONE
+        loader.doneK = 0f; title.text = msg; sub.text = hint; close.visibility = GONE
     }
 
     fun showSuccess(msg: String) {
         appear()
-        title.text = msg
-        sub.text = ""
-        close.visibility = GONE
-        ValueAnimator.ofFloat(loader.doneK, 1f).apply {
-            duration = 650
-            addUpdateListener { loader.doneK = it.animatedValue as Float }
-            start()
-        }
+        title.text = msg; sub.text = ""; close.visibility = GONE
+        ValueAnimator.ofFloat(loader.doneK, 1f).apply { duration = 650; addUpdateListener { loader.doneK = it.animatedValue as Float }; start() }
         h.postDelayed(dismissRun, 2600)
     }
 
     fun showFail(msg: String, hint: String) {
         appear()
-        loader.doneK = 0f
-        title.text = msg
-        sub.text = hint
-        close.visibility = VISIBLE
+        loader.doneK = 0f; title.text = msg; sub.text = hint; close.visibility = VISIBLE
     }
 
     fun dismiss() {
@@ -523,10 +436,7 @@ class InstallOverlay(ctx: Context, private val ui: Ui) : FrameLayout(ctx) {
     }
 }
 
-/**
- * Раскрывающийся поиск: свёрнутый — иконка в круге, развёрнутый — поле во всю ширину с бегущей обводкой.
- * Раньше вид перерисовывался 60 раз в секунду даже в покое; теперь только пока движется.
- */
+/** Раскрывающийся поиск с бегущей неоновой обводкой. */
 class NeonSearch(ctx: Context, private val ui: Ui, hint: String, private val onChange: (String) -> Unit) : FrameLayout(ctx) {
     private val k = Spring(0f, 0f, 320f, 26f)
     private val et = EditText(ctx)
@@ -535,21 +445,14 @@ class NeonSearch(ctx: Context, private val ui: Ui, hint: String, private val onC
     private val mat = Matrix()
     private var sweep: SweepGradient? = null
     private var lastT = 0L
-    private var opened = false
 
     private fun dp(v: Float) = v * resources.displayMetrics.density
 
     init {
         setWillNotDraw(false)
-        et.hint = hint
-        et.setHintTextColor(ui.DIM)
-        et.setTextColor(ui.TXT)
-        et.textSize = 15f
-        et.background = null
-        et.isSingleLine = true
-        et.imeOptions = EditorInfo.IME_ACTION_SEARCH
+        et.hint = hint; et.setHintTextColor(ui.DIM); et.setTextColor(ui.TXT); et.textSize = 15f
+        et.background = null; et.isSingleLine = true; et.imeOptions = EditorInfo.IME_ACTION_SEARCH
         et.visibility = INVISIBLE
-        et.setPadding(0, 0, 0, 0)
         et.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
             override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
@@ -559,7 +462,7 @@ class NeonSearch(ctx: Context, private val ui: Ui, hint: String, private val onC
     }
 
     override fun onMeasure(wSpec: Int, hSpec: Int) {
-        super.onMeasure(wSpec, MeasureSpec.makeMeasureSpec(ui.dp(Ui.H_CHIP), MeasureSpec.EXACTLY))
+        super.onMeasure(wSpec, MeasureSpec.makeMeasureSpec(ui.dp(46), MeasureSpec.EXACTLY))
     }
 
     override fun onSizeChanged(w: Int, h: Int, ow: Int, oh: Int) {
@@ -573,73 +476,56 @@ class NeonSearch(ctx: Context, private val ui: Ui, hint: String, private val onC
         val dt = if (lastT == 0L) 0.016f else (now - lastT) / 1000f
         lastT = now
         k.step(dt)
-        if (k.x < 0.001f) { et.visibility = INVISIBLE } else if (et.visibility != VISIBLE && opened) et.visibility = VISIBLE
         rect.set(dp(2f), dp(2f), capW() - dp(2f), height - dp(2f))
-        p.style = Paint.Style.FILL
-        p.color = withAlpha(ui.PANEL, 235)
+        p.style = Paint.Style.FILL; p.color = withAlpha(ui.PANEL, 235)
         c.drawRoundRect(rect, rect.height() / 2f, rect.height() / 2f, p)
+    }
+
+    override fun dispatchDraw(c: Canvas) {
+        super.dispatchDraw(c)
         val sw = sweep
         if (sw != null) {
-            mat.setRotate((now % 3000L) / 3000f * 360f, width / 2f, height / 2f)
+            mat.setRotate((SystemClock.uptimeMillis() % 3000L) / 3000f * 360f, width / 2f, height / 2f)
             sw.setLocalMatrix(mat)
-            p.shader = sw
-            p.style = Paint.Style.STROKE
-            p.strokeWidth = dp(5f)
-            p.alpha = 60
+            p.shader = sw; p.style = Paint.Style.STROKE
+            p.strokeWidth = dp(5f); p.alpha = 60
             c.drawRoundRect(rect, rect.height() / 2f, rect.height() / 2f, p)
-            p.strokeWidth = dp(2f)
-            p.alpha = 255
+            p.strokeWidth = dp(2f); p.alpha = 255
             c.drawRoundRect(rect, rect.height() / 2f, rect.height() / 2f, p)
             p.shader = null
         }
         val cy = height / 2f
-        p.style = Paint.Style.STROKE
-        p.strokeWidth = dp(2f)
-        p.color = ui.TXT
-        p.strokeCap = Paint.Cap.ROUND
-        c.drawCircle(dp(23f), cy - dp(2f), dp(6f), p)
-        c.drawLine(dp(27.5f), cy + dp(2.5f), dp(32f), cy + dp(7f), p)
+        p.style = Paint.Style.STROKE; p.strokeWidth = dp(2f); p.color = ui.TXT; p.strokeCap = Paint.Cap.ROUND
+        c.drawCircle(dp(21f), cy - dp(2f), dp(6f), p)
+        c.drawLine(dp(25.5f), cy + dp(2.5f), dp(30f), cy + dp(7f), p)
         if (k.x > 0.9f && et.text.isNotEmpty()) {
-            p.style = Paint.Style.FILL
-            p.textSize = dp(16f)
-            p.textAlign = Paint.Align.CENTER
+            p.style = Paint.Style.FILL; p.textSize = dp(16f); p.textAlign = Paint.Align.CENTER
             c.drawText("✕", capW() - dp(22f), cy + dp(6f), p)
         }
-        if (!k.atRest()) postInvalidateOnAnimation()
+        if (!k.atRest() || true) postInvalidateOnAnimation()
     }
 
     private fun expand() {
-        opened = true
         k.target = 1f
         et.visibility = VISIBLE
         et.requestFocus()
-        try {
-            val im = context.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
-            im.showSoftInput(et, 0)
-        } catch (e: Exception) { }
+        (context.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager).showSoftInput(et, 0)
         invalidate()
     }
 
     private fun collapse() {
-        opened = false
         k.target = 0f
         et.setText("")
         et.clearFocus()
         et.visibility = INVISIBLE
-        try {
-            val im = context.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
-            im.hideSoftInputFromWindow(windowToken, 0)
-        } catch (e: Exception) { }
+        (context.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager).hideSoftInputFromWindow(windowToken, 0)
         invalidate()
     }
 
     override fun onInterceptTouchEvent(e: MotionEvent): Boolean {
         if (e.actionMasked == MotionEvent.ACTION_DOWN) {
-            if (k.target < 0.5f && e.x <= dp(48f)) { expand(); return true }
-            if (k.target > 0.5f && e.x > capW() - dp(40f)) {
-                if (et.text.isNotEmpty()) et.setText("") else collapse()
-                return true
-            }
+            if (k.target < 0.5f && e.x <= dp(46f)) { expand(); return true }
+            if (k.target > 0.5f && e.x > capW() - dp(38f)) { if (et.text.isNotEmpty()) et.setText("") else collapse(); return true }
         }
         return false
     }
@@ -648,8 +534,7 @@ class NeonSearch(ctx: Context, private val ui: Ui, hint: String, private val onC
 }
 
 /** Карусель с магнитным притягиванием: ближайшая к центру карточка подсвечивается и выбирается. */
-class GlideCarousel(ctx: Context, private val ui: Ui, private val labels: List<String>, sel: Int,
-                    private val onSel: (Int) -> Unit) : HorizontalScrollView(ctx) {
+class GlideCarousel(ctx: Context, private val ui: Ui, private val labels: List<String>, sel: Int, private val onSel: (Int) -> Unit) : HorizontalScrollView(ctx) {
     private val row = LinearLayout(ctx)
     private val cards = ArrayList<TextView>()
     private val cardW = ui.dp(116)
@@ -670,21 +555,9 @@ class GlideCarousel(ctx: Context, private val ui: Ui, private val labels: List<S
         addView(row)
         for (i in labels.indices) {
             val tv = TextView(ctx)
-            tv.text = labels[i]
-            tv.gravity = Gravity.CENTER
-            tv.typeface = Skin.tf
-            tv.maxLines = 3
-            tv.ellipsize = TextUtils.TruncateAt.END
-            tv.includeFontPadding = false
-            val text = labels[i]
-            tv.textSize = when {
-                text.length <= 10 -> 14f
-                text.length <= 18 -> 12.5f
-                text.length <= 26 -> 11f
-                else -> 10f
-            }
-            tv.setPadding(ui.dp(8), 0, ui.dp(8), 0)
-            tv.setOnClickListener { v -> ui.hap(v); cur = i; smoothScrollTo(i * (cardW + gap), 0); mark(); onSel(i) }
+            tv.text = labels[i]; tv.gravity = Gravity.CENTER; tv.textSize = 14f; tv.typeface = Skin.tf
+            tv.maxLines = 3; tv.setPadding(ui.dp(8), 0, ui.dp(8), 0)
+            tv.setOnClickListener { cur = i; smoothScrollTo(i * (cardW + gap), 0); mark(); onSel(i) }
             cards.add(tv)
             row.addView(tv, LinearLayout.LayoutParams(cardW, ui.dp(78)).apply { marginEnd = gap })
         }
@@ -712,9 +585,7 @@ class GlideCarousel(ctx: Context, private val ui: Ui, private val labels: List<S
             val cc = cards[i].left + cards[i].width / 2f
             val d = min(1f, abs(mid - cc) / (cardW + gap))
             val s = 1f - 0.18f * d
-            cards[i].scaleX = s
-            cards[i].scaleY = s
-            cards[i].alpha = 1f - 0.5f * d
+            cards[i].scaleX = s; cards[i].scaleY = s; cards[i].alpha = 1f - 0.5f * d
         }
     }
 
@@ -726,12 +597,7 @@ class GlideCarousel(ctx: Context, private val ui: Ui, private val labels: List<S
     private fun snap() {
         val i = Math.round(scrollX / (cardW + gap).toFloat()).coerceIn(0, max(0, labels.size - 1))
         smoothScrollTo(i * (cardW + gap), 0)
-        if (i != cur) {
-            cur = i
-            mark()
-            performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
-            onSel(i)
-        }
+        if (i != cur) { cur = i; mark(); performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK); onSel(i) }
     }
 
     override fun onTouchEvent(ev: MotionEvent): Boolean {
@@ -745,10 +611,7 @@ class GlideCarousel(ctx: Context, private val ui: Ui, private val labels: List<S
     val current: Int get() = cur
 }
 
-/**
- * Капсульный слайдер. Подпись слева, значение справа, тонкая дорожка у нижнего края —
- * ползунок ходит по дорожке и больше не наезжает на текст (на скриншотах он закрывал «100»).
- */
+/** Капсульный слайдер: подпись и значение внутри, ползунок увеличивается под пальцем, на шагах лёгкая вибрация. */
 class CapsuleSlider(ctx: Context, private val ui: Ui, private val label: String, private val lo: Float, private val hi: Float,
                     v0: Float, private val fmt: (Float) -> String, private val onV: (Float) -> Unit) : View(ctx) {
     private var v = v0.coerceIn(lo, hi)
@@ -758,91 +621,63 @@ class CapsuleSlider(ctx: Context, private val ui: Ui, private val label: String,
     private val p = Paint(Paint.ANTI_ALIAS_FLAG)
     private val tp = Paint(Paint.ANTI_ALIAS_FLAG)
     private val rect = RectF()
-    private val track = RectF()
     private val fillR = RectF()
-    private var labelSp = 13f
-    private var valueSp = 14f
 
     private fun dp(x: Float) = x * resources.displayMetrics.density
 
     override fun onMeasure(wSpec: Int, hSpec: Int) { setMeasuredDimension(MeasureSpec.getSize(wSpec), dp(50f).toInt()) }
 
-    private fun frac() = if (hi > lo) ((v - lo) / (hi - lo)).coerceIn(0f, 1f) else 0f
-
-    private fun layoutTrack() {
-        rect.set(dp(2f), dp(2f), width - dp(2f), height - dp(2f))
-        track.set(rect.left + dp(16f), rect.bottom - dp(11f), rect.right - dp(16f), rect.bottom - dp(5f))
-        if (track.right < track.left + dp(20f)) track.right = track.left + dp(20f)
-    }
-
-    override fun onSizeChanged(w: Int, h: Int, ow: Int, oh: Int) {
-        super.onSizeChanged(w, h, ow, oh)
-        layoutTrack()
-    }
+    private fun frac() = if (hi > lo) (v - lo) / (hi - lo) else 0f
 
     override fun onDraw(c: Canvas) {
         val now = SystemClock.uptimeMillis()
         val dt = if (lastT == 0L) 0.016f else (now - lastT) / 1000f
         lastT = now
         press.step(dt)
-        layoutTrack()
-        val h = height.toFloat()
-        val rr = rect.height() / 2f
-        p.style = Paint.Style.FILL
-        p.color = withAlpha(ui.DARK, 235)
+        val w = width.toFloat(); val h = height.toFloat()
+        val th = dp(40f)
+        rect.set(dp(2f), (h - th) / 2f, w - dp(2f), (h + th) / 2f)
+        val rr = th / 2f
+        p.style = Paint.Style.FILL; p.color = withAlpha(ui.DARK, 235)
         c.drawRoundRect(rect, rr, rr, p)
-        p.style = Paint.Style.STROKE
-        p.strokeWidth = dp(1.2f)
-        p.color = ui.LINE
+        val kr = dp(14f) + dp(3f) * press.x
+        val kx = rect.left + kr + dp(2f) + (rect.width() - 2 * kr - dp(4f)) * frac()
+        fillR.set(rect.left, rect.top, kx + kr, rect.bottom)
+        p.shader = LinearGradient(rect.left, 0f, fillR.right, 0f, withAlpha(ui.G, 200), ui.G, Shader.TileMode.CLAMP)
+        c.drawRoundRect(fillR, rr, rr, p)
+        p.shader = null
+        p.style = Paint.Style.STROKE; p.strokeWidth = dp(1.2f); p.color = ui.LINE
         c.drawRoundRect(rect, rr, rr, p)
-
-        // дорожка и её заполнение
-        val trr = track.height() / 2f
-        p.style = Paint.Style.FILL
-        p.color = withAlpha(ui.LINE, 200)
-        c.drawRoundRect(track, trr, trr, p)
-        val knobR = dp(7f) + dp(2.5f) * press.x
-        val kx = track.left + knobR + (track.width() - 2f * knobR) * frac()
-        fillR.set(track.left, track.top, kx, track.bottom)
-        if (fillR.right > fillR.left) {
-            p.shader = LinearGradient(track.left, 0f, kx.coerceAtLeast(track.left + dp(1f)), 0f,
-                withAlpha(ui.G, 200), ui.G, Shader.TileMode.CLAMP)
-            c.drawRoundRect(fillR, trr, trr, p)
-            p.shader = null
-        }
-
-        // подпись и значение — над дорожкой, поэтому ползунок их не закрывает
         tp.typeface = Skin.tf
-        val textCy = (rect.top + track.top) / 2f
-        val ty = textCy - (tp.ascent() + tp.descent()) / 2f
-        tp.color = ui.TXT
-        tp.textAlign = Paint.Align.LEFT
-        tp.textSize = dp(labelSp)
-        c.drawText(label, rect.left + dp(16f), ty, tp)
+        val ty = h / 2f - 0.5f * (tp.ascent() + tp.descent())
         val vt = fmt(v)
-        tp.color = ui.G
-        tp.textAlign = Paint.Align.RIGHT
-        tp.textSize = dp(valueSp + 3f * press.x)
-        tp.isFakeBoldText = true
-        c.drawText(vt, rect.right - dp(16f), ty, tp)
-        tp.isFakeBoldText = false
-
-        // ползунок
-        p.style = Paint.Style.FILL
-        p.color = withAlpha(ui.G, (60 + 50 * press.x).toInt())
-        c.drawCircle(kx, track.centerY(), knobR + dp(4f) + dp(4f) * press.x, p)
+        // подпись и значение рисуются дважды: поверх заливки и поверх пустой части
+        for (pass in 0..1) {
+            c.save()
+            if (pass == 0) c.clipRect(fillR.left, 0f, kx, h) else c.clipRect(kx, 0f, w, h)
+            tp.color = if (pass == 0) ui.ON else ui.TXT
+            tp.textAlign = Paint.Align.LEFT; tp.textSize = dp(13f)
+            c.drawText(label, rect.left + dp(18f), ty, tp)
+            tp.textAlign = Paint.Align.RIGHT; tp.textSize = dp(14f + 3f * press.x); tp.isFakeBoldText = true
+            c.drawText(vt, rect.right - dp(18f), ty, tp)
+            tp.isFakeBoldText = false
+            c.restore()
+        }
+        // ползунок со свечением и динамической иконкой
+        p.style = Paint.Style.FILL; p.color = withAlpha(ui.G, (60 + 50 * press.x).toInt())
+        c.drawCircle(kx, h / 2f, kr + dp(4f) + dp(4f) * press.x, p)
         p.color = Color.WHITE
-        c.drawCircle(kx, track.centerY(), knobR, p)
+        c.drawCircle(kx, h / 2f, kr, p)
         p.color = ui.G
-        c.drawCircle(kx, track.centerY(), dp(2.5f) + dp(3f) * frac(), p)
+        c.drawCircle(kx, h / 2f, dp(3f) + dp(5f) * frac(), p)
         if (!press.atRest()) postInvalidateOnAnimation()
     }
 
     private fun setFromX(x: Float) {
-        layoutTrack()
-        val f = ((x - track.left) / max(1f, track.width())).coerceIn(0f, 1f)
+        val kr = dp(14f)
+        val f = ((x - dp(2f) - kr) / (width - dp(4f) - 2 * kr)).coerceIn(0f, 1f)
         v = lo + (hi - lo) * f
-        val b = (f * 24).toInt()
+        val b = (f * 20).toInt()
         if (b != lastBucket) { lastBucket = b; performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK) }
         onV(v)
         invalidate()
@@ -850,17 +685,9 @@ class CapsuleSlider(ctx: Context, private val ui: Ui, private val label: String,
 
     override fun onTouchEvent(e: MotionEvent): Boolean {
         when (e.actionMasked) {
-            MotionEvent.ACTION_DOWN -> {
-                parent?.requestDisallowInterceptTouchEvent(true)
-                press.target = 1f
-                setFromX(e.x)
-                postInvalidateOnAnimation()
-            }
+            MotionEvent.ACTION_DOWN -> { parent?.requestDisallowInterceptTouchEvent(true); press.target = 1f; setFromX(e.x); postInvalidateOnAnimation() }
             MotionEvent.ACTION_MOVE -> setFromX(e.x)
-            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
-                press.target = 0f
-                postInvalidateOnAnimation()
-            }
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> { press.target = 0f; postInvalidateOnAnimation() }
         }
         return true
     }

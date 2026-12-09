@@ -16,9 +16,9 @@ class SkinDef(val name: String, val accent: Int, val bg: Int, val panel: Int, va
 
 object Skin {
     private fun c(v: Long) = v.toInt()
-    const val CHAMELEON = 22
-    const val CUSTOM = 23
-    const val COUNT = 24
+    const val CHAMELEON = 26
+    const val CUSTOM = 27
+    const val COUNT = 28
 
     private fun classic(n: String, a: Long, bg: Long, pn: Long, p2: Long, ln: Long, dm: Long, tx: Long) =
         SkinDef(n, c(a), c(bg), c(pn), c(p2), c(ln), c(dm), c(tx))
@@ -60,7 +60,16 @@ object Skin {
         classic("Аметист", 0xFFB07CFF, 0xFF0A0711, 0xFF140E20, 0xFF0E0918, 0xFF2B1F42, 0xFF9A8DB0, 0xFFFFFFFF),
         classic("Моно", 0xFFFFFFFF, 0xFF000000, 0xFF111111, 0xFF0A0A0A, 0xFF262626, 0xFF8C8C8C, 0xFFFFFFFF),
         classic("Золото", 0xFFFFD84D, 0xFF0B0903, 0xFF17130A, 0xFF100D06, 0xFF302811, 0xFFA89C78, 0xFFFFFFFF),
-        classic("Светлая", 0xFF16A34A, 0xFFF2F4F3, 0xFFFFFFFF, 0xFFEAEDEB, 0xFFD3D8D5, 0xFF5F6B65, 0xFF0E1411)
+        classic("Светлая", 0xFF16A34A, 0xFFF2F4F3, 0xFFFFFFFF, 0xFFEAEDEB, 0xFFD3D8D5, 0xFF5F6B65, 0xFF0E1411),
+        // Системные стили ОС
+        SkinDef("iPhone", c(0xFF007AFF), c(0xFFF2F2F7), c(0xFFFFFFFF), c(0xFFF9F9FB), c(0xFFC6C6C8), c(0xFF8E8E93), c(0xFF000000),
+            kind = 1, panelAlpha = 0.92f, radiusMul = 1.8f, font = 0, accent2 = c(0xFF5856D6)),
+        SkinDef("Android", c(0xFF3DDC84), c(0xFF121212), c(0xFF1E1E1E), c(0xFF2C2C2C), c(0xFF3A3A3A), c(0xFFB0B0B0), c(0xFFFFFFFF),
+            kind = 0, radiusMul = 1.2f, font = 0, accent2 = c(0xFF03DAC6)),
+        SkinDef("Windows", c(0xFF0078D4), c(0xFF1F1F1F), c(0xFF2D2D2D), c(0xFF252525), c(0xFF3E3E3E), c(0xFFA0A0A0), c(0xFFFFFFFF),
+            kind = 0, radiusMul = 0.6f, font = 0, accent2 = c(0xFF00BCF2)),
+        SkinDef("Linux", c(0xFFE95420), c(0xFF2C001E), c(0xFF3D1A2E), c(0xFF331525), c(0xFF77216F), c(0xFFC4A0B8), c(0xFFFFFFFF),
+            kind = 2, strokeDp = 1.2f, radiusMul = 0.7f, font = 1, accent2 = c(0xFF77216F))
     )
 
     var cur: SkinDef = BASE[0]

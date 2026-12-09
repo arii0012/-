@@ -56,7 +56,6 @@ class Renderer(private val ctx: Context, private val prefs: Prefs) {
     val frameMs: Float get() = ema
     val lodLevel: Int get() = lod
     private val scenes = Scenes(ctx, prefs)
-    private var warmBmp: Bitmap? = null
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = Typeface.MONOSPACE; textAlign = Paint.Align.CENTER }
     private val glowPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val bgPaint = Paint()
@@ -111,27 +110,10 @@ class Renderer(private val ctx: Context, private val prefs: Prefs) {
     /** Наклон телефона для 3D-модели (-1..1). */
     fun setTilt(x: Float, y: Float) { gTx = x; gTy = y; scenes.model.setTilt(x, y) }
 
-        fun reload() {
+    fun reload() {
         applyText()
         rebuildSlots()
         scenes.reload()
-        // Прогреваем обе стороны пары заранее. Раньше вторая сцена собиралась в первом кадре
-        // анимации перехода — отсюда рывок ровно в момент разблокировки.
-        val home = prefs.scene
-        warm(home)
-        if (prefs.pair) {
-            val lock = if (prefs.lockScene >= 0) prefs.lockScene else home
-            if (lock != home) warm(lock)
-        }
-    }
-
-    /** Собирает сцену в крошечный буфер: тяжёлые массивы частиц готовы до первого показа. */
-    private fun warm(scene: Int) {
-        if (scene !in 1..8) return
-        try {
-            val b = warmBmp ?: Bitmap.createBitmap(4, 4, Bitmap.Config.ARGB_8888).also { warmBmp = it }
-            scenes.draw(scene, Canvas(b), 4f, 4f, 0f, 0.5f)
-        } catch (e: Throwable) { CrashLog.add(ctx, "Прогрев сцены", e) }
     }
 
     private fun applyText() {
@@ -209,22 +191,11 @@ class Renderer(private val ctx: Context, private val prefs: Prefs) {
     }
 
     /** locked=true — состояние «блокировка» (сразу); locked=false — переход на рабочий стол. */
-        /** locked=true — состояние «блокировка» (сразу); locked=false — переход на рабочий стол. */
     fun setLocked(locked: Boolean, animate: Boolean) {
-        if (locked) {
-            // Экран гаснет — самое время подготовить вторую сторону, пока её никто не видит.
-            warm(prefs.scene)
-            if (prefs.lockScene >= 0) warm(prefs.lockScene)
-        }
         val target = if (locked) 0f else 1f
         if (pairProg == target && pairTo == target) return
-        if (locked || !animate || !prefs.pair) {
-            pairProg = target; pairFrom = target; pairTo = target
-            return
-        }
-        pairFrom = pairProg
-        pairTo = target
-        pairStart = System.nanoTime()
+        if (locked || !animate || !prefs.pair) { pairProg = target; pairFrom = target; pairTo = target; return }
+        pairFrom = pairProg; pairTo = target; pairStart = System.nanoTime()
     }
 
     private fun updatePair(): Float {
@@ -285,35 +256,25 @@ class Renderer(private val ctx: Context, private val prefs: Prefs) {
         val asc: Canvas? = if (ascii.active(home == 8 || (pair && lockSc == 8))) ascii.begin(w, h) else null
         val c: Canvas = asc ?: cOut
         if (lockSc != home && prog < 0.999f) {
-            val kk = k.coerceIn(0f, 1f)
-            val style = prefs.pairStyle
-            // Draw the home scene once, then composite the lock scene over it.
             c.drawColor(Color.BLACK)
-            if (style == 1) {
+            if (prog <= 0.001f) layer(c, w, h, vt, lockSc, sc, cx, cy, lcol, 1f)
+            else {
+                val kk = k.coerceIn(0f, 1f)
+                val st = prefs.pairStyle
                 c.save()
-                val z = 0.9f + 0.1f * kk
-                c.scale(z, z, w / 2f, h / 2f)
-                layer(c, w, h, vt, home, sc, cx, cy, col, 1f)
-                c.restore()
-            } else {
-                layer(c, w, h, vt, home, sc, cx, cy, col, 1f)
-            }
-            if (kk < 0.999f) {
-                c.save()
-                when (style) {
-                    1 -> c.scale(1f + 0.35f * kk, 1f + 0.35f * kk, w / 2f, h / 2f)
-                    2 -> c.translate(0f, -h * 0.22f * kk)
-                }
+                when (st) { 1 -> c.scale(1f + 0.35f * kk, 1f + 0.35f * kk, w / 2f, h / 2f); 2 -> c.translate(0f, -h * 0.22f * kk) }
                 layer(c, w, h, vt, lockSc, sc, cx, cy, lcol, 1f - kk)
                 c.restore()
-                if (style == 3) {
-                    val flash = sin(Math.PI * kk).toFloat() * 0.55f
-                    if (flash > 0.01f) c.drawColor(((flash * 255f).toInt() shl 24) or 0x00FFFFFF)
+                c.save()
+                when (st) { 1 -> { val z = 0.8f + 0.2f * kk; c.scale(z, z, w / 2f, h / 2f) }; 2 -> c.translate(0f, h * 0.12f * (1f - kk)) }
+                layer(c, w, h, vt, home, sc, cx, cy, col, kk)
+                c.restore()
+                if (st == 3) {
+                    val fl = sin(Math.PI * kk).toFloat() * 0.55f
+                    if (fl > 0.01f) c.drawColor(((fl * 255f).toInt() shl 24) or 0x00FFFFFF)
                 }
             }
-        } else {
-            layer(c, w, h, vt, home, sc, cx, cy, colNow, 1f)
-        }
+        } else layer(c, w, h, vt, home, sc, cx, cy, colNow, 1f)
         if (showBrush && prefs.brushOn) {
             val js = prefs.brushJson
             if (js != neonSrc) { neon.load(js); neonSrc = js }
@@ -332,38 +293,31 @@ class Renderer(private val ctx: Context, private val prefs: Prefs) {
 
     private fun layer(c: Canvas, w: Float, h: Float, t: Float, scene: Int, sc: Float, cx: Float, cy: Float, col: Int, alpha: Float) {
         val a = (alpha * 255f).toInt()
-        if (a <= 2) return
-        val layered = a < 254
-        if (layered) {
-            c.saveLayerAlpha(null, a)
+        if (a < 255) c.saveLayerAlpha(null, a)
+        if (scene in 1..8) {
             c.save()
-            // Keep ASCII artwork aligned to its character grid while moving the scene.
+            // ASCII-картинка привязывается к сетке символов: при перемещении она не «дрожит»
             val cell = if (scene == 8) ascii.cellSize(w) else 0f
-            val ddx = cx - w / 2f
-            val ddy = cy - h * 0.46f
-            c.translate(
-                if (cell > 0f) Math.round(ddx / cell) * cell else ddx,
-                if (cell > 0f) Math.round(ddy / (cell * 1.75f)) * cell * 1.75f else ddy
-            )
+            val ddx = cx - w / 2; val ddy = cy - h * 0.46f
+            c.translate(if (cell > 0f) Math.round(ddx / cell) * cell else ddx, if (cell > 0f) Math.round(ddy / (cell * 1.75f)) * cell * 1.75f else ddy)
             c.scale(sc, sc, cx, cy)
             scenes.draw(scene, c, w, h, t, 0.46f)
             c.restore()
             if (prefs.bg > 0) background(c, w, h, col, t, false)
-            c.restore()
         } else {
             val sl = slotA
             if (sl != null) {
                 background(c, w, h, col, t, true)
-                val scale = sc.coerceAtMost(2f)
-                val second = slotB
-                if (second == null) {
-                    shape(c, sl, cx, cy, w * 0.84f * scale, h * 0.8f * scale, t, 0, col)
-                } else {
-                    shape(c, sl, cx - w * 0.23f, cy, w * 0.46f * scale, h * 0.8f * scale, t, 0, col)
-                    shape(c, second, cx + w * 0.23f, cy, w * 0.46f * scale, h * 0.8f * scale, t, 1, col)
+                val s = sc.coerceAtMost(2f)
+                val b = slotB
+                if (b == null) shape(c, sl, cx, cy, w * 0.84f * s, h * 0.8f * s, t, 0, col)
+                else {
+                    shape(c, sl, cx - w * 0.23f, cy, w * 0.46f * s, h * 0.8f * s, t, 0, col)
+                    shape(c, b, cx + w * 0.23f, cy, w * 0.46f * s, h * 0.8f * s, t, 1, col)
                 }
             }
         }
+        if (a < 255) c.restore()
     }
 
     private fun ripples(c: Canvas, w: Float, h: Float, col: Int) {
@@ -1077,7 +1031,6 @@ class Renderer(private val ctx: Context, private val prefs: Prefs) {
         val k = min(w * 0.46f / max(pz[0], 1f), h * 0.46f / max(pz[1], 1f)).coerceIn(0.2f, 9f)
         wd.size = k
         pairOn = false; scrK = 1f
-        anyGyro = wd.gyro > 0f
         one(c, w, h, t, wd)
     }
 

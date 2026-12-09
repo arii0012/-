@@ -1,14 +1,9 @@
 package com.codewall
 import android.content.Context
-import android.content.Intent
-import android.net.Uri
 import org.json.JSONObject
-import java.io.File
 
 class Prefs(ctx: Context, name: String = "cfg") {
-    private val app = ctx.applicationContext
-    val sp = app.getSharedPreferences(name, Context.MODE_PRIVATE)
-
+    val sp = ctx.getSharedPreferences(name, Context.MODE_PRIVATE)
     private fun si(k: String, d: Int) = sp.getInt(k, d)
     private fun sb(k: String, d: Boolean) = sp.getBoolean(k, d)
     private fun sf(k: String, d: Float) = sp.getFloat(k, d)
@@ -162,82 +157,41 @@ class Prefs(ctx: Context, name: String = "cfg") {
     var accentCustom: Int get() = si("accentCustom", 0); set(v) = pi("accentCustom", v)
     var corners: Int get() = si("corners", 1); set(v) = pi("corners", v)
     var skinWithTheme: Boolean get() = sb("skinWithTheme", true); set(v) = pb("skinWithTheme", v)
+    /** 0=ru, 1=en, 2=67, 3=мелстройность */
+    var lang: Int get() = si("lang", 0); set(v) = pi("lang", v)
     // автосмена сборок
     var shuffle: Int get() = si("shuffle", 0); set(v) = pi("shuffle", v)
     var shuffleAt: Long get() = sp.getLong("shuffleAt", 0); set(v) { sp.edit().putLong("shuffleAt", v).apply() }
     var shuffleIdx: Int get() = si("shuffleIdx", 0); set(v) = pi("shuffleIdx", v)
-
-    // ---------- новое: язык, шрифт, стиль ----------
-    /** 0 русский, 1 английский, 2 «67», 3 «мелстройность». */
-    var lang: Int get() = si("lang", 0); set(v) = pi("lang", v)
-    var fontIdx: Int get() = si("fontIdx", 0); set(v) = pi("fontIdx", v)
-    /** Имя своего .ttf во filesDir/fonts, пусто — не задан. */
-    var fontFile: String get() = ss("fontFile", ""); set(v) = ps("fontFile", v)
-    var stylePanel: Float get() = sf("stylePanel", 1f); set(v) = pf("stylePanel", v)
-    var styleBlur: Float get() = sf("styleBlur", 0f); set(v) = pf("styleBlur", v)
-    var styleAnim: Boolean get() = sb("styleAnim", true); set(v) = pb("styleAnim", v)
-    var styleDensity: Float get() = sf("styleDensity", 1f); set(v) = pf("styleDensity", v)
-
-    // ---------- новое: шейдеры ----------
-    var shaderOn: Boolean get() = sb("shaderOn", false); set(v) = pb("shaderOn", v)
-    var shaderId: String get() = ss("shaderId", ""); set(v) = ps("shaderId", v)
-    var shaderSpeed: Float get() = sf("shaderSpeed", 1f); set(v) = pf("shaderSpeed", v)
-    var shaderMix: Float get() = sf("shaderMix", 0.8f); set(v) = pf("shaderMix", v)
-    var shaderTouch: Boolean get() = sb("shaderTouch", true); set(v) = pb("shaderTouch", v)
-
-    // ---------- новое: персонажи ----------
-    var charId: String get() = ss("charId", ""); set(v) = ps("charId", v)
-    var charStyle: Int get() = si("charStyle", 0); set(v) = pi("charStyle", v)
-    var charAura: Float get() = sf("charAura", 0.8f); set(v) = pf("charAura", v)
-
-    // ---------- новое: ASCII-наборы (мультивыбор) и обновления ----------
-    /** Список индексов через запятую, например «3,5,7». Пусто — берётся asciiRamp. */
-    var asciiRamps: String get() = ss("asciiRamps", ""); set(v) = ps("asciiRamps", v)
-    var updateSkip: String get() = ss("updateSkip", ""); set(v) = ps("updateSkip", v)
-    var updateAt: Long get() = sp.getLong("updateAt", 0); set(v) { sp.edit().putLong("updateAt", v).apply() }
-    var autosaveAt: Long get() = sp.getLong("autosaveAt", 0); set(v) { sp.edit().putLong("autosaveAt", v).apply() }
 
     fun snapshot(skip: Set<String>): String {
         val o = JSONObject()
         for ((k, v) in sp.all) {
             if (k in skip) continue
             when (v) {
-                is Int -> o.put(k, "i:$v")
-                is Long -> o.put(k, "l:$v")
-                is Float -> o.put(k, "f:$v")
-                is Boolean -> o.put(k, "b:$v")
-                is String -> o.put(k, "s:$v")
+                is Int -> o.put(k, "i:$v"); is Long -> o.put(k, "l:$v"); is Float -> o.put(k, "f:$v")
+                is Boolean -> o.put(k, "b:$v"); is String -> o.put(k, "s:$v")
             }
         }
         return o.toString()
     }
 
-    /** Восстановление снимка. Ключи, которых нет в снимке, не трогаются. */
     fun restore(txt: String): Boolean {
         return try {
-            val o = JSONObject(txt)
-            val e = sp.edit()
-            val it = o.keys()
+            val o = JSONObject(txt); val e = sp.edit(); val it = o.keys()
             while (it.hasNext()) {
-                val k = it.next()
-                val s = o.optString(k, "")
-                if (s.length < 3) continue
-                val v = s.substring(2)
+                val k = it.next(); val s = o.getString(k); val v = s.substring(2)
                 when (s[0]) {
-                    'i' -> v.toIntOrNull()?.let { e.putInt(k, it2@ it, ) }
-                    else -> {}
+                    'i' -> e.putInt(k, v.toInt()); 'l' -> e.putLong(k, v.toLong()); 'f' -> e.putFloat(k, v.toFloat())
+                    'b' -> e.putBoolean(k, v.toBoolean()); 's' -> e.putString(k, v)
                 }
             }
-            e.apply()
-            true
+            e.putLong("stamp", System.currentTimeMillis()).apply(); true
         } catch (ex: Exception) { false }
     }
 
     fun saveBackup() { ps("backup", snapshot(SKIP)) }
-    fun restoreBackup(): Boolean {
-        val t = sp.getString("backup", null) ?: return false
-        return restore(t)
-    }
+    fun restoreBackup(): Boolean { val t = sp.getString("backup", null) ?: return false; return restore(t) }
 
     companion object {
         val PALETTE = intArrayOf(
@@ -249,89 +203,7 @@ class Prefs(ctx: Context, name: String = "cfg") {
             0xFFE040FB.toInt(), 0xFFFF8FC7.toInt(), 0xFFB0B8C0.toInt(), 0xFF8B5E3C.toInt()
         )
         val SKIP = setOf("backup", "author", "shuffleAt", "shuffleIdx", "prevLive", "prevStatic")
-        val PRESET_SKIP = SKIP + setOf(
-            "skin", "accentCustom", "corners", "skinWithTheme", "shuffle", "hud", "uiAnim",
-            "customH", "customS", "customV", "customA", "skinV2", "tutSeen", "tutHide", "tutSteps",
-            "dockSide", "dockGlass", "dockRadius", "dockIcon", "dockAuto", "applyTarget", "wpEnabled",
-            "lang", "fontIdx", "fontFile", "stylePanel", "styleBlur", "styleAnim", "styleDensity",
-            "updateSkip", "updateAt", "autosaveAt"
-        )
-
-        /**
-         * Ключи, после которых сцену нужно пересобрать целиком.
-         * Скорость, яркость, толщина линий и прочее читаются в кадре напрямую, поэтому их здесь нет:
-         * иначе перетаскивание ползунка пересобирало бы фигуру 60 раз в секунду.
-         */
-        val RELOAD_KEYS = setOf(
-            "scene", "shapeA", "shapeB", "giftShape", "stamp", "quality", "target", "codeText",
-            "words", "message", "label", "density", "colorInt", "planetStyle", "holeRings",
-            "heartShape", "galVar", "mxVar", "modelId", "modelAxis",
-            "asciiImg", "reliefImg", "reliefDepth", "reliefGrid", "reliefMode", "reliefInvert",
-            "reliefSmooth", "reliefColor", "charId", "charStyle"
-        )
-
-        /** Публичная версия приложения по данным системы, без BuildConfig. */
-        fun versionCode(ctx: Context): Long = try {
-            val pi = ctx.packageManager.getPackageInfo(ctx.packageName, 0)
-            if (android.os.Build.VERSION.SDK_INT >= 28) pi.longVersionCode else pi.versionCode.toLong()
-        } catch (e: Throwable) { 0L }
-
-        fun versionName(ctx: Context): String = try {
-            ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName ?: ""
-        } catch (e: Throwable) { "" }
-    }
-}
-
-/**
- * Резервная копия настроек вне приложения.
- * Android-бэкап работает не на всех прошивках и его можно выключить, поэтому раз в несколько минут
- * и при сворачивании пишем снимок в файл. Внутренний файл переживает обновление приложения,
- * а выбранная папка через SAF — и удаление.
- */
-object AutoSave {
-    private const val INNER = "autosave.json"
-    private const val KEY_URI = "autosaveUri"
-    private const val EVERY = 3 * 60 * 1000L
-    private val SKIP = setOf("backup", "shuffleAt", "prevLive", "prevStatic")
-
-    private fun inner(ctx: Context) = File(ctx.filesDir, INNER)
-
-    /** Привязать папку или файл, куда сохранять копию. */
-    fun bind(ctx: Context, uri: Uri) {
-        try {
-            ctx.contentResolver.takePersistableUriPermission(
-                uri, Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
-        } catch (e: Throwable) { }
-        Prefs(ctx).sp.edit().putString(KEY_URI, uri.toString()).apply()
-        save(ctx, true)
-    }
-
-    fun boundUri(ctx: Context): Uri? =
-        Prefs(ctx).sp.getString(KEY_URI, null)?.let { try { Uri.parse(it) } catch (e: Throwable) { null } }
-
-    fun save(ctx: Context, force: Boolean = false) {
-        try {
-            val p = Prefs(ctx)
-            val now = System.currentTimeMillis()
-            if (!force && now - p.autosaveAt < EVERY) return
-            val body = p.snapshot(SKIP)
-            try { inner(ctx).writeText(body) } catch (e: Throwable) { CrashLog.add(ctx, "Автосейв (внутренний)", e) }
-            boundUri(ctx)?.let { u ->
-                try { ctx.contentResolver.openOutputStream(u, "wt")?.use { it.write(body.toByteArray()) } }
-                catch (e: Throwable) { CrashLog.add(ctx, "Автосейв (папка)", e) }
-            }
-            p.autosaveAt = now
-        } catch (e: Throwable) { CrashLog.add(ctx, "Автосейв", e) }
-    }
-
-    /** Восстановить прогресс, если настройки пустые (переустановка или чистка данных). */
-    fun restoreIfEmpty(ctx: Context) {
-        val p = Prefs(ctx)
-        if (p.sp.getBoolean("restored", false)) return
-        val f = inner(ctx)
-        if (!f.exists()) return
-        val t = try { f.readText() } catch (e: Throwable) { return }
-        if (t.length < 8) return
-        if (p.restore(t)) p.sp.edit().putBoolean("restored", true).apply()
+        val PRESET_SKIP = SKIP + setOf("skin", "accentCustom", "corners", "skinWithTheme", "shuffle", "hud", "uiAnim", "customH", "customS", "customV", "customA", "skinV2", "tutSeen", "tutHide", "tutSteps", "dockSide", "dockGlass", "dockRadius", "dockIcon", "dockAuto", "applyTarget", "wpEnabled")
+        val RELOAD_KEYS = setOf("scene", "shapeA", "shapeB", "stamp", "quality", "target", "words", "message", "label", "density", "colorInt", "planetStyle", "ring", "codeText", "holeRings", "giftShape", "heartShape", "galVar", "mxVar", "moon", "modelId", "modelAxis", "asciiImg", "reliefImg", "reliefDepth", "reliefGrid", "reliefMode", "reliefInvert", "reliefSmooth", "reliefColor")
     }
 }
