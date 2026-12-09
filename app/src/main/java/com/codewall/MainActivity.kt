@@ -1532,14 +1532,22 @@ class MainActivity : Activity() {
     // ================= ТЕМЫ =================
     private fun pageThemes() {
         try {
-            previewCard(0.22f)
+            // В меню тем не создаём дополнительный живой PreviewView:
+            // он дублировал рендер сцены и мог перегружать память на слабых устройствах.
             val a = vbox()
-            ui.seg(content, listOf("Обои", "Сборки", "Приложение"), tsub.coerceIn(0, 2)) { i -> tsub = i; fillThemes(a) }
+            ui.note(content, "Выбери готовое оформление, сборку или настрой внешний вид приложения.")
+            ui.seg(content, listOf("Обои", "Сборки", "Приложение"), tsub.coerceIn(0, 2)) { i ->
+                tsub = i
+                try { fillThemes(a) } catch (e: Throwable) {
+                    CrashLog.add(this, "Переключение раздела тем", e)
+                    ui.toast("Не удалось открыть этот раздел")
+                }
+            }
             content.addView(a)
             fillThemes(a)
         } catch (e: Throwable) {
             CrashLog.add(this, "Темы", e)
-            ui.toast("Темы: ошибка, см. лог")
+            ui.note(content, "Не удалось загрузить меню тем. Попробуй открыть его ещё раз.")
         }
     }
 
