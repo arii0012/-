@@ -53,8 +53,10 @@ class CodeWallpaperService : WallpaperService() {
                         }
                     }
                     4 -> {
+                        // Случайный цвет: фигура + текст на обоях + виджеты
                         val c = (Prefs.PALETTE + Prefs.PALETTE2).random()
                         prefs.colorInt = c
+                        prefs.stamp = System.currentTimeMillis()
                         val l = Widgets.load(prefs)
                         for (w in l) w.color = c
                         Widgets.save(prefs, l)

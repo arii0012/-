@@ -11,8 +11,8 @@ android {
         applicationId = "com.codewall"
         minSdk = 26
         targetSdk = 34
-        versionCode = 15
-        versionName = "4.3-lang"
+        versionCode = 18
+        versionName = "4.6-altushka"
     }
 
     compileOptions {

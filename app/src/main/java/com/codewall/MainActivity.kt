@@ -608,15 +608,15 @@ class MainActivity : Activity() {
 
     private fun modelUi(a: LinearLayout) {
         val cur = if (p.modelId.startsWith("m:")) (p.modelId.substring(2).toIntOrNull() ?: -1) else -1
-        ui.section(a, "3D-модель", true,
+        ui.section(a, Lang.t("model_3d"), true,
             "Выбери встроенную модель, загрузи свою (.obj, .stl, .glb, .svg) по ссылке или из файла, либо выдави в 3D любую фигуру. Крути модель пальцем в предпросмотре и на обоях. Наклон телефона тоже вращает её.").let { c ->
             twoRows(c, Mesh.BUILTIN_NAMES, cur) { i -> p.modelId = "m:$i"; fillDesign(a) }
-            ui.btn(c, "ЗАГРУЗИТЬ ПО ССЫЛКЕ (URL)", true) { ModelImport(this, ui, p) { fillDesign(a) }.askUrl() }
-            ui.btn(c, "ВЫБРАТЬ ФАЙЛ (.obj .stl .glb .svg)", false) { pickModelFile() }
+            ui.btn(c, Lang.t("load_url").uppercase() + " (URL)", true) { ModelImport(this, ui, p) { fillDesign(a) }.askUrl() }
+            ui.btn(c, Lang.t("pick_file").uppercase() + " (.obj .stl .glb .svg)", false) { pickModelFile() }
         }
-        ui.section(a, "Фото → 3D-рельеф", false,
+        ui.section(a, Lang.t("photo_3d"), false,
             "Фото превращается в объёмную поверхность: светлые места выше, тёмные ниже, а цвета фото переходят в цвета граней. Можно натянуть рельеф на плоскость, шар или цилиндр. Попробуй стили «Каркас», «Голограмма» и радугу.").let { c ->
-            ui.btn(c, if (p.reliefImg.isEmpty()) "ВЫБРАТЬ ФОТО" else "ВЫБРАТЬ ДРУГОЕ ФОТО", true) { pickReliefPhoto() }
+            ui.btn(c, if (p.reliefImg.isEmpty()) Lang.t("pick_photo").uppercase() else Lang.t("pick_other_photo").uppercase(), true) { pickReliefPhoto() }
             if (p.reliefImg.isNotEmpty()) {
                 ui.btn(c, "ПОКАЗАТЬ ЭТО ФОТО КАК 3D", false) { p.modelId = "p:photo"; p.scene = 7; p.stamp = System.currentTimeMillis(); fillDesign(a) }
                 ui.note(c, "Форма")
@@ -666,12 +666,12 @@ class MainActivity : Activity() {
                 ui.slider(c, "размах (сколько цветов)", 0.2f, 3f, p.modelRbScale) { v -> p.modelRbScale = v }
             }
             ui.slider(c, "размер", 0.4f, 1.6f, p.modelScale, { v -> pct(v) }) { v -> p.modelScale = v }
-            ui.slider(c, "вращение", 0f, 3f, p.modelSpin) { v -> p.modelSpin = v }
-            ui.slider(c, "кувыркание", 0f, 2f, p.modelTumble) { v -> p.modelTumble = v }
+            ui.slider(c, Lang.t("spin"), 0f, 3f, p.modelSpin) { v -> p.modelSpin = v }
+            ui.slider(c, Lang.t("tumble"), 0f, 2f, p.modelTumble) { v -> p.modelTumble = v }
             ui.slider(c, "блеск", 0f, 1f, p.modelShine, { v -> pct(v) }) { v -> p.modelShine = v }
             ui.slider(c, "угол света", 0f, 6.28f, p.modelLight, { v -> "" + (v * 57.3f).toInt() + "°" }) { v -> p.modelLight = v }
-            ui.toggle(c, "Вращать модель пальцем", p.modelTouch) { v -> p.modelTouch = v; pv?.swipeModel = (v && p.scene == 7 && tab == 1) }
-            ui.toggle(c, "Наклон телефона вращает модель", p.modelGyro) { v -> p.modelGyro = v }
+            ui.toggle(c, Lang.t("drag_rotate"), p.modelTouch) { v -> p.modelTouch = v; pv?.swipeModel = (v && p.scene == 7 && tab == 1) }
+            ui.toggle(c, Lang.t("gyro_rotate"), p.modelGyro) { v -> p.modelGyro = v }
             ui.chips(c, listOf("Оси: как есть", "Z вверх", "Вверх ногами"), p.modelAxis) { i -> p.modelAxis = i }
         }
     }
@@ -1282,7 +1282,72 @@ class MainActivity : Activity() {
                     if (list.isEmpty()) ui.note(c, "Пока нет сохранённых сборок. Нажми «Сохранить текущие обои».")
                     else {
                         presetSel = presetSel.coerceIn(0, list.size - 1)
-                        c.addView(GlideCarousel(this, ui, list.map { it.name }, presetSel) { i -> presetSel = i }, LinearLayout.LayoutParams(-1, ui.dp(98)))
+                        // Квадратная сетка 2 в ряд вместо тонкой линии-карусели
+                        val thumbs = HashMap<Int, ImageView>()
+                        var i = 0
+                        while (i < list.size) {
+                            val row = LinearLayout(this)
+                            for (k in 0..1) {
+                                val idx = i + k
+                                if (idx >= list.size) {
+                                    row.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f))
+                                    continue
+                                }
+                                val item = list[idx]
+                                val box = LinearLayout(this)
+                                box.orientation = LinearLayout.VERTICAL
+                                box.gravity = Gravity.CENTER_HORIZONTAL
+                                box.setPadding(ui.dp(6), ui.dp(6), ui.dp(6), ui.dp(6))
+                                box.background = ui.bg(ui.PANEL, if (idx == presetSel) ui.G else ui.LINE, 16)
+                                val iv = ImageView(this)
+                                iv.scaleType = ImageView.ScaleType.CENTER_CROP
+                                iv.setBackgroundColor(Color.BLACK)
+                                iv.clipToOutline = true
+                                iv.outlineProvider = ViewOutlineProvider.BACKGROUND
+                                iv.background = ui.bg(Color.BLACK, ui.LINE, 12)
+                                val side = ui.dp(140)
+                                box.addView(iv, LinearLayout.LayoutParams(side, side))
+                                val t = TextView(this)
+                                t.text = item.name
+                                t.setTextColor(if (idx == presetSel) ui.G else ui.TXT)
+                                t.textSize = 12f
+                                t.gravity = Gravity.CENTER
+                                t.setPadding(0, ui.dp(4), 0, 0)
+                                t.maxLines = 1
+                                box.addView(t)
+                                box.setOnClickListener {
+                                    ui.hap(box)
+                                    presetSel = idx
+                                    fillThemes(a)
+                                }
+                                box.setOnLongClickListener {
+                                    ui.hap(box)
+                                    Presets.apply(this, p, item.file); r.reload(); ui.toast(item.name)
+                                    true
+                                }
+                                thumbs[idx] = iv
+                                row.addView(box, LinearLayout.LayoutParams(0, -2, 1f).apply {
+                                    marginEnd = if (k == 0) ui.dp(6) else 0
+                                    bottomMargin = ui.dp(8)
+                                })
+                            }
+                            c.addView(row)
+                            i += 2
+                        }
+                        // Миниатюры в фоне
+                        val act = this
+                        Thread {
+                            for ((idx, item) in list.withIndex()) {
+                                if (act.isFinishing) return@Thread
+                                try {
+                                    val snap = Presets.snap(act, item.file) ?: continue
+                                    val bmp = Thumbs.render(act, "p:" + item.file, 200, 200, 0.4f) { tp ->
+                                        tp.restore(snap)
+                                    }
+                                    act.runOnUiThread { thumbs[idx]?.setImageBitmap(bmp) }
+                                } catch (_: Exception) { }
+                            }
+                        }.start()
                         ui.btn(c, "ПРИМЕНИТЬ ВЫБРАННУЮ", true) {
                             val f = list[presetSel.coerceIn(0, list.size - 1)]
                             Presets.apply(this, p, f.file); r.reload(); ui.toast(f.name)
@@ -1351,7 +1416,7 @@ class MainActivity : Activity() {
 
     // ================= ПРОФИЛЬ =================
     private fun pageProfile() {
-        ui.card(content, "", "Профиль").let { c ->
+        ui.card(content, "", Lang.profile()).let { c ->
             val row = LinearLayout(this)
             row.gravity = Gravity.CENTER_VERTICAL
             val av = ImageView(this)
@@ -1359,16 +1424,16 @@ class MainActivity : Activity() {
             row.addView(av, LinearLayout.LayoutParams(ui.dp(64), ui.dp(64)))
             val col = vbox()
             col.setPadding(ui.dp(12), 0, 0, 0)
-            ui.field(col, "Твой ник", p.author) { s -> p.author = s.take(24).ifEmpty { "аноним" } }
+            ui.field(col, Lang.t("nick"), p.author) { s -> p.author = s.take(24).ifEmpty { "аноним" } }
             row.addView(col, LinearLayout.LayoutParams(0, -2, 1f))
             c.addView(row)
         }
-        ui.card(content, "", "Файлы и обмен").let {
-            ui.btn(it, "ИМПОРТ .poa / .poi", true) { pickFile() }
-            it.addView(ProgressButton(this, ui, "⬇  ЭКСПОРТ ОБОЕВ В .poa") { exportPoa() }, LinearLayout.LayoutParams(-1, ui.dp(50)).apply { bottomMargin = ui.dp(8) })
-            it.addView(ProgressButton(this, ui, "⬇  СОХРАНИТЬ КАДР В ГАЛЕРЕЮ") { saveFrame() }, LinearLayout.LayoutParams(-1, ui.dp(50)).apply { bottomMargin = ui.dp(8) })
-            ui.btn(it, "ОТКАТИТЬ ПОСЛЕДНИЙ ПАК", false) {
-                if (p.restoreBackup()) { r.reload(); ui.toast("Откат выполнен"); showTab(4) } else ui.toast("Нечего откатывать")
+        ui.card(content, "", Lang.t("files_share")).let {
+            ui.btn(it, Lang.t("import_poa").uppercase(), true) { pickFile() }
+            it.addView(ProgressButton(this, ui, "⬇  " + Lang.t("export_poa").uppercase()) { exportPoa() }, LinearLayout.LayoutParams(-1, ui.dp(50)).apply { bottomMargin = ui.dp(8) })
+            it.addView(ProgressButton(this, ui, "⬇  " + Lang.t("save_frame").uppercase()) { saveFrame() }, LinearLayout.LayoutParams(-1, ui.dp(50)).apply { bottomMargin = ui.dp(8) })
+            ui.btn(it, Lang.t("rollback_pack").uppercase(), false) {
+                if (p.restoreBackup()) { r.reload(); ui.toast("OK"); showTab(4) } else ui.toast("—")
             }
         }
         ui.card(content, "", Lang.t("language")).let { c ->
@@ -1378,11 +1443,59 @@ class MainActivity : Activity() {
                 recreate()
             }
         }
-        ui.card(content, "", "Диагностика").let {
-            ui.toggle(it, "Показывать FPS и нагрузку в предпросмотре", p.hud) { v -> p.hud = v }
-            ui.btn(it, "ОПТИМИЗИРОВАТЬ ПАМЯТЬ И FPS", true) { optimizeNow() }
-            ui.btn(it, "ЖУРНАЛ ОШИБОК", false) { showLog() }
-            ui.btn(it, "СБРОСИТЬ ВСЕ НАСТРОЙКИ ОБОЕВ", false) { resetAll() }
+        ui.card(content, "", Lang.t("update")).let { c ->
+            val hint = TextView(this)
+            hint.text = Lang.t("update_hint")
+            hint.setTextColor(ui.DIM)
+            hint.textSize = 13f
+            hint.setPadding(0, 0, 0, ui.dp(8))
+            c.addView(hint)
+            ui.btn(c, "⬆  " + Lang.t("update_btn").uppercase(), true) {
+                try {
+                    startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/codewall/poipaper/releases")))
+                } catch (e: Exception) {
+                    ui.toast("GitHub")
+                }
+            }
+        }
+        // Одноразовая кнопка «Найти альтушку»
+        if (!p.altUsed) {
+            ui.card(content, "", "✨  Найти альтушку").let { c ->
+                val note = TextView(this)
+                note.text = "Сработает только один раз. Откроется Дайвинчик в Telegram (или браузер)."
+                note.setTextColor(ui.DIM)
+                note.textSize = 13f
+                note.setPadding(0, 0, 0, ui.dp(8))
+                c.addView(note)
+                ui.btn(c, "НАЙТИ АЛЬТУШКУ", true) {
+                    p.altUsed = true
+                    try {
+                        startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("tg://resolve?domain=daivinchik")))
+                    } catch (_: Exception) {
+                        try {
+                            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://t.me/daivinchik")))
+                        } catch (_: Exception) {
+                            ui.toast("Не удалось открыть ссылку")
+                        }
+                    }
+                    showTab(4)
+                }
+            }
+        } else {
+            ui.card(content, "", "✨  Найти альтушку").let { c ->
+                val note = TextView(this)
+                note.text = "Попытка использована"
+                note.setTextColor(ui.DIM)
+                note.textSize = 14f
+                note.gravity = Gravity.CENTER
+                c.addView(note)
+            }
+        }
+        ui.card(content, "", Lang.t("diagnostics")).let {
+            ui.toggle(it, Lang.t("show_fps"), p.hud) { v -> p.hud = v }
+            ui.btn(it, Lang.t("optimize").uppercase(), true) { optimizeNow() }
+            ui.btn(it, Lang.t("error_log").uppercase(), false) { showLog() }
+            ui.btn(it, Lang.t("reset_all").uppercase(), false) { resetAll() }
         }
     }
 

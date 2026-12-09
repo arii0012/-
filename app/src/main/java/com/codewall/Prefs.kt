@@ -159,6 +159,8 @@ class Prefs(ctx: Context, name: String = "cfg") {
     var skinWithTheme: Boolean get() = sb("skinWithTheme", true); set(v) = pb("skinWithTheme", v)
     /** 0=ru, 1=en, 2=67, 3=мелстройность */
     var lang: Int get() = si("lang", 0); set(v) = pi("lang", v)
+    /** Одноразовая кнопка «Найти альтушку»: true = уже использована */
+    var altUsed: Boolean get() = sb("altUsed", false); set(v) = pb("altUsed", v)
     // автосмена сборок
     var shuffle: Int get() = si("shuffle", 0); set(v) = pi("shuffle", v)
     var shuffleAt: Long get() = sp.getLong("shuffleAt", 0); set(v) { sp.edit().putLong("shuffleAt", v).apply() }
@@ -203,7 +205,7 @@ class Prefs(ctx: Context, name: String = "cfg") {
             0xFFE040FB.toInt(), 0xFFFF8FC7.toInt(), 0xFFB0B8C0.toInt(), 0xFF8B5E3C.toInt()
         )
         val SKIP = setOf("backup", "author", "shuffleAt", "shuffleIdx", "prevLive", "prevStatic")
-        val PRESET_SKIP = SKIP + setOf("skin", "accentCustom", "corners", "skinWithTheme", "shuffle", "hud", "uiAnim", "customH", "customS", "customV", "customA", "skinV2", "tutSeen", "tutHide", "tutSteps", "dockSide", "dockGlass", "dockRadius", "dockIcon", "dockAuto", "applyTarget", "wpEnabled")
+        val PRESET_SKIP = SKIP + setOf("skin", "accentCustom", "corners", "skinWithTheme", "shuffle", "hud", "uiAnim", "customH", "customS", "customV", "customA", "skinV2", "tutSeen", "tutHide", "tutSteps", "dockSide", "dockGlass", "dockRadius", "dockIcon", "dockAuto", "applyTarget", "wpEnabled", "lang", "altUsed")
         val RELOAD_KEYS = setOf("scene", "shapeA", "shapeB", "stamp", "quality", "target", "words", "message", "label", "density", "colorInt", "planetStyle", "ring", "codeText", "holeRings", "giftShape", "heartShape", "galVar", "mxVar", "moon", "modelId", "modelAxis", "asciiImg", "reliefImg", "reliefDepth", "reliefGrid", "reliefMode", "reliefInvert", "reliefSmooth", "reliefColor")
     }
 }
