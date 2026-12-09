@@ -161,12 +161,23 @@ class Ui(private val a: Activity) {
 
     /** Плавное последовательное появление блоков страницы (как «анимированный список»). */
     fun stagger(parent: LinearLayout) {
-        val n = minOf(parent.childCount, 14)
+        val n = minOf(parent.childCount, 16)
+        val over = android.view.animation.OvershootInterpolator(1.15f)
         for (i in 0 until n) {
             val v = parent.getChildAt(i)
             v.alpha = 0f
-            v.translationY = dp(18).toFloat()
-            v.animate().alpha(1f).translationY(0f).setStartDelay(i * 40L).setDuration(280).start()
+            v.translationY = dp(22).toFloat()
+            v.scaleX = 0.96f
+            v.scaleY = 0.96f
+            v.animate()
+                .alpha(1f)
+                .translationY(0f)
+                .scaleX(1f)
+                .scaleY(1f)
+                .setStartDelay(i * 36L)
+                .setDuration(320)
+                .setInterpolator(over)
+                .start()
         }
     }
 

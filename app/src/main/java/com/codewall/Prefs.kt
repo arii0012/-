@@ -121,6 +121,9 @@ class Prefs(ctx: Context, name: String = "cfg") {
     var asciiBg: Float get() = sf("asciiBg", 0.08f); set(v) = pf("asciiBg", v)
     var asciiImg: String get() = ss("asciiImg", ""); set(v) = ps("asciiImg", v)
     var asciiAnim: Int get() = si("asciiAnim", 3); set(v) = pi("asciiAnim", v)
+    // пост-эффекты (scanlines / CRT / зерно)
+    var postFx: Int get() = si("postFx", 0); set(v) = pi("postFx", v)
+    var postFxStrength: Float get() = sf("postFxStrength", 0.55f); set(v) = pf("postFxStrength", v)
     // обучение и подсказки
     var tutSeen: Boolean get() = sb("tutSeen", false); set(v) = pb("tutSeen", v)
     var tutHide: Boolean get() = sb("tutHide", false); set(v) = pb("tutHide", v)
@@ -161,6 +164,8 @@ class Prefs(ctx: Context, name: String = "cfg") {
     var lang: Int get() = si("lang", 0); set(v) = pi("lang", v)
     /** Одноразовая кнопка «Найти альтушку»: true = уже использована */
     var altUsed: Boolean get() = sb("altUsed", false); set(v) = pb("altUsed", v)
+    /** Использовать свой .ttf/.otf для интерфейса */
+    var useCustomFont: Boolean get() = sb("useCustomFont", false); set(v) = pb("useCustomFont", v)
     // автосмена сборок
     var shuffle: Int get() = si("shuffle", 0); set(v) = pi("shuffle", v)
     var shuffleAt: Long get() = sp.getLong("shuffleAt", 0); set(v) { sp.edit().putLong("shuffleAt", v).apply() }
@@ -205,7 +210,7 @@ class Prefs(ctx: Context, name: String = "cfg") {
             0xFFE040FB.toInt(), 0xFFFF8FC7.toInt(), 0xFFB0B8C0.toInt(), 0xFF8B5E3C.toInt()
         )
         val SKIP = setOf("backup", "author", "shuffleAt", "shuffleIdx", "prevLive", "prevStatic")
-        val PRESET_SKIP = SKIP + setOf("skin", "accentCustom", "corners", "skinWithTheme", "shuffle", "hud", "uiAnim", "customH", "customS", "customV", "customA", "skinV2", "tutSeen", "tutHide", "tutSteps", "dockSide", "dockGlass", "dockRadius", "dockIcon", "dockAuto", "applyTarget", "wpEnabled", "lang", "altUsed")
+        val PRESET_SKIP = SKIP + setOf("skin", "accentCustom", "corners", "skinWithTheme", "shuffle", "hud", "uiAnim", "customH", "customS", "customV", "customA", "skinV2", "tutSeen", "tutHide", "tutSteps", "dockSide", "dockGlass", "dockRadius", "dockIcon", "dockAuto", "applyTarget", "wpEnabled", "lang", "altUsed", "useCustomFont")
         val RELOAD_KEYS = setOf("scene", "shapeA", "shapeB", "stamp", "quality", "target", "words", "message", "label", "density", "colorInt", "planetStyle", "ring", "codeText", "holeRings", "giftShape", "heartShape", "galVar", "mxVar", "moon", "modelId", "modelAxis", "asciiImg", "reliefImg", "reliefDepth", "reliefGrid", "reliefMode", "reliefInvert", "reliefSmooth", "reliefColor")
     }
 }

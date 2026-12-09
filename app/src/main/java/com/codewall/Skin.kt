@@ -103,7 +103,7 @@ object Skin {
         else -> custom(p)
     }
 
-    fun load(p: Prefs) {
+    fun load(p: Prefs, ctx: android.content.Context? = null) {
         // миграция: старые 8 оформлений теперь идут после новых
         if (!p.sp.contains("skinV2")) {
             p.skin = if (p.sp.contains("skin")) 14 + p.skin.coerceIn(0, 7) else 0
@@ -112,7 +112,9 @@ object Skin {
         cur = def(p.skin.coerceIn(0, COUNT - 1), p)
         accent = if (p.accentCustom != 0) p.accentCustom else cur.accent
         radius = when (p.corners) { 0 -> 0.35f; 2 -> 1.7f; else -> 1f } * cur.radiusMul
-        tf = when (cur.font) {
+        // Кастомный .ttf имеет приоритет над встроенным font из скина
+        val custom = if (ctx != null && p.useCustomFont) CustomFont.load(ctx) else null
+        tf = custom ?: when (cur.font) {
             1 -> Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
             2 -> Typeface.create("sans-serif-condensed", Typeface.BOLD)
             3 -> Typeface.create(Typeface.SERIF, Typeface.BOLD)

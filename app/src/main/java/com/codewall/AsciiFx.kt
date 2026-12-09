@@ -111,12 +111,16 @@ half4 main(float2 fc) {
     /** Готовит маленькую картинку и возвращает холст, в который нужно нарисовать сцену в координатах экрана w×h. */
     fun begin(w: Float, h: Float): Canvas {
         val modern = Build.VERSION.SDK_INT >= 33 && !shaderFailed
-        cols = (if (modern) prefs.asciiCols else min(prefs.asciiCols, 44)).coerceIn(30, 160)
+        // Фильтр ASCII поверх чёрной дыры/3D: больше колонок, иначе радиальные детали «пикселятся»
+        val minCols = if (prefs.asciiOn && prefs.scene != 8) 64 else 30
+        cols = (if (modern) prefs.asciiCols else min(prefs.asciiCols, 56)).coerceIn(minCols, 160)
         cw = w / cols
         chh = cw * 1.75f
         rows = maxOf(8, (h / chh).toInt() + 1)
-        val over = when (prefs.asciiQuality) { 0 -> 1; 2 -> 3; else -> 2 }
-        val ow = cols * over; val oh = rows * over
+        val baseOver = when (prefs.asciiQuality) { 0 -> 1; 2 -> 4; else -> 2 }
+        val over = if (prefs.asciiOn && prefs.scene != 8) maxOf(baseOver, 3) else baseOver
+        val ow = (cols * over).coerceAtMost(720)
+        val oh = (rows * over).coerceAtMost(1280)
         var b = off
         if (b == null || b.width != ow || b.height != oh) {
             b?.recycle()
@@ -221,5 +225,15 @@ half4 main(float2 fc) {
                 c.drawText(rampCh[gi], (gx + 0.5f) * cw, (gy + 0.82f) * chh, tp)
             }
         }
+    }
+
+    /** Сброс оффскрина и атласа — вызывать при «Оптимизировать память». */
+    fun release() {
+        try { off?.recycle() } catch (_: Exception) {}
+        try { atlasBmp?.recycle() } catch (_: Exception) {}
+        off = null; offCanvas = null; atlasBmp = null; atlasSh = null; atlasKey = ""
+        px = IntArray(0)
+        shader = null
+        shaderFailed = false
     }
 }

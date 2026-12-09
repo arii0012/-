@@ -1,13 +1,14 @@
 package com.codewall
 import android.content.Context
 import android.os.SystemClock
+import java.io.File
 import kotlin.math.max
 import kotlin.math.min
 
 /**
  * Следит за временем кадра и сам подбирает плотность частиц:
  * кадры медленные — плотность снижается (до 40%), нагрузка спала — плавно возвращается.
- * optimize() — ручная очистка кэша и сброс плотности.
+ * optimize() — ручная очистка кэшей, ZIP-экспорта и сброс плотности.
  */
 object PerformanceGuard {
     @Volatile var scale = 1f
@@ -30,11 +31,35 @@ object PerformanceGuard {
     fun optimize(ctx: Context): String {
         val rt = Runtime.getRuntime()
         val before = (rt.totalMemory() - rt.freeMemory()) / 1048576L
+
         Thumbs.clear()
+
+        var filesCleared = 0
+        try {
+            val dir = File(ctx.cacheDir, "export")
+            if (dir.isDirectory) {
+                dir.listFiles()?.forEach { f -> if (f.delete()) filesCleared++ }
+            }
+        } catch (_: Exception) { }
+
+        try {
+            val day = 24L * 3600_000
+            val now = System.currentTimeMillis()
+            ctx.cacheDir.listFiles()?.forEach { f ->
+                if (f.isFile && now - f.lastModified() > day) {
+                    if (f.delete()) filesCleared++
+                }
+            }
+        } catch (_: Exception) { }
+
         scale = 1f
         slow = 0; fast = 0
         System.gc()
+
         val after = (rt.totalMemory() - rt.freeMemory()) / 1048576L
-        return "Кэш очищен, освобождено ≈ " + max(0L, before - after) + " МБ. Используется " + after + " МБ."
+        val freed = max(0L, before - after)
+        return "Кэш очищен" +
+            (if (filesCleared > 0) " · файлов: $filesCleared" else "") +
+            " · ≈ ${freed} МБ · сейчас ${after} МБ"
     }
 }

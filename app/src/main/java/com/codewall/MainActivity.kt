@@ -62,7 +62,7 @@ class MainActivity : Activity() {
     @Suppress("DEPRECATION")
     override fun onCreate(b: Bundle?) {
         super.onCreate(b)
-        p = Prefs(this); Lang.set(p.lang); Skin.load(p); r = Renderer(this, p); ui = Ui(this)
+        p = Prefs(this); Lang.set(p.lang); Skin.load(p, this); r = Renderer(this, p); ui = Ui(this)
         if (b != null) { tab = b.getInt("tab"); sub = b.getInt("sub"); tsub = b.getInt("tsub") }
         window.statusBarColor = ui.BG; window.navigationBarColor = ui.BG
         if (Skin.isLight()) window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
@@ -282,6 +282,7 @@ class MainActivity : Activity() {
     }
 
     private fun optimizeNow() {
+        r.releaseMemory()
         val msg = PerformanceGuard.optimize(this)
         r.reload()
         ui.toast(msg)
@@ -510,6 +511,103 @@ class MainActivity : Activity() {
         }.start()
     }
 
+    /** Серия кадров в ZIP (заготовка под GIF/MP4 через ffmpeg). */
+    private fun exportAnimZip() {
+        val opts = arrayOf(
+            "Быстро · 16 кадров · 10 fps · 40%",
+            "Обычное · 24 кадра · 12 fps · 50%",
+            "Качественно · 36 кадров · 15 fps · 60%",
+            "Макс · 48 кадров · 20 fps · 70%"
+        )
+        val counts = intArrayOf(16, 24, 36, 48)
+        val fpss = intArrayOf(10, 12, 15, 20)
+        val scales = floatArrayOf(0.4f, 0.5f, 0.6f, 0.7f)
+        AlertDialog.Builder(this)
+            .setTitle("Экспорт анимации (ZIP)")
+            .setItems(opts) { _, which ->
+                val n = counts[which]; val f = fpss[which]; val sc = scales[which]
+                ui.toast("Рисую $n кадров…")
+                Thread {
+                    try {
+                        val res = FrameExport.exportZip(this, p, count = n, fps = f, scale = sc) { }
+                        pendingBytes = res.file.readBytes()
+                        runOnUiThread {
+                            createDoc("poipaper_anim_${n}f.zip", "application/zip")
+                            ui.toast("Готово: ${res.frames} кадров · ${res.msPerFrame} мс/кадр")
+                        }
+                    } catch (e: Throwable) {
+                        CrashLog.add(this, "Экспорт анимации", e)
+                        runOnUiThread { ui.toast("Не удалось: " + (e.message ?: "память")) }
+                    }
+                }.start()
+            }
+            .setNegativeButton("Отмена", null)
+            .show()
+    }
+
+    private fun exportAnimMp4() {
+        val opts = arrayOf(
+            "Быстро · 16 кадров · 10 fps",
+            "Обычное · 24 кадра · 12 fps",
+            "Качественно · 36 кадров · 15 fps"
+        )
+        val counts = intArrayOf(16, 24, 36)
+        val fpss = intArrayOf(10, 12, 15)
+        val scales = floatArrayOf(0.4f, 0.45f, 0.55f)
+        AlertDialog.Builder(this)
+            .setTitle("Экспорт MP4")
+            .setItems(opts) { _, which ->
+                val n = counts[which]; val f = fpss[which]; val sc = scales[which]
+                ui.toast("Кодирую MP4 ($n кадров)…")
+                Thread {
+                    try {
+                        val res = Mp4Export.export(this, p, count = n, fps = f, scale = sc) { }
+                        pendingBytes = res.file.readBytes()
+                        runOnUiThread {
+                            createDoc("poipaper_${n}f.mp4", "video/mp4")
+                            ui.toast("MP4 готов · ${res.width}×${res.height} · ${res.fps} fps")
+                        }
+                    } catch (e: Throwable) {
+                        CrashLog.add(this, "Экспорт MP4", e)
+                        runOnUiThread { ui.toast("MP4: " + (e.message ?: "ошибка кодека — попробуй ZIP")) }
+                    }
+                }.start()
+            }
+            .setNegativeButton("Отмена", null)
+            .show()
+    }
+
+    private fun exportAnimGif() {
+        val opts = arrayOf(
+            "Быстро · 12 кадров · 8 fps",
+            "Обычное · 16 кадров · 10 fps",
+            "Больше · 24 кадра · 12 fps"
+        )
+        val counts = intArrayOf(12, 16, 24)
+        val fpss = intArrayOf(8, 10, 12)
+        AlertDialog.Builder(this)
+            .setTitle("Экспорт GIF")
+            .setItems(opts) { _, which ->
+                val n = counts[which]; val f = fpss[which]
+                ui.toast("Собираю GIF ($n кадров)…")
+                Thread {
+                    try {
+                        val res = GifExport.export(this, p, count = n, fps = f) { }
+                        pendingBytes = res.file.readBytes()
+                        runOnUiThread {
+                            createDoc("poipaper_${n}f.gif", "image/gif")
+                            ui.toast("GIF готов · ${res.frames} кадров")
+                        }
+                    } catch (e: Throwable) {
+                        CrashLog.add(this, "Экспорт GIF", e)
+                        runOnUiThread { ui.toast("GIF: " + (e.message ?: "ошибка")) }
+                    }
+                }.start()
+            }
+            .setNegativeButton("Отмена", null)
+            .show()
+    }
+
     /** Обычные (не живые) обои из текущего вида. Для экрана блокировки берётся состояние «блокировка» парных обоев. */
     private fun staticDialog() {
         AlertDialog.Builder(this).setTitle("Поставить как обычные обои")
@@ -530,10 +628,13 @@ class MainActivity : Activity() {
     }
 
     // ================= ДИЗАЙН =================
+    private var heroUniverse = 0
+    private var heroStyle = 0
+
     private fun pageDesign() {
-        if (sub > 3) sub = 0
+        if (sub > 4) sub = 0
         val a = vbox()
-        ui.seg(content, listOf("Сцена", "Стиль", "Экран", "Пара"), sub) { i -> sub = i; dock.selected = dockIndex(); fillDesign(a) }
+        ui.seg(content, listOf("Сцена", "Стиль", "Экран", "Пара", "Герои"), sub) { i -> sub = i; dock.selected = dockIndex(); fillDesign(a) }
         content.addView(a)
         fillDesign(a)
     }
@@ -545,7 +646,59 @@ class MainActivity : Activity() {
             0 -> { dsScene(a); dsFigures(a); dsFine(a) }
             1 -> { dsColor(a); dsMotion(a); dsFx(a); dsBrush(a); if (p.scene != 8) asciiUi(a) }
             2 -> { dsPlace(a); dsNight(a); dsBattery(a); dsGestures(a) }
-            else -> dsPair(a)
+            3 -> dsPair(a)
+            else -> dsCharacters(a)
+        }
+    }
+
+    private fun dsCharacters(a: LinearLayout) {
+        ui.section(a, "Вселенные", true,
+            "Выбери тайтл → героя. Применяется цвет, свечение, скорость и стиль сцены. Это процедурные пресеты под атмосферу персонажа.").let { c ->
+            twoRows(c, Characters.universeTitles(), heroUniverse.coerceIn(0, Characters.ALL.size - 1)) { i ->
+                heroUniverse = i
+                fillDesign(a)
+            }
+        }
+        ui.section(a, "Стиль рендера").let { c ->
+            ui.chips(c, Characters.STYLES, heroStyle) { i -> heroStyle = i }
+        }
+        val uni = Characters.ALL.getOrNull(heroUniverse) ?: return
+        ui.section(a, uni.title + " · " + uni.subtitle).let { c ->
+            for (h in uni.heroes) {
+                val row = LinearLayout(this)
+                row.orientation = LinearLayout.HORIZONTAL
+                row.gravity = Gravity.CENTER_VERTICAL
+                row.setPadding(ui.dp(12), ui.dp(10), ui.dp(12), ui.dp(10))
+                row.background = ui.bg(ui.PANEL2, ui.LINE, 14)
+                val dot = View(this)
+                val g = GradientDrawable()
+                g.shape = GradientDrawable.OVAL
+                g.setColor(h.color)
+                dot.background = g
+                row.addView(dot, LinearLayout.LayoutParams(ui.dp(22), ui.dp(22)))
+                val col = vbox()
+                col.setPadding(ui.dp(10), 0, 0, 0)
+                val t1 = TextView(this)
+                t1.text = h.name
+                t1.setTextColor(ui.TXT)
+                t1.textSize = 15f
+                t1.typeface = Typeface.DEFAULT_BOLD
+                val t2 = TextView(this)
+                t2.text = h.tag + "  ·  " + h.styleHint
+                t2.setTextColor(ui.DIM)
+                t2.textSize = 12f
+                col.addView(t1)
+                col.addView(t2)
+                row.addView(col, LinearLayout.LayoutParams(0, -2, 1f))
+                row.setOnClickListener {
+                    ui.hap(row)
+                    Characters.apply(p, h, heroStyle)
+                    r.reload()
+                    ui.toast(h.name)
+                    pv?.invalidate()
+                }
+                c.addView(row, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = ui.dp(6) })
+            }
         }
     }
 
@@ -821,7 +974,7 @@ class MainActivity : Activity() {
 
     private fun asciiUi(a: LinearLayout) {
         ui.section(a, "ASCII-режим", p.scene == 8,
-            "Превращает картинку в символы, как в роликах «обои из ASCII»: вблизи это цветной текст, издали обычная картинка. Фильтр работает с любой сценой. Чем больше символов в ширину, тем ближе результат к оригиналу. Нагрузка небольшая, всё считает видеокарта.").let { c ->
+            "Превращает картинку в символы. Работает с любой сценой (чёрная дыра, 3D, галактика). Для сложных сцен ставь 90–140 символов и качество «Высокое» — иначе появятся пиксели. Считает GPU.").let { c ->
             if (p.scene != 8) ui.toggle(c, "ASCII-фильтр для всей сцены", p.asciiOn) { v -> p.asciiOn = v }
             ui.slider(c, "символов в ширину", 40f, 160f, p.asciiCols.toFloat(), { v -> "" + v.toInt() }) { v -> p.asciiCols = v.toInt() }
             ui.note(c, "Набор символов")
@@ -981,6 +1134,9 @@ class MainActivity : Activity() {
             ui.note(it, "Фон")
             ui.chips(it, listOf("Чёрный", "Градиент", "Сетка", "Звёзды", "Дождь"), p.bg) { i -> p.bg = i }
             if (p.scene == 0) ui.chips(it, listOf("Свечение вкл", "Свечение выкл"), if (p.glow) 0 else 1) { i -> p.glow = (i == 0) }
+            ui.note(it, "Пост-эффекты (поверх сцены)")
+            ui.chips(it, listOf("Выкл", "Scanlines", "CRT", "Зерно", "Виньетка", "Микс"), p.postFx) { i -> p.postFx = i }
+            if (p.postFx > 0) ui.slider(it, "сила эффекта", 0.15f, 1f, p.postFxStrength, { v -> pct(v) }) { v -> p.postFxStrength = v }
         }
     }
 
@@ -1183,17 +1339,69 @@ class MainActivity : Activity() {
         }
     }
 
+    /** Выпадающий столбик: заголовок с текущим значением → по нажатию список вариантов столбиком. */
+    private val dropOpen = HashMap<String, Boolean>()
+    private fun dropList(a: LinearLayout, key: String, title: String, labels: List<String>, cur: Int, redraw: () -> Unit, onPick: (Int) -> Unit) {
+        val open = dropOpen[key] == true
+        val head = LinearLayout(this)
+        head.orientation = LinearLayout.HORIZONTAL
+        head.gravity = Gravity.CENTER_VERTICAL
+        head.setPadding(ui.dp(12), ui.dp(12), ui.dp(12), ui.dp(12))
+        head.background = ui.bg(ui.PANEL2, ui.LINE, 14)
+        val t = TextView(this)
+        val safeCur = cur.coerceIn(0, (labels.size - 1).coerceAtLeast(0))
+        t.text = title + "  ·  " + (labels.getOrNull(safeCur) ?: "—")
+        t.setTextColor(ui.TXT)
+        t.textSize = 15f
+        val arrow = TextView(this)
+        arrow.text = if (open) "▲" else "▼"
+        arrow.setTextColor(ui.DIM)
+        arrow.textSize = 14f
+        head.addView(t, LinearLayout.LayoutParams(0, -2, 1f))
+        head.addView(arrow)
+        head.setOnClickListener {
+            ui.hap(head)
+            dropOpen[key] = !open
+            redraw()
+        }
+        a.addView(head, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = ui.dp(6) })
+        if (open) {
+            val list = LinearLayout(this)
+            list.orientation = LinearLayout.VERTICAL
+            list.setPadding(ui.dp(4), 0, ui.dp(4), ui.dp(4))
+            for (i in labels.indices) {
+                val row = TextView(this)
+                row.text = (if (i == safeCur) "●  " else "○  ") + labels[i]
+                row.setTextColor(if (i == safeCur) ui.G else ui.TXT)
+                row.textSize = 15f
+                row.setPadding(ui.dp(14), ui.dp(12), ui.dp(14), ui.dp(12))
+                row.background = ui.bg(if (i == safeCur) ui.PANEL else Color.TRANSPARENT, if (i == safeCur) ui.G else Color.TRANSPARENT, 12)
+                val ii = i
+                row.setOnClickListener {
+                    ui.hap(row)
+                    dropOpen[key] = false
+                    onPick(ii)
+                }
+                list.addView(row, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = ui.dp(2) })
+            }
+            a.addView(list, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = ui.dp(10) })
+        }
+    }
+
     private fun fillWidget(a: LinearLayout, wl: MutableList<Wdg>, idx: Int) {
         a.removeAllViews()
         val w = wl[idx]
         fun save() { Widgets.save(p, wl) }
+        fun redraw() { fillWidget(a, wl, idx) }
         when (wsub) {
             0 -> {
-                if (Widgets.STYLES[w.type].size > 1) twoRows(a, Widgets.STYLES[w.type], w.style) { i -> w.style = i; save(); fillWidget(a, wl, idx) }
-                twoRows(a, Widgets.ANIMS, w.anim) { i -> w.anim = i; save(); fillWidget(a, wl, idx) }
-                twoRows(a, Widgets.FONTS, w.font) { i -> w.font = i; save(); fillWidget(a, wl, idx) }
-                twoRows(a, Widgets.FX, w.fx) { i -> w.fx = i; save(); fillWidget(a, wl, idx) }
-                if (w.type == 13) twoRows(a, ImageFx.EFFECTS, w.ex) { i -> w.ex = i; save(); fillWidget(a, wl, idx) }
+                if (Widgets.STYLES[w.type].size > 1)
+                    dropList(a, "wstyle", "Стиль", Widgets.STYLES[w.type], w.style, { redraw() }) { i -> w.style = i; save(); redraw() }
+                dropList(a, "wanim", "Анимация", Widgets.ANIMS, w.anim, { redraw() }) { i -> w.anim = i; save(); redraw() }
+                dropList(a, "wfont", "Шрифт", Widgets.FONTS, w.font, { redraw() }) { i -> w.font = i; save(); redraw() }
+                dropList(a, "wfx", "Эффект", Widgets.FX, w.fx, { redraw() }) { i -> w.fx = i; save(); redraw() }
+                if (w.type == 13)
+                    dropList(a, "wex", "Эффект фото", ImageFx.EFFECTS, w.ex, { redraw() }) { i -> w.ex = i; save(); redraw() }
             }
             1 -> {
                 ui.swatches(a, Prefs.PALETTE, Prefs.PALETTE.indexOf(w.color)) { i -> w.color = Prefs.PALETTE[i]; save(); fillWidget(a, wl, idx) }
@@ -1410,6 +1618,27 @@ class MainActivity : Activity() {
                     ui.toggle(c, "Менять оформление вместе с темой обоев", p.skinWithTheme) { v -> p.skinWithTheme = v }
                     ui.toggle(c, "Анимированный фон интерфейса", p.uiAnim) { v -> p.uiAnim = v; backdrop.running = v; backdrop.invalidate() }
                 }
+                ui.section(a, "Шрифт интерфейса", false,
+                    "Загрузи свой .ttf или .otf — он заменит системный шрифт во всём приложении. Можно выключить без удаления файла.").let { c ->
+                    ui.note(c, CustomFont.displayName(this))
+                    ui.toggle(c, "Использовать свой шрифт", p.useCustomFont) { v ->
+                        p.useCustomFont = v
+                        if (v && !CustomFont.has(this)) ui.toast("Сначала загрузи файл шрифта")
+                        Skin.load(p, this); recreate()
+                    }
+                    ui.btn(c, "ЗАГРУЗИТЬ .TTF / .OTF", true) {
+                        val i = Intent(Intent.ACTION_OPEN_DOCUMENT)
+                        i.addCategory(Intent.CATEGORY_OPENABLE)
+                        i.type = "*/*"
+                        i.putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("font/ttf", "font/otf", "application/x-font-ttf", "application/octet-stream"))
+                        startActivityForResult(i, 20)
+                    }
+                    if (CustomFont.has(this)) {
+                        ui.btn(c, "УДАЛИТЬ СВОЙ ШРИФТ", false) {
+                            CustomFont.clear(this); p.useCustomFont = false; Skin.load(p, this); recreate()
+                        }
+                    }
+                }
             }
         }
     }
@@ -1432,6 +1661,10 @@ class MainActivity : Activity() {
             ui.btn(it, Lang.t("import_poa").uppercase(), true) { pickFile() }
             it.addView(ProgressButton(this, ui, "⬇  " + Lang.t("export_poa").uppercase()) { exportPoa() }, LinearLayout.LayoutParams(-1, ui.dp(50)).apply { bottomMargin = ui.dp(8) })
             it.addView(ProgressButton(this, ui, "⬇  " + Lang.t("save_frame").uppercase()) { saveFrame() }, LinearLayout.LayoutParams(-1, ui.dp(50)).apply { bottomMargin = ui.dp(8) })
+            it.addView(ProgressButton(this, ui, "⬇  АНИМАЦИЯ → ZIP (кадры)") { exportAnimZip() }, LinearLayout.LayoutParams(-1, ui.dp(50)).apply { bottomMargin = ui.dp(8) })
+            it.addView(ProgressButton(this, ui, "⬇  АНИМАЦИЯ → MP4") { exportAnimMp4() }, LinearLayout.LayoutParams(-1, ui.dp(50)).apply { bottomMargin = ui.dp(8) })
+            it.addView(ProgressButton(this, ui, "⬇  АНИМАЦИЯ → GIF") { exportAnimGif() }, LinearLayout.LayoutParams(-1, ui.dp(50)).apply { bottomMargin = ui.dp(8) })
+            ui.note(it, "ZIP / MP4 / GIF — экспорт текущей анимации.")
             ui.btn(it, Lang.t("rollback_pack").uppercase(), false) {
                 if (p.restoreBackup()) { r.reload(); ui.toast("OK"); showTab(4) } else ui.toast("—")
             }
@@ -1568,6 +1801,14 @@ class MainActivity : Activity() {
             10 -> handleAsciiPick(uri)
             11 -> handleReliefPick(uri)
             8 -> ModelImport(this, ui, p) { showTab(tab) }.fromUri(uri)
+            20 -> {
+                if (CustomFont.importFromUri(this, uri)) {
+                    p.useCustomFont = true
+                    Skin.load(p, this)
+                    ui.toast("Шрифт загружен")
+                    recreate()
+                } else ui.toast("Не удалось прочитать шрифт (.ttf / .otf)")
+            }
             3 -> {
                 val data = pendingBytes
                 if (data == null) ui.toast("Нечего сохранять")

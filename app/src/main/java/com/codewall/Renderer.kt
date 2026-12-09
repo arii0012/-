@@ -116,6 +116,11 @@ class Renderer(private val ctx: Context, private val prefs: Prefs) {
         scenes.reload()
     }
 
+    /** Сброс тяжёлых bitmap (ASCII offscreen и т.п.) — для «Оптимизировать память». */
+    fun releaseMemory() {
+        try { ascii.release() } catch (_: Exception) {}
+    }
+
     private fun applyText() {
         val raw = prefs.codeText.replace('\n', ' ').trim()
         var s = if (raw.isEmpty()) TEXT else "$raw  "
@@ -288,6 +293,7 @@ class Renderer(private val ctx: Context, private val prefs: Prefs) {
         pairOn = pair; scrK = k.coerceIn(0f, 1f)
         widgets(cOut, w, h, t)
         ripples(cOut, w, h, colNow)
+        postFx.draw(cOut, w, h, t)
         adapt((System.nanoTime() - st) / 1e6f)
     }
 
@@ -873,6 +879,7 @@ class Renderer(private val ctx: Context, private val prefs: Prefs) {
     /** true, если хотя бы у одного виджета включена реакция на гироскоп (сервис включает датчик). */
     var anyGyro = false
     private val ascii = AsciiFx(ctx, prefs)
+    private val postFx = PostFx(prefs)
     private var neonSrc = ""
     private class ImgEntry { @Volatile var bmp: Bitmap? = null }
     private val imgs = LinkedHashMap<String, ImgEntry>(16, 0.75f, true)

@@ -24,13 +24,31 @@ object Thumbs {
         val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         r.render(Canvas(bmp), w.toFloat(), h.toFloat(), t)
         cache[key] = bmp
+        if (cache.size > 28) trim(24)
         return bmp
     }
 
     fun timeFor(scene: Int) = when (scene) { 2 -> 9.5f; 3 -> 8f; else -> 3f }
 
     @Synchronized
-    fun clear() { cache.clear() }
+    fun clear() {
+        for (b in cache.values) {
+            try { if (!b.isRecycled) b.recycle() } catch (_: Exception) {}
+        }
+        cache.clear()
+    }
+
+    /** Ограничение размера кэша: удаляем старые, если > maxEntries. */
+    @Synchronized
+    fun trim(maxEntries: Int = 24) {
+        if (cache.size <= maxEntries) return
+        val keys = cache.keys.toList()
+        val drop = keys.take(cache.size - maxEntries)
+        for (k in drop) {
+            val b = cache.remove(k)
+            try { if (b != null && !b.isRecycled) b.recycle() } catch (_: Exception) {}
+        }
+    }
 }
 
 object Gallery {

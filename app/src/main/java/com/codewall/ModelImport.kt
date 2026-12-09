@@ -21,11 +21,11 @@ class ModelImport(private val a: Activity, private val ui: Ui, private val p: Pr
         box.orientation = LinearLayout.VERTICAL
         box.setPadding(ui.dp(20), ui.dp(8), ui.dp(20), 0)
         val hint = TextView(a)
-        hint.text = "Вставь прямую ссылку на .glb, .obj, .stl или .svg (только https). Ссылку на файл в GitHub можно вставлять как есть, она преобразуется сама. Файл до 12 МБ."
+        hint.text = "Прямая ссылка https на .glb / .obj / .stl / .svg (до 12 МБ).\n\nGitHub: жми «Raw» у файла и копируй URL, либо вставь обычную ссылку на blob — приложение само сделает raw.\n\nНе подходит: страница Sketchfab/Drive без прямой отдачи файла."
         hint.textSize = 13f
         box.addView(hint)
         val et = EditText(a)
-        et.hint = "https://…"
+        et.hint = "https://…/model.glb"
         et.inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI
         et.setText(prefill)
         box.addView(et)
