@@ -11,8 +11,8 @@ android {
         applicationId = "com.codewall"
         minSdk = 26
         targetSdk = 34
-        versionCode = 71
-        versionName = "6.9-complete-ui"
+        versionCode = 72
+        versionName = "6.9.1-androidx"
     }
 
     compileOptions {
