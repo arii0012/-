@@ -24,6 +24,10 @@ import kotlin.math.sqrt
  */
 class ModelRenderer(private val ctx: Context, private val prefs: Prefs) {
     private var prep: Prepared? = null
+    @Volatile private var building = false
+    @Volatile private var buildGen = 0
+    private var lastKey = ""
+
     private var yaw = 0.6f
     private var pitch = 0.3f
     private var tumble = 0f
@@ -81,43 +85,84 @@ class ModelRenderer(private val ctx: Context, private val prefs: Prefs) {
     }.coerceIn(0f, 0.999f)
 
     /** Собирает модель под текущее качество: упрощает до бюджета треугольников и готовит нормали и рёбра. */
-    fun build() {
-        try {
-            val full = try {
-                ModelStore.resolve(ctx, prefs.modelId) ?: Mesh.builtin(0)
-            } catch (_: Throwable) {
-                Mesh.builtin(0)
-            }
-            // жёсткий LOD: на старте/слабых устройствах меньше треугольников
-            val q = when (prefs.quality.coerceIn(0, 3)) {
-                0 -> 0.28f; 1 -> 0.55f; 2 -> 0.9f; else -> 1.25f
-            }
-            val scale = PerformanceGuard.scale.coerceIn(0.35f, 1f)
-            val budget = (if (prefs.weakMode) 700f else 1800f) * q * scale
-            val budgetI = budget.toInt().coerceIn(80, if (prefs.weakMode) 900 else 4500)
-            var m = if (full.open) full else full.axisFixed(prefs.modelAxis)
-            if (!m.open && m.triCount > budgetI) {
-                m = try { m.decimated(budgetI) } catch (_: Throwable) { Mesh.builtin(0) }
-            }
-            val prepared = try { m.prepare() } catch (_: Throwable) { Mesh.builtin(0).prepare() }
-            prep = prepared
-            val vc = prepared.mesh.vertCount; val tc = prepared.mesh.triCount
-            if (rx.size != vc) {
-                rx = FloatArray(vc); ry = FloatArray(vc); pz = FloatArray(vc)
-                px = FloatArray(vc); py = FloatArray(vc)
-                dotN = FloatArray(vc * 2); dotM = FloatArray(vc * 2); dotF = FloatArray(vc * 2)
-                vBucket = IntArray(vc)
-            }
-            if (rnx.size != tc) {
-                rnx = FloatArray(tc); rny = FloatArray(tc); rnz = FloatArray(tc); keys = LongArray(tc)
-            }
-            edgeBuf = FloatArray((prepared.edges.size * 2).coerceAtLeast(2))
-            eBucket = IntArray((prepared.edges.size / 2).coerceAtLeast(1))
-        } catch (e: Throwable) {
-            try { CrashLog.add(ctx, "3D build", e) } catch (_: Exception) {}
-            prep = try { Mesh.builtin(0).prepare() } catch (_: Throwable) { null }
-        }
+    fun invalidateModel() {
+        lastKey = ""
+        buildGen++
+        building = false
+        prep = null
     }
+
+    fun build() {
+        val key = prefs.modelId + "|" + prefs.quality + "|" + prefs.modelAxis + "|" + prefs.weakMode
+        if (prep != null && lastKey == key && !building) return
+        if (building && lastKey == key) return
+        lastKey = key
+        building = true
+        val gen = ++buildGen
+        // мгновенный лёгкий placeholder, чтобы не ANR
+        try {
+            if (prep == null) {
+                val simple = Mesh.builtin(0)
+                val budget = 200
+                val m = if (simple.triCount > budget) simple.decimated(budget) else simple
+                prep = m.prepare()
+                allocBuffers(prep!!)
+            }
+        } catch (_: Throwable) {
+            prep = null
+        }
+        Thread {
+            try {
+                val full = try {
+                    ModelStore.resolve(ctx, prefs.modelId) ?: Mesh.builtin(0)
+                } catch (_: Throwable) {
+                    Mesh.builtin(0)
+                }
+                val q = when (prefs.quality.coerceIn(0, 3)) {
+                    0 -> 0.22f; 1 -> 0.4f; 2 -> 0.7f; else -> 1.0f
+                }
+                val scale = PerformanceGuard.scale.coerceIn(0.3f, 1f)
+                val baseBudget = if (prefs.weakMode) 400f else 1200f
+                val budget = (baseBudget * q * scale).toInt().coerceIn(80, if (prefs.weakMode) 700 else 2800)
+                var m = try {
+                    if (full.open) full else full.axisFixed(prefs.modelAxis)
+                } catch (_: Throwable) { Mesh.builtin(0) }
+                if (!m.open && m.triCount > budget) {
+                    m = try { m.decimated(budget) } catch (_: Throwable) { Mesh.builtin(0) }
+                }
+                // повторно жёстко режем, если всё ещё много
+                if (m.triCount > budget) {
+                    m = try { m.decimated(budget) } catch (_: Throwable) { m }
+                }
+                val prepared = try { m.prepare() } catch (_: Throwable) { Mesh.builtin(0).prepare() }
+                if (gen == buildGen) {
+                    prep = prepared
+                    allocBuffers(prepared)
+                }
+            } catch (e: Throwable) {
+                try { CrashLog.add(ctx, "3D build bg", e) } catch (_: Exception) {}
+            } finally {
+                if (gen == buildGen) building = false
+            }
+        }.start()
+    }
+
+    private fun allocBuffers(prepared: Prepared) {
+        val vc = prepared.mesh.vertCount
+        val tc = prepared.mesh.triCount
+        if (rx.size != vc) {
+            rx = FloatArray(vc); ry = FloatArray(vc); pz = FloatArray(vc)
+            px = FloatArray(vc); py = FloatArray(vc)
+            dotN = FloatArray(vc * 2); dotM = FloatArray(vc * 2); dotF = FloatArray(vc * 2)
+            vBucket = IntArray(vc)
+        }
+        if (rnx.size != tc) {
+            rnx = FloatArray(tc); rny = FloatArray(tc); rnz = FloatArray(tc); keys = LongArray(tc)
+        }
+        edgeBuf = FloatArray((prepared.edges.size * 2).coerceAtLeast(2))
+        eBucket = IntArray((prepared.edges.size / 2).coerceAtLeast(1))
+    }
+
 
     /** Движение пальца по экрану: dx, dy в пикселях. Даёт поворот с инерцией. */
     fun swipe(dx: Float, dy: Float) {
@@ -138,7 +183,8 @@ class ModelRenderer(private val ctx: Context, private val prefs: Prefs) {
     }
 
     fun draw(c: Canvas, w: Float, h: Float, t: Float, cyFrac: Float) {
-        val pr = prep ?: run { try { build() } catch (_: Throwable) {}; prep ?: return }
+        if (prep == null) { try { build() } catch (_: Throwable) {} }
+        val pr = prep ?: return
         val rawStyle = prefs.modelStyle.coerceIn(0, 11)
         // 8 Неон→голограмма+яркие края, 9 Комикс→каркас+глина, 10 Матовая→глина, 11 Металл→объём+яркий spec
         val style = when (rawStyle) {

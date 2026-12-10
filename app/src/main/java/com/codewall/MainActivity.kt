@@ -889,7 +889,10 @@ class MainActivity : Activity() {
                     dsFigures(a)
                     dsFine(a)
                 }
-                if (p.scene == 7) modelUi(a)
+                if (p.scene == 7) {
+                    onScenePicked(7)
+                    modelUi(a)
+                }
                 if (p.scene in 1..6) {
                     ui.section(a, "Параметры сцены").let {
                         ui.slider(it, "скорость", 0.3f, 2.5f, p.speed) { v -> p.speed = v }
@@ -1217,7 +1220,7 @@ class MainActivity : Activity() {
         val cur = if (p.modelId.startsWith("m:")) (p.modelId.substring(2).toIntOrNull() ?: -1) else -1
         ui.section(a, Lang.t("model_3d"), true,
             "Выбери встроенную модель, загрузи свою (.obj, .stl, .glb, .svg) по ссылке или из файла, либо выдави в 3D любую фигуру. Крути модель пальцем в предпросмотре и на обоях. Наклон телефона тоже вращает её.").let { c ->
-            twoRows(c, Mesh.BUILTIN_NAMES, cur) { i -> p.modelId = "m:$i"; fillDesign(a) }
+            twoRows(c, Mesh.BUILTIN_NAMES, cur) { i -> p.modelId = "m:$i"; p.stamp = System.currentTimeMillis(); r.reload(); fillDesign(a) }
             ui.btn(c, Lang.t("load_url").uppercase() + " (URL)", true) { ModelImport(this, ui, p) { fillDesign(a) }.askUrl() }
             ui.btn(c, Lang.t("pick_file").uppercase() + " (.obj .stl .glb .svg)", false) { pickModelFile() }
         }
@@ -1659,6 +1662,21 @@ class MainActivity : Activity() {
     }
 
     private fun sceneLabel(i: Int) = Formats.SCENES[i]
+
+    private fun onScenePicked(scene: Int) {
+        p.scene = scene
+        if (scene == 7) {
+            // 3D без ANR: низкий LOD, без вращения, простая модель если пусто
+            if (p.modelId.isBlank()) p.modelId = "m:0"
+            p.quality = minOf(p.quality, 0)
+            p.modelSpin = 0f
+            p.modelTumble = 0f
+            p.postFx = 0
+            p.ambientFx = 0
+            try { PerformanceGuard.scale = minOf(PerformanceGuard.scale, 0.5f) } catch (_: Exception) {}
+        }
+        p.stamp = System.currentTimeMillis()
+    }
 
     private fun dsPair(a: LinearLayout) {
         ui.section(a, "Парные обои", true,

@@ -144,7 +144,7 @@ class Scenes(private val ctx: Context, private val prefs: Prefs) {
 
     fun draw(type: Int, c: Canvas, w: Float, h: Float, t: Float, cyFrac: Float) {
         if (!built[type]) {
-            when (type) { 1 -> buildHole(); 2 -> buildGift(); 3 -> buildHeart(); 4 -> buildPlanet(); 5 -> buildGalaxy(); 6 -> buildMatrix(); 7 -> model.build(); else -> buildPhoto() }
+            when (type) { 1 -> buildHole(); 2 -> buildGift(); 3 -> buildHeart(); 4 -> buildPlanet(); 5 -> buildGalaxy(); 6 -> buildMatrix(); 7 -> { /* async in ModelRenderer */ model.build() }; else -> buildPhoto() }
             built[type] = true
         }
         c.drawColor(Color.BLACK)
