@@ -179,6 +179,26 @@ class Prefs(ctx: Context, name: String = "cfg") {
     var aiApiKey: String get() = ss("aiApiKey", ""); set(v) = ps("aiApiKey", v)
     var aiModel: String get() = ss("aiModel", "gemini-3.5-flash-lite"); set(v) = ps("aiModel", v)
     var aiEnabled: Boolean get() = sb("aiEnabled", true); set(v) = pb("aiEnabled", v)
+    /** true = простой UI (меньше настроек) */
+    var uiSimple: Boolean get() = sb("uiSimple", true); set(v) = pb("uiSimple", v)
+    var onboardingDone: Boolean get() = sb("onboardingDone", false); set(v) = pb("onboardingDone", v)
+    /** Слои обоев */
+    var layerBg: Boolean get() = sb("layerBg", true); set(v) = pb("layerBg", v)
+    var layerShape: Boolean get() = sb("layerShape", true); set(v) = pb("layerShape", v)
+    var layerWidgets: Boolean get() = sb("layerWidgets", true); set(v) = pb("layerWidgets", v)
+    var layerBrush: Boolean get() = sb("layerBrush", true); set(v) = pb("layerBrush", v)
+    var layerBgAlpha: Float get() = sf("layerBgAlpha", 1f); set(v) = pf("layerBgAlpha", v)
+    var layerShapeAlpha: Float get() = sf("layerShapeAlpha", 1f); set(v) = pf("layerShapeAlpha", v)
+    /** Жесты на живых обоях */
+    var gestDoublePreset: Boolean get() = sb("gestDoublePreset", true); set(v) = pb("gestDoublePreset", v)
+    var gestSwipeColor: Boolean get() = sb("gestSwipeColor", true); set(v) = pb("gestSwipeColor", v)
+    var gestLongPause: Boolean get() = sb("gestLongPause", true); set(v) = pb("gestLongPause", v)
+    var animPaused: Boolean get() = sb("animPaused", false); set(v) = pb("animPaused", v)
+    /** Реакция на звук */
+    var musicReact: Boolean get() = sb("musicReact", false); set(v) = pb("musicReact", v)
+    var musicStrength: Float get() = sf("musicStrength", 0.5f); set(v) = pf("musicStrength", v)
+    /** Уровни термо/батареи автоупрощения 0..3 */
+    var thermalLevel: Int get() = si("thermalLevel", 0); set(v) = pi("thermalLevel", v)
     var videoSound: Boolean get() = sb("videoSound", false); set(v) = pb("videoSound", v)
     var videoLoop: Boolean get() = sb("videoLoop", true); set(v) = pb("videoLoop", v)
     var videoMaxSec: Int get() = si("videoMaxSec", 25); set(v) = pi("videoMaxSec", v.coerceIn(5, 25))

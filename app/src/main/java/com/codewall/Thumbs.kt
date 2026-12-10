@@ -74,8 +74,7 @@ object Gallery {
 
     /** Сетка тем обоев 2 в ряд. onApplied(true) — сменилось оформление приложения. */
     fun themes(a: Activity, ui: Ui, parent: LinearLayout, p: Prefs, onApplied: (Boolean) -> Unit) {
-        // Не запускаем Renderer для каждой карточки: 30 полноценных сцен подряд
-        // создавали всплеск памяти/нагрузки при первом открытии меню тем.
+        val views = HashMap<String, ImageView>()
         var i = 0
         while (i < Themes.ALL.size) {
             val row = LinearLayout(a)
@@ -84,29 +83,29 @@ object Gallery {
                 if (idx >= Themes.ALL.size) { row.addView(android.view.View(a), LinearLayout.LayoutParams(0, 1, 1f)); continue }
                 val t = Themes.ALL[idx]
                 val (box, iv, _) = cell(a, ui, t.name, t.desc, false)
-                val dark = (t.color and 0x00FFFFFF) or (0xFF000000.toInt())
-                iv.setImageDrawable(android.graphics.drawable.GradientDrawable(
-                    android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
-                    intArrayOf(t.color, dark)
-                ).apply {
-                    cornerRadius = ui.dp(12).toFloat()
-                })
-                box.setOnClickListener {
-                    ui.hap(box)
-                    try {
-                        val changed = Themes.apply(p, t)
-                        ui.toast(t.name)
-                        onApplied(changed)
-                    } catch (e: Throwable) {
-                        CrashLog.add(a, "Применить тему: " + t.name, e)
-                        ui.toast("Не удалось применить тему")
-                    }
-                }
+                views[t.name] = iv
+                box.setOnClickListener { ui.hap(box); val changed = Themes.apply(p, t); ui.toast(t.name); onApplied(changed) }
                 row.addView(box, LinearLayout.LayoutParams(0, -2, 1f).apply { marginEnd = ui.dp(8); bottomMargin = ui.dp(8) })
             }
             parent.addView(row)
             i += 2
         }
+        Thread {
+            for (t in Themes.ALL) {
+                if (a.isFinishing) return@Thread
+                try {
+                    val bmp = Thumbs.render(a, "t:" + t.name, 160, 280, Thumbs.timeFor(t.scene)) { tp ->
+                        try { Themes.apply(tp, t) } catch (_: Exception) {}
+                        tp.skin = tp.skin.coerceIn(0, Skin.COUNT - 1)
+                    }
+                    a.runOnUiThread {
+                        try { views[t.name]?.setImageBitmap(bmp) } catch (_: Exception) {}
+                    }
+                } catch (e: Throwable) {
+                    CrashLog.add(a, "Тема-превью: " + t.name, e)
+                }
+            }
+        }.start()
     }
 
     /** Сцены с миниатюрами, по две в ряд. */

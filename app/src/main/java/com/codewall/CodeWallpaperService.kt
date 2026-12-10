@@ -39,8 +39,15 @@ class CodeWallpaperService : WallpaperService() {
         private var lastDy = 0f
 
         /** Двойной тап по обоям: действие выбирается в настройках («Экран» → «Жесты на обоях»). */
+        private var quickIdx = 0
         private fun doubleTap() {
             try {
+                if (prefs.gestDoublePreset) {
+                    quickIdx = (quickIdx + 1) % QuickPresets.ALL.size
+                    QuickPresets.apply(prefs, quickIdx)
+                    renderer.reload()
+                    return
+                }
                 when (prefs.dblTap) {
                     1 -> Themes.apply(prefs, Themes.ALL.random())
                     2 -> prefs.static = !prefs.static
@@ -53,7 +60,6 @@ class CodeWallpaperService : WallpaperService() {
                         }
                     }
                     4 -> {
-                        // Случайный цвет: фигура + текст на обоях + виджеты
                         val c = (Prefs.PALETTE + Prefs.PALETTE2).random()
                         prefs.colorInt = c
                         prefs.stamp = System.currentTimeMillis()
@@ -187,18 +193,37 @@ class CodeWallpaperService : WallpaperService() {
                 MotionEvent.ACTION_DOWN -> {
                     tx = e.x; ty = e.y
                     val nowT = SystemClock.uptimeMillis()
-                    if (prefs.dblTap != 0 && nowT - lastDown < 320 && Math.abs(e.x - lastDx) < 120f && Math.abs(e.y - lastDy) < 120f) { lastDown = 0L; doubleTap() }
-                    else { lastDown = nowT; lastDx = e.x; lastDy = e.y }
-                    if (prefs.touch) renderer.poke(e.x, e.y)
-                    wake()
+                    if (nowT - lastDown < 320 && Math.abs(e.x - lastDx) < 120f && Math.abs(e.y - lastDy) < 120f) {
+                        lastDown = 0L; doubleTap()
+                    } else {
+                        lastDown = nowT; lastDx = e.x; lastDy = e.y
+                        h.postDelayed(longPress, 550)
+                    }
+                    renderer.poke(e.x, e.y)
                 }
-                MotionEvent.ACTION_MOVE -> if (wants3D() && prefs.modelTouch) {
-                    // вращение 3D-модели свайпом, с инерцией
-                    renderer.swipe(e.x - tx, e.y - ty)
-                    tx = e.x; ty = e.y
-                    val now = SystemClock.uptimeMillis()
-                    if (now - lastMoveWake > 60) { lastMoveWake = now; wake() }
+                MotionEvent.ACTION_MOVE -> {
+                    if (Math.abs(e.x - tx) > 24f || Math.abs(e.y - ty) > 24f) h.removeCallbacks(longPress)
+                    if (wants3D() && prefs.modelTouch) {
+                        renderer.swipe(e.x - tx, e.y - ty); tx = e.x; ty = e.y
+                    }
                 }
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                    h.removeCallbacks(longPress)
+                    val dx = e.x - lastDx; val dy = e.y - lastDy
+                    if (prefs.gestSwipeColor && Math.abs(dx) > 120f && Math.abs(dx) > Math.abs(dy) * 1.4f) {
+                        val palette = Prefs.PALETTE + Prefs.PALETTE2
+                        val idx = palette.indexOf(prefs.colorInt).let { if (it < 0) 0 else it }
+                        val next = if (dx > 0) (idx + 1) % palette.size else (idx - 1 + palette.size) % palette.size
+                        prefs.colorInt = palette[next]
+                        prefs.stamp = System.currentTimeMillis()
+                    }
+                }
+            }
+        }
+        private val longPress = Runnable {
+            if (prefs.gestLongPause) {
+                prefs.animPaused = !prefs.animPaused
+                prefs.static = prefs.animPaused
             }
         }
         override fun onSurfaceChanged(sh: SurfaceHolder?, f: Int, w: Int, hh: Int) {

@@ -269,7 +269,7 @@ class MainActivity : Activity() {
     /** Красивое окно выбора: на какой экран ставить обои. Показывается каждый раз при установке. */
     private fun chooseTargetAndInstall() {
         ui.dialog().title("Куда поставить обои?")
-            .message("Выбери экран. В системном окне после этого выбери то же самое и нажми «Установить».")
+            .message("1) Выбери экран ниже\n2) В системном окне найди PoiPaper\n3) Нажми «Установить»\n\nXiaomi: могут спросить автозапуск\nSamsung: Обои и стиль → Живые")
             .items(listOf("📱", "🔒", "✨"), listOf("Главный экран", "Экран блокировки", "Оба экрана"), p.applyTarget) { i -> startInstall(i) }
             .button("Отмена").show()
     }
@@ -498,13 +498,44 @@ class MainActivity : Activity() {
             chip.setOnClickListener { ui.hap(chip); stepsDialog(st) }
             content.addView(chip, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = ui.dp(12) })
         }
+        // Пресеты одного тапа
+        ui.section(content, "Пресеты", true, "Один тап — готовый вид обоев.").let { c ->
+            val names = QuickPresets.ALL.map { it.emoji + " " + it.title }
+            twoRows(c, names, -1) { i ->
+                QuickPresets.apply(p, i)
+                r.reload(); pv?.invalidate()
+                ui.toast(QuickPresets.ALL[i].title)
+            }
+        }
         val r1 = LinearLayout(this)
         ui.iconAction(r1, "🎲", "Удиви") { surprise() }
         ui.iconAction(r1, "💬", "Помощник") { assistDialog() }
         ui.iconAction(r1, "⬇", "Кадр") { saveFrame() }
         ui.iconAction(r1, "⋯", "Ещё") { moreSheet() }
         content.addView(r1, LinearLayout.LayoutParams(-1, -2))
-        ui.note(content, "Помощник: напиши «красная дыра с вращением» — настроит сам.")
+        ui.toggle(content, "Простой режим UI", p.uiSimple) { v -> p.uiSimple = v; showTab(tab) }
+        ui.note(content, "Помощник · пресеты · простой режим для новичка.")
+        if (!p.onboardingDone) content.post { showOnboarding() }
+    }
+
+    private fun showOnboarding() {
+        val steps = listOf(
+            "1/3 Сцена" to "На главной выбери пресет или открой Дизайн → Вид.",
+            "2/3 Цвет" to "Вкладка Цвет: сфера, радуга, вращение.",
+            "3/3 Поставить" to "Нажми «Применить» / Запустить и в системном окне — Установить."
+        )
+        var i = 0
+        fun show() {
+            val (title, msg) = steps[i]
+            ui.dialog().title(title).message(msg)
+                .button(if (i < steps.lastIndex) "Далее" else "Готово", true) {
+                    if (i < steps.lastIndex) { i++; show() }
+                    else { p.onboardingDone = true }
+                }
+                .button("Пропустить") { p.onboardingDone = true }
+                .show()
+        }
+        show()
     }
 
     private fun assistDialog() {
@@ -724,22 +755,24 @@ class MainActivity : Activity() {
             0 -> {
                 dsSceneSimple(a)
                 if (p.scene == 0 || (p.scene == 2 && p.target == 1)) dsFigures(a)
-                // детали — по кнопке, не сразу куча слайдеров
                 ui.btn(a, "⚙  НАСТРОЙКИ ФИГУРЫ", false) { showFigureSettings() }
             }
             1 -> {
                 dsColor(a)
-                dsSpinAndColors(a)
-                dsMotion(a)
-                dsFx(a)
-                if (p.scene != 8) asciiUi(a)
-                ui.btn(a, "🖌  КИСТЬ / НЕОН", false) { dsBrushSheet() }
+                if (!p.uiSimple) {
+                    dsSpinAndColors(a); dsMotion(a); dsFx(a)
+                    if (p.scene != 8) asciiUi(a)
+                    ui.btn(a, "🖌  КИСТЬ / НЕОН", false) { dsBrushSheet() }
+                } else {
+                    ui.note(a, "Простой режим: скорость и эффекты скрыты. Выключи «Простой режим» на главной.")
+                    ui.slider(a, "скорость", 0.3f, 2.5f, p.speed) { v -> p.speed = v }
+                    ui.toggle(a, "Свечение", p.glow) { v -> p.glow = v }
+                }
             }
             2 -> {
                 dsPlace(a)
-                dsPair(a)
-                dsNight(a)
-                dsBattery(a)
+                dsLayers(a)
+                if (!p.uiSimple) { dsPair(a); dsNight(a); dsBattery(a); dsGestureSettings(a) }
             }
             else -> dsCharacters(a)
         }
@@ -768,6 +801,31 @@ class MainActivity : Activity() {
             .setView(box)
             .setPositiveButton("Готово", null)
             .show()
+    }
+
+    private fun dsLayers(a: LinearLayout) {
+        ui.section(a, "Слои обоев", false, "Включай и выключай части картинки.").let { c ->
+            ui.toggle(c, "Фон / сцена", p.layerBg) { v -> p.layerBg = v }
+            ui.slider(c, "прозрачность фона", 0.2f, 1f, p.layerBgAlpha, { v -> pct(v) }) { v -> p.layerBgAlpha = v }
+            ui.toggle(c, "Фигура / 3D", p.layerShape) { v -> p.layerShape = v }
+            ui.slider(c, "прозрачность фигуры", 0.2f, 1f, p.layerShapeAlpha, { v -> pct(v) }) { v -> p.layerShapeAlpha = v }
+            ui.toggle(c, "Виджеты", p.layerWidgets) { v -> p.layerWidgets = v }
+            ui.toggle(c, "Кисть", p.layerBrush) { v -> p.layerBrush = v }
+        }
+    }
+
+    private fun dsGestureSettings(a: LinearLayout) {
+        ui.section(a, "Жесты на обоях", false,
+            "Двойной тап — следующий пресет. Свайп — цвет. Долгое нажатие — пауза анимации.").let { c ->
+            ui.toggle(c, "Двойной тап → пресет", p.gestDoublePreset) { v -> p.gestDoublePreset = v }
+            ui.toggle(c, "Свайп → цвет", p.gestSwipeColor) { v -> p.gestSwipeColor = v }
+            ui.toggle(c, "Долгое → пауза", p.gestLongPause) { v -> p.gestLongPause = v }
+            ui.toggle(c, "Реакция на звук (микрофон)", p.musicReact) { v ->
+                p.musicReact = v
+                if (v) ui.toast("Нужно разрешение на микрофон")
+            }
+            if (p.musicReact) ui.slider(c, "сила реакции", 0.1f, 1f, p.musicStrength, { v -> pct(v) }) { v -> p.musicStrength = v }
+        }
     }
 
     /** Один понятный список сцен вместо кучи секций. */
@@ -1771,22 +1829,14 @@ class MainActivity : Activity() {
     // ================= ТЕМЫ =================
     private fun pageThemes() {
         try {
-            // В меню тем не создаём дополнительный живой PreviewView:
-            // он дублировал рендер сцены и мог перегружать память на слабых устройствах.
+            previewCard(0.22f)
             val a = vbox()
-            ui.note(content, "Выбери готовое оформление, сборку или настрой внешний вид приложения.")
-            ui.seg(content, listOf("Обои", "Сборки", "Приложение"), tsub.coerceIn(0, 2)) { i ->
-                tsub = i
-                try { fillThemes(a) } catch (e: Throwable) {
-                    CrashLog.add(this, "Переключение раздела тем", e)
-                    ui.toast("Не удалось открыть этот раздел")
-                }
-            }
+            ui.seg(content, listOf("Обои", "Сборки", "Приложение"), tsub.coerceIn(0, 2)) { i -> tsub = i; fillThemes(a) }
             content.addView(a)
             fillThemes(a)
         } catch (e: Throwable) {
             CrashLog.add(this, "Темы", e)
-            ui.note(content, "Не удалось загрузить меню тем. Попробуй открыть его ещё раз.")
+            ui.toast("Темы: ошибка, см. лог")
         }
     }
 
@@ -2031,7 +2081,7 @@ class MainActivity : Activity() {
             c.addView(hint)
             ui.btn(c, "⬆  " + Lang.t("update_btn").uppercase(), true) {
                 try {
-                    startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/arii0012/-/releases")))
+                    startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/codewall/poipaper/releases")))
                 } catch (e: Exception) {
                     ui.toast("GitHub")
                 }

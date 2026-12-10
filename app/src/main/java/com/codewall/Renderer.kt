@@ -298,9 +298,14 @@ class Renderer(private val ctx: Context, private val prefs: Prefs) {
     }
 
     private fun layer(c: Canvas, w: Float, h: Float, t: Float, scene: Int, sc: Float, cx: Float, cy: Float, col: Int, alpha: Float) {
-        val a = (alpha * 255f).toInt()
+        val a = (alpha * 255f * prefs.layerShapeAlpha.coerceIn(0.15f, 1f)).toInt()
+        if (!prefs.layerShape && scene == 0) {
+            // only background for code shape path
+        }
         if (a < 255) c.saveLayerAlpha(null, a)
         if (scene in 1..8) {
+            if (!prefs.layerBg && !prefs.layerShape) return
+            val bgA = prefs.layerBgAlpha.coerceIn(0.15f, 1f)
             c.save()
             // ASCII-картинка привязывается к сетке символов: при перемещении она не «дрожит»
             val cell = if (scene == 8) ascii.cellSize(w) else 0f
@@ -309,7 +314,7 @@ class Renderer(private val ctx: Context, private val prefs: Prefs) {
             c.scale(sc, sc, cx, cy)
             val spin = prefs.shapeSpin
             if (spin > 0.5f && scene != 8) c.rotate((t * spin) % 360f, w / 2f, h * 0.46f)
-            scenes.draw(scene, c, w, h, t, 0.46f)
+            if (prefs.layerBg || prefs.layerShape) scenes.draw(scene, c, w, h, t, 0.46f)
             c.restore()
             if (prefs.bg > 0) background(c, w, h, col, t, false)
         } else {
