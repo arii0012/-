@@ -743,7 +743,7 @@ class MainActivity : Activity() {
         if (sub > 3) sub = 0
         val a = vbox()
         // Простые вкладки: что рисуем / как выглядит / экран / герои
-        ui.seg(content, listOf("Вид", "Цвет", "Экран", "Герои"), sub) { i -> sub = i; dock.selected = dockIndex(); fillDesign(a) }
+        ui.seg(content, listOf("① Вид", "② Цвет", "③ Экран", "④ Герои"), sub) { i -> sub = i; dock.selected = dockIndex(); fillDesign(a) }
         content.addView(a)
         fillDesign(a)
     }
@@ -822,7 +822,11 @@ class MainActivity : Activity() {
             ui.toggle(c, "Долгое → пауза", p.gestLongPause) { v -> p.gestLongPause = v }
             ui.toggle(c, "Реакция на звук (микрофон)", p.musicReact) { v ->
                 p.musicReact = v
-                if (v) ui.toast("Нужно разрешение на микрофон")
+                if (v) {
+                    if (checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) != android.content.pm.PackageManager.PERMISSION_GRANTED)
+                        requestPermissions(arrayOf(android.Manifest.permission.RECORD_AUDIO), 92)
+                    else ui.toast("Звук будет влиять на анимацию")
+                } else try { MusicReact.stop() } catch (_: Exception) {}
             }
             if (p.musicReact) ui.slider(c, "сила реакции", 0.1f, 1f, p.musicStrength, { v -> pct(v) }) { v -> p.musicStrength = v }
         }
@@ -833,9 +837,9 @@ class MainActivity : Activity() {
         ui.section(a, "Что на обоях", true,
             "Выбери тип. Космос, фигура, ASCII или своё фото.").let { c ->
             val names = listOf(
-                "Код-фигура", "Чёрная дыра", "Планета", "Галактика",
-                "Сердце", "Подарок", "Матрица", "3D", "ASCII-фото",
-                "Своё фото", "Своё видео"
+                "⬛ Фигура", "🕳️ Дыра", "🪐 Планета", "🌌 Галактика",
+                "❤️ Сердце", "🎁 Подарок", "🟢 Матрица", "💎 3D", "🔤 ASCII",
+                "🖼 Фото", "🎬 Видео"
             )
             // -1 = фото, -2 = видео
             val map = intArrayOf(0, 1, 4, 5, 3, 2, 6, 7, 8, -1, -2)
@@ -922,9 +926,16 @@ class MainActivity : Activity() {
             }
         }
         ui.section(a, "Стиль рендера").let { c ->
-            ui.chips(c, Characters.STYLES, heroStyle) { i -> heroStyle = i }
-            ui.toggle(c, "Показать в 3D (сцена 3D)", p.hero3d) { v -> p.hero3d = v }
-            ui.note(c, "Герой задаёт цвет и процедурную фигуру. 3D — отдельная сцена кристалла.")
+            ui.chips(c, Characters.STYLES, heroStyle.coerceIn(0, Characters.STYLES.lastIndex)) { i -> heroStyle = i }
+            ui.toggle(c, "Показать в 3D", p.hero3d) { v -> p.hero3d = v }
+        }
+        ui.section(a, "Внешность героя", false, "Силуэт, аура и частицы — персонажи отличаются сильнее.").let { c ->
+            ui.note(c, "Силуэт")
+            ui.chips(c, listOf("Острый", "Мягкий", "Техно", "Поток"), p.heroSilhouette.coerceIn(0, 3)) { i -> p.heroSilhouette = i }
+            ui.note(c, "Аура")
+            ui.chips(c, listOf("Нет", "Свет", "Holo", "Неон"), p.heroAura.coerceIn(0, 3)) { i -> p.heroAura = i }
+            ui.note(c, "Частицы")
+            ui.chips(c, listOf("Мало", "Норм", "Много"), p.heroParticles.coerceIn(0, 2)) { i -> p.heroParticles = i }
         }
         val uni = Characters.ALL.getOrNull(heroUniverse) ?: return
         ui.section(a, uni.title + " · " + uni.subtitle).let { c ->

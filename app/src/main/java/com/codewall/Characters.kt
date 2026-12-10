@@ -301,12 +301,26 @@ object Characters {
         // Герои — не «капюшон»: сцена + процедурный пресет фигуры по имени
         if (h.scene in 0..8) p.scene = h.scene
         val hash = (h.name.hashCode() and 0x7fffffff)
-        val gen = listOf(
-            "g:star:5:45", "g:star:8:50", "g:gear:8:25", "g:petals:5:0", "g:rose:7:0",
-            "g:spiral:5:9", "g:blob:5:55", "g:liss:3:2", "g:cardioid:1:100", "g:koch:3:0",
-            "g:ring:2:12", "g:cross:4:30", "g:poly:6:0", "g:rpoly:5:55", "g:wave:3:25"
+        val silhouettes = listOf(
+            listOf("g:star:5:45", "g:star:8:50", "g:poly:6:0"),          // острый
+            listOf("g:blob:5:55", "g:rose:7:0", "g:petals:5:0"),           // мягкий
+            listOf("g:gear:8:25", "g:ring:2:12", "g:cross:4:30"),          // техника
+            listOf("g:spiral:5:9", "g:liss:3:2", "g:wave:3:25")            // поток
         )
-        if (p.scene == 0) p.shapeA = gen[hash % gen.size]
+        val family = silhouettes[p.heroSilhouette.coerceIn(0, silhouettes.lastIndex)]
+        if (p.scene == 0) p.shapeA = family[hash % family.size]
+        // аура → glow/postFx, частицы → density/spin
+        when (p.heroAura.coerceIn(0, 3)) {
+            0 -> { p.glow = false; p.postFx = 0 }
+            1 -> { p.glow = true }
+            2 -> { p.glow = true; p.postFx = 7; p.postFxStrength = 0.45f }
+            3 -> { p.glow = true; p.rainbow = true; p.postFx = 1 }
+        }
+        when (p.heroParticles.coerceIn(0, 2)) {
+            0 -> p.density = 0.6f
+            1 -> p.density = 1f
+            2 -> { p.density = 1.3f; p.shapeSpin = maxOf(p.shapeSpin, 20f) }
+        }
         // 12 стилей рендера персонажа
         p.asciiOn = false
         when (styleIndex.coerceIn(0, 11)) {

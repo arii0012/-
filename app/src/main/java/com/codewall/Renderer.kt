@@ -233,6 +233,8 @@ class Renderer(private val ctx: Context, private val prefs: Prefs) {
         else 60000L - System.currentTimeMillis() % 60000L + 150L
 
     fun render(cOut: Canvas, w: Float, h: Float, t: Float) {
+        val musicBoost = if (prefs.musicReact) 1f + MusicReact.level * prefs.musicStrength * 1.2f else 1f
+        @Suppress("NAME_SHADOWING") val t = t * musicBoost
         lastRenderT = t
         val st = System.nanoTime()
         tickTime()

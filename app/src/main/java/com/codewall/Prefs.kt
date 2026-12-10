@@ -199,6 +199,10 @@ class Prefs(ctx: Context, name: String = "cfg") {
     var musicStrength: Float get() = sf("musicStrength", 0.5f); set(v) = pf("musicStrength", v)
     /** Уровни термо/батареи автоупрощения 0..3 */
     var thermalLevel: Int get() = si("thermalLevel", 0); set(v) = pi("thermalLevel", v)
+    /** Герой: 0 силуэт, 1 аура, 2 частицы */
+    var heroSilhouette: Int get() = si("heroSilhouette", 0); set(v) = pi("heroSilhouette", v)
+    var heroAura: Int get() = si("heroAura", 1); set(v) = pi("heroAura", v)
+    var heroParticles: Int get() = si("heroParticles", 1); set(v) = pi("heroParticles", v)
     var videoSound: Boolean get() = sb("videoSound", false); set(v) = pb("videoSound", v)
     var videoLoop: Boolean get() = sb("videoLoop", true); set(v) = pb("videoLoop", v)
     var videoMaxSec: Int get() = si("videoMaxSec", 25); set(v) = pi("videoMaxSec", v.coerceIn(5, 25))

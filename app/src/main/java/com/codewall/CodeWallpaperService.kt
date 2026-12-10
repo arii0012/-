@@ -164,6 +164,7 @@ class CodeWallpaperService : WallpaperService() {
             try { this@CodeWallpaperService.unregisterReceiver(rcv) } catch (e: Exception) { }
             h.removeCallbacks(tick)
             tilt.stop()
+            try { MusicReact.stop() } catch (_: Exception) {}
             super.onDestroy()
         }
         override fun onSharedPreferenceChanged(sp: SharedPreferences?, key: String?) {
@@ -174,6 +175,7 @@ class CodeWallpaperService : WallpaperService() {
             visible = v
             h.removeCallbacks(tick)
             if (v) {
+                try { if (prefs.musicReact) MusicReact.start() else MusicReact.stop() } catch (_: Exception) {}
                 try { Presets.maybeSwitch(this@CodeWallpaperService, prefs) } catch (e: Exception) { }
                 if (km.isKeyguardLocked) renderer.setLocked(true, false) else renderer.setLocked(false, true)
                 shownAt = SystemClock.uptimeMillis()
