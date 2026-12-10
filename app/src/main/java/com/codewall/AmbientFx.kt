@@ -25,7 +25,11 @@ class AmbientFx(private val prefs: Prefs) {
     fun draw(c: Canvas, w: Float, h: Float, t: Float, base: Int) {
         val mode = prefs.ambientFx.coerceIn(0, 6)
         if (mode == 0) return
-        val s = prefs.ambientStrength.coerceIn(0.15f, 1f)
+        // при тормозах — реже/слабее
+        val scale = PerformanceGuard.scale
+        if (scale < 0.45f) return
+        var s = prefs.ambientStrength.coerceIn(0.15f, 1f)
+        if (scale < 0.7f) s *= 0.55f
         when (mode) {
             1 -> orbits(c, w, h, t, base, s)
             2 -> pulse(c, w, h, t, base, s)

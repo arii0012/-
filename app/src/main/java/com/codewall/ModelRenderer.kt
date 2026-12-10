@@ -83,8 +83,11 @@ class ModelRenderer(private val ctx: Context, private val prefs: Prefs) {
     /** Собирает модель под текущее качество: упрощает до бюджета треугольников и готовит нормали и рёбра. */
     fun build() {
         val full = ModelStore.resolve(ctx, prefs.modelId) ?: Mesh.builtin(0)
-        val q = when (prefs.quality) { 0 -> 0.5f; 2 -> 1.6f; else -> 1f }
-        val budget = (2500f * q * PerformanceGuard.scale).toInt().coerceAtLeast(300)
+        // 0 Низкое · 1 Среднее · 2 Высокое · 3 Ультра
+        val q = when (prefs.quality.coerceIn(0, 3)) {
+            0 -> 0.35f; 1 -> 0.75f; 2 -> 1.2f; else -> 1.8f
+        }
+        val budget = (2800f * q * PerformanceGuard.scale).toInt().coerceAtLeast(200)
         var m = if (full.open) full else full.axisFixed(prefs.modelAxis)
         if (!m.open && m.triCount > budget) m = m.decimated(budget)
         val p = m.prepare()
@@ -253,8 +256,11 @@ class ModelRenderer(private val ctx: Context, private val prefs: Prefs) {
         val tri = m.t
 
         var nk = 0
+        val step = when (prefs.quality.coerceIn(0, 3)) { 0 -> 3; 1 -> 2; else -> 1 }
         if (!noTris) {
-            for (ti in 0 until tc) {
+            var ti = 0
+            while (ti < tc) {
+                if (step > 1 && (ti % step) != 0) { ti++; continue }
                 val a = tri[3 * ti]; val b = tri[3 * ti + 1]; val cc = tri[3 * ti + 2]
                 val nx0 = tn[3 * ti]; val ny0 = tn[3 * ti + 1]; val nz0 = tn[3 * ti + 2]
                 val nx1 = nx0 * cyw + nz0 * syw
@@ -267,6 +273,7 @@ class ModelRenderer(private val ctx: Context, private val prefs: Prefs) {
                 val gz = (pz[a] + pz[b] + pz[cc]) / 3f
                 if (opaque && !m.open && nx1 * (-gx) + ny2 * (-gy) + nz2 * (cam - gz) <= 0f) continue
                 keys[nk++] = (((gz + 4f) * 100000f).toLong().coerceAtLeast(0L) shl 24) or ti.toLong()
+                ti++
             }
             java.util.Arrays.sort(keys, 0, nk)
         }
@@ -349,7 +356,7 @@ class ModelRenderer(private val ctx: Context, private val prefs: Prefs) {
             }
         }
 
-        if (style in 1..4) {
+        if (style in 1..4 && prefs.quality.coerceIn(0, 3) > 0) {
             val e = pr.edges
             val ecount = e.size / 2
             edgeP.strokeWidth = max(1f, s * (if (style == 1) 0.008f else 0.005f))

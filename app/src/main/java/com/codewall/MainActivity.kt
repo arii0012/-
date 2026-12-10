@@ -1126,6 +1126,10 @@ class MainActivity : Activity() {
                 c.addView(row, LinearLayout.LayoutParams(-1, ui.dp(44)))
             }
         }
+        ui.section(a, "Качество 3D", true,
+            "Низкое — мало треугольников, выше FPS. Ультра — детальнее, но тяжелее. Не Vulkan: рендер Canvas с LOD.").let { c ->
+            ui.chips(c, listOf("Низкое", "Среднее", "Высокое", "Ультра"), p.quality.coerceIn(0, 3)) { i -> p.quality = i; r.reload(); fillDesign(a) }
+        }
         ui.section(a, "Вид модели").let { c ->
             val styles = listOf(
                 "Объём", "Каркас", "Голограмма", "X-Ray",
@@ -1636,7 +1640,7 @@ class MainActivity : Activity() {
             ui.chips(it, f.map { x -> "$x" }, f.indexOf(p.fps).coerceAtLeast(0)) { i -> p.fps = f[i] }
             val ecos = listOf(0, 30, 60, 120)
             ui.chips(it, listOf("Не замирать", "30 с", "1 мин", "2 мин"), ecos.indexOf(p.eco).coerceAtLeast(0)) { i -> p.eco = ecos[i] }
-            ui.chips(it, listOf("Лёгкое", "Баланс", "Красивое"), p.quality) { i -> p.quality = i }
+            ui.chips(it, listOf("Низкое", "Среднее", "Высокое", "Ультра"), p.quality.coerceIn(0, 3)) { i -> p.quality = i; r.reload() }
             ui.toggle(it, "Экономить при низком заряде", p.saver) { v -> p.saver = v }
             ui.btn(it, "ОПТИМИЗИРОВАТЬ СЕЙЧАС", false) { optimizeNow() }
         }
