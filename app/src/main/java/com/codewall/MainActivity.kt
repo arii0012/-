@@ -128,6 +128,12 @@ class MainActivity : Activity() {
         super.onResume()
         val waiting = awaitingInstall
         p.sp.registerOnSharedPreferenceChangeListener(listener)
+        // открытие файла — один раз, иначе зациклится при каждом onResume
+        if (intent?.getBooleanExtra("poi_file_done", false) != true) {
+            handleIncomingFile(intent)
+            intent?.putExtra("poi_file_done", true)
+        }
+
         r.reload()
         pv?.invalidate()
         backdrop.running = p.uiAnim
@@ -220,21 +226,44 @@ class MainActivity : Activity() {
     private fun isActive(): Boolean = homeOurs() || lockOurs()
 
     private fun installWallpaper() {
-        val i = Intent(WallpaperManager.ACTION_CHANGE_LIVE_WALLPAPER)
-        i.putExtra(WallpaperManager.EXTRA_LIVE_WALLPAPER_COMPONENT, ComponentName(this, CodeWallpaperService::class.java))
-        try { startActivity(i) } catch (e: Exception) {
-            try { startActivity(Intent(WallpaperManager.ACTION_LIVE_WALLPAPER_CHOOSER)) }
-            catch (e2: Exception) { ui.toast("Открой: Настройки → Обои → Живые обои → PoiPaper") }
-        }
+        val cn = ComponentName(this, CodeWallpaperService::class.java)
+        // 1) прямой выбор нашего сервиса
+        try {
+            val i = Intent(WallpaperManager.ACTION_CHANGE_LIVE_WALLPAPER)
+            i.putExtra(WallpaperManager.EXTRA_LIVE_WALLPAPER_COMPONENT, cn)
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            startActivity(i)
+            return
+        } catch (_: Exception) { }
+        // 2) список живых обоев
+        try {
+            startActivity(Intent(WallpaperManager.ACTION_LIVE_WALLPAPER_CHOOSER).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            ui.toast("Выбери PoiPaper в списке")
+            return
+        } catch (_: Exception) { }
+        // 3) общий выбор обоев
+        try {
+            startActivity(Intent(Intent.ACTION_SET_WALLPAPER).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            ui.toast("Обои → Живые → PoiPaper")
+            return
+        } catch (_: Exception) { }
+        ui.dialog().title("Не удалось открыть установку")
+            .message("Открой вручную: Настройки → Обои → Живые обои → PoiPaper")
+            .button("Понятно", true).show()
     }
 
     /** Если обои уже установлены — обновляются мгновенно (без системных окон), иначе открывается системная установка. */
     private fun applyWallpaper() {
+        p.wpEnabled = true
+        p.stamp = System.currentTimeMillis()
+        r.reload()
         if (isActive()) {
-            p.stamp = System.currentTimeMillis()
-            r.reload()
             Banner.show(rootFrame, ui, "Успешно обновлено и запущено!")
-        } else chooseTargetAndInstall()
+            ui.toast("Обои обновлены")
+        } else {
+            // всегда открываем системную установку на главный/оба
+            chooseTargetAndInstall()
+        }
     }
 
     /** Красивое окно выбора: на какой экран ставить обои. Показывается каждый раз при установке. */
@@ -470,11 +499,59 @@ class MainActivity : Activity() {
             content.addView(chip, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = ui.dp(12) })
         }
         val r1 = LinearLayout(this)
-        ui.iconAction(r1, "🎲", "Удиви меня") { surprise() }
-        ui.iconAction(r1, "⤢", "Разметка") { startActivity(Intent(this, LayoutActivity::class.java)) }
+        ui.iconAction(r1, "🎲", "Удиви") { surprise() }
+        ui.iconAction(r1, "💬", "Помощник") { assistDialog() }
         ui.iconAction(r1, "⬇", "Кадр") { saveFrame() }
         ui.iconAction(r1, "⋯", "Ещё") { moreSheet() }
         content.addView(r1, LinearLayout.LayoutParams(-1, -2))
+        ui.note(content, "Помощник: напиши «красная дыра с вращением» — настроит сам.")
+    }
+
+    private fun assistDialog() {
+        AiClient.ensureDefaultKey(p)
+        val input = android.widget.EditText(this)
+        input.hint = "например: красно-зелёная дыра которая крутится"
+        input.setSingleLine(false)
+        input.minLines = 2
+        input.setTextColor(ui.TXT)
+        input.setHintTextColor(ui.DIM)
+        input.setPadding(ui.dp(16), ui.dp(12), ui.dp(16), ui.dp(12))
+        val wrap = LinearLayout(this)
+        wrap.orientation = LinearLayout.VERTICAL
+        wrap.setPadding(ui.dp(8), 0, ui.dp(8), 0)
+        wrap.addView(input)
+        val note = TextView(this)
+        note.text = "Gemini AI + локальные правила. Нужен интернет.\nПримеры: " + Assist.EXAMPLES.take(3).joinToString(" · ")
+        note.setTextColor(ui.DIM)
+        note.textSize = 12f
+        note.setPadding(ui.dp(8), ui.dp(8), ui.dp(8), 0)
+        wrap.addView(note)
+        AlertDialog.Builder(this)
+            .setTitle("Помощник обоев")
+            .setView(wrap)
+            .setPositiveButton("Спросить AI") { _, _ ->
+                val q = input.text?.toString()?.trim().orEmpty()
+                if (q.isEmpty()) { ui.toast("Напиши, что хочешь"); return@setPositiveButton }
+                ui.toast("Спрашиваю Gemini…")
+                Thread {
+                    val reply = if (p.aiEnabled) AiClient.ask(p, q) else AiClient.Reply(false, "AI выключен", "")
+                    val cmd = if (reply.ok && reply.command.isNotBlank()) reply.command else q
+                    val res = Assist.apply(p, cmd)
+                    runOnUiThread {
+                        if (reply.ok) ui.toast(reply.text.take(80))
+                        else if (p.aiEnabled) ui.toast("AI: " + reply.text.take(60) + " → правила")
+                        ui.toast(res.msg)
+                        if (res.ok) { r.reload(); showTab(0) }
+                    }
+                }.start()
+            }
+            .setNeutralButton("Без AI") { _, _ ->
+                val res = Assist.apply(p, input.text?.toString() ?: "")
+                ui.toast(res.msg)
+                if (res.ok) { r.reload(); showTab(0) }
+            }
+            .setNegativeButton("Отмена", null)
+            .show()
     }
 
     private fun surprise() {
@@ -632,22 +709,149 @@ class MainActivity : Activity() {
     private var heroStyle = 0
 
     private fun pageDesign() {
-        if (sub > 4) sub = 0
+        if (sub > 3) sub = 0
         val a = vbox()
-        ui.seg(content, listOf("Сцена", "Стиль", "Экран", "Пара", "Герои"), sub) { i -> sub = i; dock.selected = dockIndex(); fillDesign(a) }
+        // Простые вкладки: что рисуем / как выглядит / экран / герои
+        ui.seg(content, listOf("Вид", "Цвет", "Экран", "Герои"), sub) { i -> sub = i; dock.selected = dockIndex(); fillDesign(a) }
         content.addView(a)
         fillDesign(a)
     }
 
     private fun fillDesign(a: LinearLayout) {
         a.removeAllViews()
-        if (sub != 3) r.setLocked(false, false)
+        r.setLocked(false, false)
         when (sub) {
-            0 -> { dsScene(a); dsFigures(a); dsFine(a) }
-            1 -> { dsColor(a); dsMotion(a); dsSpinAndColors(a); dsFx(a); dsBrush(a); if (p.scene != 8) asciiUi(a) }
-            2 -> { dsPlace(a); dsNight(a); dsBattery(a); dsGestures(a) }
-            3 -> dsPair(a)
+            0 -> {
+                dsSceneSimple(a)
+                if (p.scene == 0 || (p.scene == 2 && p.target == 1)) dsFigures(a)
+                // детали — по кнопке, не сразу куча слайдеров
+                ui.btn(a, "⚙  НАСТРОЙКИ ФИГУРЫ", false) { showFigureSettings() }
+            }
+            1 -> {
+                dsColor(a)
+                dsSpinAndColors(a)
+                dsMotion(a)
+                dsFx(a)
+                if (p.scene != 8) asciiUi(a)
+                ui.btn(a, "🖌  КИСТЬ / НЕОН", false) { dsBrushSheet() }
+            }
+            2 -> {
+                dsPlace(a)
+                dsPair(a)
+                dsNight(a)
+                dsBattery(a)
+            }
             else -> dsCharacters(a)
+        }
+    }
+
+    /** Настройки фигуры — отдельное окно, а не простыня вниз. */
+    private fun showFigureSettings() {
+        val box = LinearLayout(this)
+        box.orientation = LinearLayout.VERTICAL
+        box.setPadding(ui.dp(16), ui.dp(8), ui.dp(16), ui.dp(8))
+        dsFine(box)
+        AlertDialog.Builder(this)
+            .setTitle("Настройки фигуры")
+            .setView(box)
+            .setPositiveButton("Готово") { _, _ -> r.reload(); pv?.invalidate() }
+            .show()
+    }
+
+    private fun dsBrushSheet() {
+        val box = LinearLayout(this)
+        box.orientation = LinearLayout.VERTICAL
+        box.setPadding(ui.dp(16), ui.dp(8), ui.dp(16), ui.dp(8))
+        dsBrush(box)
+        AlertDialog.Builder(this)
+            .setTitle("Кисть / неон")
+            .setView(box)
+            .setPositiveButton("Готово", null)
+            .show()
+    }
+
+    /** Один понятный список сцен вместо кучи секций. */
+    private fun dsSceneSimple(a: LinearLayout) {
+        ui.section(a, "Что на обоях", true,
+            "Выбери тип. Космос, фигура, ASCII или своё фото.").let { c ->
+            val names = listOf(
+                "Код-фигура", "Чёрная дыра", "Планета", "Галактика",
+                "Сердце", "Подарок", "Матрица", "3D", "ASCII-фото",
+                "Своё фото", "Своё видео"
+            )
+            // -1 = фото, -2 = видео
+            val map = intArrayOf(0, 1, 4, 5, 3, 2, 6, 7, 8, -1, -2)
+            val cur = when {
+                p.mediaMode == 2 -> 10
+                p.mediaMode == 1 -> 9
+                p.scene == 0 -> 0
+                p.scene == 1 -> 1
+                p.scene == 4 -> 2
+                p.scene == 5 -> 3
+                p.scene == 3 -> 4
+                p.scene == 2 -> 5
+                p.scene == 6 -> 6
+                p.scene == 7 -> 7
+                p.scene == 8 && p.mediaMode == 0 -> 8
+                else -> 0
+            }
+            twoRows(c, names, cur) { i ->
+                when (val sc = map[i]) {
+                    -1 -> {
+                        p.mediaMode = 1
+                        p.scene = 8
+                        p.asciiOn = false
+                        try {
+                            val intent = Intent(Intent.ACTION_OPEN_DOCUMENT)
+                            intent.addCategory(Intent.CATEGORY_OPENABLE)
+                            intent.type = "image/*"
+                            startActivityForResult(intent, 10)
+                        } catch (_: Exception) { ui.toast("Не открыть галерею") }
+                    }
+                    -2 -> {
+                        p.mediaMode = 2
+                        p.scene = 8
+                        p.asciiOn = false
+                        try {
+                            val intent = Intent(Intent.ACTION_OPEN_DOCUMENT)
+                            intent.addCategory(Intent.CATEGORY_OPENABLE)
+                            intent.type = "video/*"
+                            startActivityForResult(intent, 12)
+                        } catch (_: Exception) { ui.toast("Не открыть видео") }
+                    }
+                    else -> {
+                        p.mediaMode = 0
+                        p.scene = sc
+                        if (sc != 8) p.asciiOn = false
+                    }
+                }
+                p.tutSteps = p.tutSteps or 2
+                fillDesign(a)
+            }
+        }
+        ui.note(a, "Герои — вкладка «Герои». Парные обои — во вкладке «Экран».")
+        if (p.mediaMode == 2) {
+            ui.section(a, "Настройки видео", true).let { c ->
+                ui.toggle(c, "Звук (если система позволит)", p.videoSound) { v -> p.videoSound = v }
+                ui.toggle(c, "Зациклить", p.videoLoop) { v -> p.videoLoop = v }
+                ui.slider(c, "макс. длина, сек", 5f, 25f, p.videoMaxSec.toFloat(), { v -> "" + v.toInt() }) { v -> p.videoMaxSec = v.toInt() }
+                ui.note(c, "GIF: выбери файл .gif как видео — кадры тоже подхватятся.")
+                ui.btn(c, "ВЫБРАТЬ ДРУГОЕ ВИДЕО / GIF", true) {
+                    try {
+                        val intent = Intent(Intent.ACTION_OPEN_DOCUMENT)
+                        intent.addCategory(Intent.CATEGORY_OPENABLE)
+                        intent.type = "*/*"
+                        intent.putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("video/*", "image/gif"))
+                        startActivityForResult(intent, 12)
+                    } catch (_: Exception) { ui.toast("Не открыть файлы") }
+                }
+            }
+        }
+        if (p.mediaMode == 1 || (p.scene == 8 && p.asciiImg.isNotEmpty())) {
+            ui.section(a, "Своё фото", false).let { c ->
+                ui.btn(c, "ВЫРЕЗАТЬ ФОН (ML Kit)", true) { runSelfieCut() }
+                ui.note(c, "Нужны Google Play Services. Без них кнопка покажет ошибку.")
+            }
         }
     }
 
@@ -661,6 +865,8 @@ class MainActivity : Activity() {
         }
         ui.section(a, "Стиль рендера").let { c ->
             ui.chips(c, Characters.STYLES, heroStyle) { i -> heroStyle = i }
+            ui.toggle(c, "Показать в 3D (сцена 3D)", p.hero3d) { v -> p.hero3d = v }
+            ui.note(c, "Герой задаёт цвет и процедурную фигуру. 3D — отдельная сцена кристалла.")
         }
         val uni = Characters.ALL.getOrNull(heroUniverse) ?: return
         ui.section(a, uni.title + " · " + uni.subtitle).let { c ->
@@ -845,10 +1051,16 @@ class MainActivity : Activity() {
             }
         }
         ui.section(a, "Вид модели").let { c ->
-            val styles = listOf("Объём", "Каркас", "Голограмма", "X-Ray", "Стекло", "Глина", "Пиксели", "Точки")
-            for (s0 in 0 until 8 step 4) {
-                val part = styles.subList(s0, s0 + 4)
-                ui.chips(c, part, if (p.modelStyle in s0 until s0 + 4) p.modelStyle - s0 else -1) { k -> p.modelStyle = s0 + k; fillDesign(a) }
+            val styles = listOf(
+                "Объём", "Каркас", "Голограмма", "X-Ray",
+                "Стекло", "Глина", "Пиксели", "Точки",
+                "Неон", "Комикс", "Матовая", "Металл"
+            )
+            for (s0 in 0 until styles.size step 4) {
+                val part = styles.subList(s0, minOf(s0 + 4, styles.size))
+                ui.chips(c, part, if (p.modelStyle in s0 until s0 + part.size) p.modelStyle - s0 else -1) { k ->
+                    p.modelStyle = s0 + k; fillDesign(a)
+                }
             }
             ui.note(c, "Цвет модели")
             twoRows(c, listOf("Цвет сцены", "Радуга: высота", "Радуга: нормаль", "Радуга: глубина", "Радуга: вокруг"), p.modelColor) { i -> p.modelColor = i; fillDesign(a) }
@@ -1054,7 +1266,10 @@ class MainActivity : Activity() {
             try {
                 val name = ImageStore.save(this, uri)
                 runOnUiThread {
-                    p.asciiImg = name; p.scene = 8; p.stamp = System.currentTimeMillis()
+                    p.asciiImg = name
+                    p.scene = 8
+                    if (p.mediaMode != 1) p.mediaMode = 0
+                    p.stamp = System.currentTimeMillis()
                     ui.toast("Фото добавлено")
                     showTab(tab)
                 }
@@ -1063,6 +1278,30 @@ class MainActivity : Activity() {
             } catch (e: Throwable) {
                 CrashLog.add(this, "Импорт ASCII-фото", e)
                 runOnUiThread { ui.toast("Не удалось открыть фото") }
+            }
+        }.start()
+    }
+
+    private fun handleVideoPick(uri: Uri) {
+        ui.toast("Копирую видео…")
+        Thread {
+            try {
+                val name = VideoStore.save(this, uri)
+                runOnUiThread {
+                    p.mediaPath = name
+                    p.mediaMode = 2
+                    p.scene = 8
+                    p.asciiOn = false
+                    p.stamp = System.currentTimeMillis()
+                    r.reload()
+                    ui.toast("Видео готово · до 40 МБ")
+                    showTab(tab)
+                }
+            } catch (e: ModelException) {
+                runOnUiThread { ui.toast(e.message ?: "Видео не открылось") }
+            } catch (e: Throwable) {
+                CrashLog.add(this, "Импорт видео", e)
+                runOnUiThread { ui.toast("Видео: ошибка") }
             }
         }.start()
     }
@@ -1756,6 +1995,25 @@ class MainActivity : Activity() {
                 recreate()
             }
         }
+        ui.card(content, "", "Gemini AI").let { c ->
+            AiClient.ensureDefaultKey(p)
+            ui.toggle(c, "Использовать Gemini в помощнике", p.aiEnabled) { v -> p.aiEnabled = v }
+            ui.note(c, "Модель: " + p.aiModel + " · ключ на устройстве")
+            ui.btn(c, "СМЕНИТЬ API-КЛЮЧ", false) {
+                ui.prompt("Ключ Google AI Studio", "AQ.… или AIza…", p.aiApiKey) { k ->
+                    if (k.isNotEmpty()) { p.aiApiKey = k.trim(); ui.toast("Ключ сохранён") }
+                }
+            }
+            ui.btn(c, "ПРОВЕРИТЬ AI", true) {
+                ui.toast("Проверяю…")
+                Thread {
+                    val r = AiClient.ask(p, "Скажи одним словом: работает")
+                    runOnUiThread {
+                        ui.dialog().title(if (r.ok) "AI OK" else "AI ошибка").message(r.text.take(200)).button("Понятно", true).show()
+                    }
+                }.start()
+            }
+        }
         ui.card(content, "", Lang.t("update")).let { c ->
             val hint = TextView(this)
             hint.text = Lang.t("update_hint")
@@ -1768,6 +2026,19 @@ class MainActivity : Activity() {
                     startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/codewall/poipaper/releases")))
                 } catch (e: Exception) {
                     ui.toast("GitHub")
+                }
+            }
+            ui.btn(c, "РАЗРЕШИТЬ УСТАНОВКУ APK", false) {
+                try {
+                    if (Build.VERSION.SDK_INT >= 26) {
+                        val i = Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES)
+                        i.data = Uri.parse("package:" + packageName)
+                        startActivity(i)
+                    } else {
+                        startActivity(Intent(android.provider.Settings.ACTION_SECURITY_SETTINGS))
+                    }
+                } catch (_: Exception) {
+                    ui.toast("Настройки → спец. доступ → установка неизвестных приложений")
                 }
             }
         }
@@ -1825,17 +2096,26 @@ class MainActivity : Activity() {
             .setMultiChoiceItems(labels, checked) { _, which, isChecked -> checked[which] = isChecked }
             .setPositiveButton("ДАЛЕЕ") { _, _ ->
                 if (!checked.any { it }) { ui.toast("Выбери хотя бы один пункт"); return@setPositiveButton }
-                ui.prompt("Название пака", "например: Неоновая планета", "") { name ->
-                    if (name.isNotEmpty()) {
-                        AlertDialog.Builder(this).setTitle("Категория").setItems(Formats.CATEGORIES.toTypedArray()) { _, w ->
-                            pendingBytes = Formats.buildPoa(
-                                p, Shapes.nameOf(p.shapeA), Shapes.resolve(this, p.shapeA), name, p.author, Formats.CATEGORIES[w], "",
-                                withShape = checked[0], withSettings = checked[1], withScene = checked[2], withWidgets = checked[3]
-                            ).toByteArray(Charsets.UTF_8)
-                            createDoc("$name.poa")
-                        }.show()
+                AlertDialog.Builder(this)
+                    .setTitle("Формат файла")
+                    .setItems(arrayOf(".cfg — простой (рекомендуется)", ".poa — совместимость со старыми паками")) { _, fmt ->
+                        val fileFmt = if (fmt == 1) "poa" else "cfg"
+                        val ext = fileFmt
+                        ui.prompt("Название пака", "например: Неоновая планета", "") { name ->
+                            if (name.isNotEmpty()) {
+                                AlertDialog.Builder(this).setTitle("Категория").setItems(Formats.CATEGORIES.toTypedArray()) { _, w ->
+                                    pendingBytes = Formats.buildPoa(
+                                        p, Shapes.nameOf(p.shapeA), Shapes.resolve(this, p.shapeA), name, p.author, Formats.CATEGORIES[w], "",
+                                        withShape = checked[0], withSettings = checked[1], withScene = checked[2], withWidgets = checked[3],
+                                        fileFormat = fileFmt
+                                    ).toByteArray(Charsets.UTF_8)
+                                    createDoc("$name.$ext", "application/json")
+                                }.show()
+                            }
+                        }
                     }
-                }
+                    .setNegativeButton("Отмена", null)
+                    .show()
             }
             .setNegativeButton("Отмена", null)
             .show()
@@ -1845,7 +2125,7 @@ class MainActivity : Activity() {
         try {
             val text = Formats.readText(contentResolver, uri)
             when (Formats.kind(text)) {
-                "poa" -> ui.showPoa(Formats.parsePoa(text), p) { r.reload(); showTab(tab) }
+                "poa", "cfg" -> ui.showPoa(Formats.parsePoa(text), p) { r.reload(); showTab(tab) }
                 "poi" -> {
                     val sh = Formats.parsePoi(text)
                     dest = 0
@@ -1856,7 +2136,77 @@ class MainActivity : Activity() {
                 else -> throw Formats.Invalid("неизвестный формат файла")
             }
         } catch (e: Formats.Invalid) {
-            AlertDialog.Builder(this).setTitle("Файл отклонён").setMessage(e.message).setPositiveButton("ОК", null).show()
+            ui.dialog().title("Файл отклонён").message(e.message ?: "").button("Понятно", true).show()
+        }
+    }
+
+
+
+    private fun runSelfieCut() {
+        if (p.asciiImg.isEmpty()) {
+            ui.toast("Сначала выбери фото")
+            return
+        }
+        ui.toast("Вырезаю фон…")
+        Thread {
+            try {
+                val src = ImageStore.load(this, p.asciiImg)
+                if (src == null) {
+                    runOnUiThread { ui.toast("Фото не найдено") }
+                    return@Thread
+                }
+                SegmentHelper.cutSelfie(this, src,
+                    onOk = { out ->
+                        try {
+                            val fn = "cut" + System.currentTimeMillis() + ".png"
+                            val f = java.io.File(filesDir, "images")
+                            f.mkdirs()
+                            java.io.File(f, fn).outputStream().use { out.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+                            p.asciiImg = fn
+                            p.stamp = System.currentTimeMillis()
+                            runOnUiThread {
+                                r.reload()
+                                ui.toast("Фон убран")
+                                showTab(tab)
+                            }
+                        } catch (e: Exception) {
+                            runOnUiThread { ui.toast("Сохранение: " + (e.message ?: "")) }
+                        }
+                    },
+                    onErr = { msg -> runOnUiThread { ui.dialog().title("ML Kit").message(msg).button("Понятно", true).show() } }
+                )
+            } catch (e: Throwable) {
+                CrashLog.add(this, "Selfie cut", e)
+                runOnUiThread { ui.toast("Ошибка вырезки") }
+            }
+        }.start()
+    }
+
+    private fun handleIncomingFile(intent: Intent?) {
+        if (intent == null) return
+        val action = intent.action ?: return
+        val uri = when (action) {
+            Intent.ACTION_VIEW -> intent.data
+            Intent.ACTION_SEND -> intent.getParcelableExtra<Uri>(Intent.EXTRA_STREAM)
+            else -> null
+        } ?: return
+        try {
+            val text = Formats.readText(contentResolver, uri)
+            when (Formats.kind(text)) {
+                "poa", "cfg" -> ui.showPoa(Formats.parsePoa(text), p) { r.reload(); showTab(tab) }
+                "poi" -> {
+                    val sh = Formats.parsePoi(text)
+                    setId(Shapes.save(this, sh.first, sh.second))
+                    ui.toast("Фигура «" + sh.first + "»")
+                    showTab(1)
+                }
+                else -> ui.toast("Это не файл PoiPaper (.cfg / .poa / .poi)")
+            }
+        } catch (e: Formats.Invalid) {
+            ui.dialog().title("Файл не открыт").message(e.message ?: "ошибка").button("Понятно", true).show()
+        } catch (e: Throwable) {
+            CrashLog.add(this, "Открытие файла", e)
+            ui.toast("Не удалось прочитать файл")
         }
     }
 
@@ -1877,6 +2227,7 @@ class MainActivity : Activity() {
             9 -> handleImagePick(uri)
             10 -> handleAsciiPick(uri)
             11 -> handleReliefPick(uri)
+            12 -> handleVideoPick(uri)
             8 -> ModelImport(this, ui, p) { showTab(tab) }.fromUri(uri)
             20 -> {
                 if (CustomFont.importFromUri(this, uri)) {

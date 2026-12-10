@@ -11,8 +11,8 @@ android {
         applicationId = "com.codewall"
         minSdk = 26
         targetSdk = 34
-        versionCode = 63
-        versionName = "6.2-user-fixes"
+        versionCode = 69
+        versionName = "6.7-gemini"
     }
 
     compileOptions {
@@ -21,14 +21,21 @@ android {
     }
     kotlinOptions { jvmTarget = "17" }
 
-    // Итоговый файл называется poipaper.apk (а не app-debug.apk).
+    packaging {
+        resources.excludes += "/META-INF/{AL2.0,LGPL2.1}"
+    }
+
     applicationVariants.all {
         outputs.all {
             try {
                 javaClass.getMethod("setOutputFileName", String::class.java).invoke(this, "poipaper.apk")
-            } catch (e: Exception) {
-                // если у версии Gradle нет такого метода, имя задаст шаг в GitHub Actions
-            }
+            } catch (_: Exception) { }
         }
     }
+}
+
+dependencies {
+    implementation("androidx.core:core-ktx:1.13.1")
+    // Selfie segmentation on-device (не нужен API-ключ)
+    implementation("com.google.mlkit:segmentation-selfie:16.0.0-beta6")
 }

@@ -31,6 +31,10 @@ class Scenes(private val ctx: Context, private val prefs: Prefs) {
     private var photo: Bitmap? = null
     private val photoPaint = Paint(Paint.FILTER_BITMAP_FLAG)
     private val photoRect = RectF()
+    // видео-обои
+    private var videoFrame: Bitmap? = null
+    private var videoLastT = -100f
+    private var videoName = ""
 
     private fun demoPhoto(): Bitmap {
         val sz = 512
@@ -48,12 +52,43 @@ class Scenes(private val ctx: Context, private val prefs: Prefs) {
     private fun buildPhoto() {
         photo?.recycle()
         photo = null
+        try { videoFrame?.recycle() } catch (_: Exception) {}
+        videoFrame = null
+        videoLastT = -100f
+        videoName = prefs.mediaPath
+        if (prefs.mediaMode == 2 && videoName.isNotEmpty()) {
+            // первый кадр; дальше обновляется в drawPhoto
+            videoFrame = VideoStore.frame(ctx, videoName, 0f)
+            return
+        }
         val name = prefs.asciiImg
         if (name.isNotEmpty()) photo = ImageStore.load(ctx, name)
         if (photo == null) photo = demoPhoto()
     }
 
     private fun drawPhoto(c: Canvas, w: Float, h: Float, t: Float) {
+        // видео: обновляем кадр раз в ~0.12 с
+        if (prefs.mediaMode == 2 && prefs.mediaPath.isNotEmpty()) {
+            if (videoName != prefs.mediaPath) {
+                videoName = prefs.mediaPath
+                videoLastT = -100f
+            }
+            if (t - videoLastT > 0.12f || videoFrame == null) {
+                val maxT = prefs.videoMaxSec.coerceIn(5, 25).toFloat()
+                val tt = if (prefs.videoLoop) (t % maxT) else t.coerceAtMost(maxT)
+                val next = VideoStore.frame(ctx, prefs.mediaPath, tt)
+                if (next != null) {
+                    try { videoFrame?.recycle() } catch (_: Exception) {}
+                    videoFrame = next
+                    videoLastT = t
+                }
+            }
+            val b = videoFrame
+            if (b != null) {
+                drawBitmapFit(c, b, w, h, t)
+                return
+            }
+        }
         val b = photo ?: return
         val anim = prefs.asciiAnim
         var zoom = 1.02f
@@ -69,6 +104,26 @@ class Scenes(private val ctx: Context, private val prefs: Prefs) {
         val dx = if (anim == 2) sin(t * 0.3f) * w * 0.03f else 0f
         val dy = if (anim == 2) cos(t * 0.23f) * h * 0.02f else 0f
         val k = max(w / b.width, h / b.height) * zoom * (if (anim == 2) 1.06f else 1f)
+        val hw = b.width * k / 2f; val hh = b.height * k / 2f
+        photoRect.set(w / 2f - hw + dx, h / 2f - hh + dy, w / 2f + hw + dx, h / 2f + hh + dy)
+        c.drawBitmap(b, null, photoRect, photoPaint)
+    }
+
+    private fun drawBitmapFit(c: Canvas, b: Bitmap, w: Float, h: Float, t: Float) {
+        val anim = prefs.asciiAnim
+        var zoom = 1.02f
+        when (anim) {
+            1 -> zoom = 1.05f + 0.04f * sin(t * 0.8f)
+            3 -> {
+                val ph = (t % 24f) / 12f
+                val u = (if (ph > 1f) 2f - ph else ph).coerceIn(0f, 1f)
+                val e = 1f - (1f - u) * (1f - u) * (1f - u)
+                zoom = 2.2f - 1.2f * e
+            }
+        }
+        val dx = if (anim == 2) sin(t * 0.3f) * w * 0.03f else 0f
+        val dy = if (anim == 2) cos(t * 0.25f) * h * 0.02f else 0f
+        val k = min(w / b.width, h / b.height) * zoom * (if (prefs.mediaMode == 2) 1.0f else 1.06f)
         val hw = b.width * k / 2f; val hh = b.height * k / 2f
         photoRect.set(w / 2f - hw + dx, h / 2f - hh + dy, w / 2f + hw + dx, h / 2f + hh + dy)
         c.drawBitmap(b, null, photoRect, photoPaint)

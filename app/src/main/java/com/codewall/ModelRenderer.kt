@@ -120,7 +120,14 @@ class ModelRenderer(private val ctx: Context, private val prefs: Prefs) {
 
     fun draw(c: Canvas, w: Float, h: Float, t: Float, cyFrac: Float) {
         val pr = prep ?: return
-        val style = prefs.modelStyle.coerceIn(0, 7)
+        val rawStyle = prefs.modelStyle.coerceIn(0, 11)
+        // 8 Неон→голограмма+яркие края, 9 Комикс→каркас+глина, 10 Матовая→глина, 11 Металл→объём+яркий spec
+        val style = when (rawStyle) {
+            8 -> 2; 9 -> 1; 10 -> 5; 11 -> 0; else -> rawStyle.coerceIn(0, 7)
+        }
+        val neonBoost = rawStyle == 8
+        val comicBoost = rawStyle == 9
+        val metalBoost = rawStyle == 11
         val dt = if (lastT < 0f) 0f else (t - lastT).coerceIn(0f, 0.1f)
         lastT = t
         yaw += (prefs.modelSpin * 0.8f + vYaw) * dt
@@ -131,7 +138,23 @@ class ModelRenderer(private val ctx: Context, private val prefs: Prefs) {
         val kk = min(1f, dt * 8f)
         tiltX += (tgtX - tiltX) * kk
         tiltY += (tgtY - tiltY) * kk
-        if (style == 6) drawPixels(c, w, h, t, cyFrac, pr) else render(c, w, h, t, cyFrac, pr, style)
+        if (rawStyle == 6) drawPixels(c, w, h, t, cyFrac, pr)
+        else {
+            render(c, w, h, t, cyFrac, pr, style)
+            if (neonBoost || comicBoost) {
+                // доп. контур
+                val e = pr.edges
+                edgeP.strokeWidth = max(2f, min(w, h) * 0.006f)
+                edgeP.color = if (neonBoost) Color.argb(220, 0, 255, 220) else Color.argb(255, 0, 0, 0)
+                var i = 0
+                while (i + 1 < e.size) {
+                    val a = e[i]; val b = e[i + 1]
+                    if (a in px.indices && b in px.indices)
+                        c.drawLine(px[a], py[a], px[b], py[b], edgeP)
+                    i += 2
+                }
+            }
+        }
     }
 
     /** Пиксельный стиль: модель рисуется в крошечную картинку, цвета огрубляются, затем картинка растягивается без сглаживания. */

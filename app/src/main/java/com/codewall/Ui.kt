@@ -113,7 +113,7 @@ class Ui(private val a: Activity) {
             val q = TextView(a)
             q.text = "?"; q.textSize = 14f; q.gravity = Gravity.CENTER; q.setTextColor(G); q.typeface = Skin.tf
             q.background = bg(DARK, LINE, 14)
-            q.setOnClickListener { hap(q); AlertDialog.Builder(a).setTitle(title).setMessage(help).setPositiveButton("ПОНЯТНО", null).show() }
+            q.setOnClickListener { hap(q); dialog().title(title).message(help).button("понятно", true).show() }
             head.addView(q, LinearLayout.LayoutParams(dp(28), dp(28)).apply { marginEnd = dp(10) })
         }
         val chev = TextView(a)

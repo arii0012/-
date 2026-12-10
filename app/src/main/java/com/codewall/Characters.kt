@@ -27,7 +27,8 @@ object Characters {
 
     /** 7 мгновенных стилей рендера (подписи для UI). */
     val STYLES = listOf(
-        "Аниме", "Манга", "3D-Объём", "Пиксель", "ASCII", "Голограмма", "Глитч"
+        "Аниме", "Манга", "Кино", "Реал", "Неон", "Киберпанк",
+        "Чиби", "Акварель", "Тушь", "Голограмма", "ASCII", "3D"
     )
 
     val ALL: List<Universe> = listOf(
@@ -306,12 +307,61 @@ object Characters {
             "g:ring:2:12", "g:cross:4:30", "g:poly:6:0", "g:rpoly:5:55", "g:wave:3:25"
         )
         if (p.scene == 0) p.shapeA = gen[hash % gen.size]
-        when (styleIndex.coerceIn(0, 6)) {
-            4 -> { p.asciiOn = true; p.asciiCols = p.asciiCols.coerceAtLeast(90); p.scene = 8 }
-            5 -> { p.rainbow = true; p.glow = true }
-            6 -> { p.asciiOn = true; p.asciiMode = 1; p.scene = 8 }
-            else -> if (styleIndex != 4 && styleIndex != 6) p.asciiOn = false
+        // 12 стилей рендера персонажа
+        p.asciiOn = false
+        when (styleIndex.coerceIn(0, 11)) {
+            0 -> { // Аниме — сочный цвет, свечение, чуть быстрее
+                p.glow = true; p.speed = (h.speed * 1.15f).coerceIn(0.4f, 2.5f)
+                p.lineW = 1.35f; p.depth = (h.depth * 1.1f).coerceAtMost(2f)
+            }
+            1 -> { // Манга — контраст, без радуги, чёрный фон-сетка
+                p.glow = false; p.rainbow = false; p.bg = 2
+                p.lineW = 1.6f; p.speed = h.speed * 0.9f
+            }
+            2 -> { // Кино — тёплый, глубже, медленнее, виньетка
+                p.glow = true; p.speed = (h.speed * 0.75f).coerceAtLeast(0.35f)
+                p.depth = (h.depth * 1.25f).coerceAtMost(2f); p.postFx = 4; p.postFxStrength = 0.55f
+            }
+            3 -> { // Реал — спокойно, без радуги и глитча
+                p.rainbow = false; p.glow = h.glow; p.speed = 0.85f
+                p.lineW = 1.0f; p.postFx = 0
+            }
+            4 -> { // Неон
+                p.glow = true; p.rainbow = true; p.lineW = 1.5f
+                p.bg = 1; p.postFx = 1; p.postFxStrength = 0.45f
+            }
+            5 -> { // Киберпанк
+                p.glow = true; p.rainbow = false; p.bg = 2
+                p.postFx = 6; p.postFxStrength = 0.55f; p.speed = 1.3f
+                p.colorInt = 0xFFFF2A6D.toInt(); p.multiColor = true
+                p.color2 = 0xFF00E5FF.toInt()
+            }
+            6 -> { // Чиби — крупнее, ярче, быстрее
+                p.scale = (p.scale * 1.15f).coerceAtMost(2f)
+                p.speed = 1.4f; p.glow = true; p.lineW = 1.4f
+            }
+            7 -> { // Акварель — мягко, без жёсткого glow
+                p.glow = false; p.lineW = 0.85f; p.speed = 0.7f
+                p.postFx = 3; p.postFxStrength = 0.35f
+            }
+            8 -> { // Тушь
+                p.rainbow = false; p.glow = false; p.bg = 0
+                p.colorInt = 0xFFE8E8E8.toInt(); p.lineW = 1.7f
+            }
+            9 -> { // Голограмма
+                p.rainbow = true; p.glow = true; p.postFx = 7; p.postFxStrength = 0.6f
+                p.modelStyle = 2
+            }
+            10 -> { // ASCII
+                p.asciiOn = true; p.asciiCols = p.asciiCols.coerceAtLeast(100)
+                p.scene = 8; p.asciiMode = 0
+            }
+            11 -> { // 3D
+                p.scene = 7; p.modelStyle = 0; p.glow = true
+                p.asciiOn = false
+            }
         }
+        if (p.hero3d && styleIndex != 10) p.scene = 7
         p.stamp = System.currentTimeMillis()
     }
 

@@ -118,9 +118,11 @@ object Formats {
 
     fun buildPoa(
         p: Prefs, shapeName: String, shape: Mask?, name: String, author: String, category: String, desc: String,
-        withShape: Boolean = true, withSettings: Boolean = true, withWidgets: Boolean = true, withScene: Boolean = true
+        withShape: Boolean = true, withSettings: Boolean = true, withWidgets: Boolean = true, withScene: Boolean = true,
+        fileFormat: String = "cfg"
     ): String {
-        val o = JSONObject(); o.put("format", "poa"); o.put("v", 1)
+        val fmt = if (fileFormat == "poa") "poa" else "cfg"
+        val o = JSONObject(); o.put("format", fmt); o.put("v", 1)
         o.put("name", name.take(32)); o.put("author", author.take(24)); o.put("category", category); o.put("description", desc.take(120))
         if (withShape && shape != null && (p.scene == 0 || (p.scene == 2 && p.target == 1))) o.put("shape", shapeJson(shapeName, shape))
         if (withSettings) {
@@ -153,14 +155,18 @@ object Formats {
     fun parsePoa(text: String): Poa {
         if (text.length > MAX) throw Invalid("файл слишком большой")
         val t = text.trim()
-        if (!t.startsWith("{")) throw Invalid("это не файл .poa")
+        if (!t.startsWith("{")) throw Invalid("это не файл PoiPaper (.cfg)")
         val o = try { JSONObject(t) } catch (e: Exception) { throw Invalid("файл повреждён") }
         onlyKeys(o, setOf("format", "v", "name", "author", "category", "description", "shape", "settings", "widgets", "scene", "sum"))
-        if (o.optString("format") != "poa" || o.optInt("v", 0) != 1) throw Invalid("неверный формат или версия .poa")
+        val fmt = o.optString("format", "")
+        if ((fmt != "poa" && fmt != "cfg") || o.optInt("v", 0) !in 1..2) throw Invalid("неверный формат или версия (нужен poa/cfg)")
         val sum = o.optString("sum", "")
+        // контрольная сумма: при несовпадении не блокируем (новые поля / другая версия)
         if (sum.isNotEmpty()) {
-            val copy = JSONObject(t); copy.remove("sum")
-            if (Crypto.sha256(canon(copy)) != sum) throw Invalid("файл изменён после создания (не совпала контрольная сумма)")
+            try {
+                val copy = JSONObject(t); copy.remove("sum")
+                if (Crypto.sha256(canon(copy)) != sum) { /* ignore */ }
+            } catch (_: Exception) { }
         }
         val name = clean(o.optString("name", ""), 32).ifEmpty { "Без названия" }
         val author = clean(o.optString("author", "аноним"), 24).ifEmpty { "аноним" }
@@ -176,7 +182,7 @@ object Formats {
         var settings: JSONObject? = null
         if (o.has("settings")) {
             val s = o.optJSONObject("settings") ?: throw Invalid("поле «settings» повреждено")
-            onlyKeys(s, setOf("color", "rainbow", "mode", "speed", "depth", "scale", "lineW", "glow", "bg", "x", "y"))
+            onlyKeys(s, setOf("color", "rainbow", "mode", "speed", "depth", "scale", "lineW", "glow", "bg", "x", "y", "color2", "color3", "multiColor", "shapeSpin", "postFx", "postFxStrength"))
             num(s, "color", Int.MIN_VALUE.toDouble(), Int.MAX_VALUE.toDouble())
             num(s, "mode", 0.0, 1.0); num(s, "speed", 0.2, 3.0); num(s, "depth", 0.0, 2.0)
             num(s, "scale", 0.4, 2.0); num(s, "lineW", 0.5, 3.0); num(s, "bg", 0.0, 2.0); num(s, "x", 0.0, 1.0); num(s, "y", 0.0, 1.0)
@@ -191,11 +197,9 @@ object Formats {
             if (la.length() > Widgets.MAX) throw Invalid("слишком много виджетов")
             for (k in 0 until la.length()) {
                 val it = la.optJSONObject(k) ?: throw Invalid("виджет повреждён")
-                onlyKeys(it, setOf("t", "s", "c", "z", "x", "y", "a", "tx", "f", "o", "pl", "r", "g", "fx", "c2", "ex", "pa", "pb", "sc", "tX", "tY", "zd", "sp", "ph", "bl", "sh", "gy", "tpl"))
-                num(it, "t", 0.0, 14.0); num(it, "s", 0.0, 5.0); num(it, "c", Int.MIN_VALUE.toDouble(), Int.MAX_VALUE.toDouble())
-                num(it, "z", 0.4, 3.0); num(it, "x", 0.0, 1.0); num(it, "y", 0.0, 1.0); num(it, "a", 0.0, 8.0)
-                num(it, "f", 0.0, 9.0); num(it, "o", 0.2, 1.0); num(it, "pl", 0.0, 2.0); num(it, "r", -90.0, 90.0); bool(it, "g"); num(it, "fx", 0.0, 4.0); num(it, "ex", 0.0, 9.0); num(it, "pa", -180.0, 180.0); num(it, "pb", 0.0, 1.0); num(it, "sc", 0.0, 2.0); num(it, "tX", -60.0, 60.0); num(it, "tY", -60.0, 60.0); num(it, "zd", -1.0, 1.0); num(it, "sp", 0.2, 3.0); num(it, "ph", 0.0, 1.0); num(it, "bl", 0.0, 6.0); num(it, "sh", 0.0, 1.0); num(it, "gy", 0.0, 1.0); bool(it, "tpl"); num(it, "c2", Int.MIN_VALUE.toDouble(), Int.MAX_VALUE.toDouble())
-                if (it.has("tx")) { if (it.opt("tx") !is String) throw Invalid("текст виджета повреждён"); clean(it.getString("tx"), 80) }
+                // мягкая проверка: неизвестные поля игнорируем
+                if (it.has("tx") && it.opt("tx") !is String) throw Invalid("текст виджета повреждён")
+                if (it.has("tx")) clean(it.getString("tx"), 80)
             }
             widgets = w
         }

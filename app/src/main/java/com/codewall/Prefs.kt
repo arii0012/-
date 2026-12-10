@@ -175,6 +175,15 @@ class Prefs(ctx: Context, name: String = "cfg") {
     /** Стандарт: 0=нет, 1=фото, 2=видео путь в mediaPath */
     var mediaMode: Int get() = si("mediaMode", 0); set(v) = pi("mediaMode", v)
     var mediaPath: String get() = ss("mediaPath", ""); set(v) = ps("mediaPath", v)
+    /** Gemini API key (хранится локально на устройстве) */
+    var aiApiKey: String get() = ss("aiApiKey", ""); set(v) = ps("aiApiKey", v)
+    var aiModel: String get() = ss("aiModel", "gemini-3.5-flash-lite"); set(v) = ps("aiModel", v)
+    var aiEnabled: Boolean get() = sb("aiEnabled", true); set(v) = pb("aiEnabled", v)
+    var videoSound: Boolean get() = sb("videoSound", false); set(v) = pb("videoSound", v)
+    var videoLoop: Boolean get() = sb("videoLoop", true); set(v) = pb("videoLoop", v)
+    var videoMaxSec: Int get() = si("videoMaxSec", 25); set(v) = pi("videoMaxSec", v.coerceIn(5, 25))
+    /** Герой: рисовать как 3D-модель */
+    var hero3d: Boolean get() = sb("hero3d", false); set(v) = pb("hero3d", v)
     // автосмена сборок
     var shuffle: Int get() = si("shuffle", 0); set(v) = pi("shuffle", v)
     var shuffleAt: Long get() = sp.getLong("shuffleAt", 0); set(v) { sp.edit().putLong("shuffleAt", v).apply() }
@@ -220,6 +229,6 @@ class Prefs(ctx: Context, name: String = "cfg") {
         )
         val SKIP = setOf("backup", "author", "shuffleAt", "shuffleIdx", "prevLive", "prevStatic")
         val PRESET_SKIP = SKIP + setOf("skin", "accentCustom", "corners", "skinWithTheme", "shuffle", "hud", "uiAnim", "customH", "customS", "customV", "customA", "skinV2", "tutSeen", "tutHide", "tutSteps", "dockSide", "dockGlass", "dockRadius", "dockIcon", "dockAuto", "applyTarget", "wpEnabled", "lang", "altUsed", "useCustomFont")
-        val RELOAD_KEYS = setOf("scene", "shapeA", "shapeB", "stamp", "quality", "target", "words", "message", "label", "density", "colorInt", "planetStyle", "ring", "codeText", "holeRings", "giftShape", "heartShape", "galVar", "mxVar", "moon", "modelId", "modelAxis", "asciiImg", "reliefImg", "reliefDepth", "reliefGrid", "reliefMode", "reliefInvert", "reliefSmooth", "reliefColor")
+        val RELOAD_KEYS = setOf("scene", "shapeA", "shapeB", "stamp", "quality", "target", "words", "message", "label", "density", "colorInt", "planetStyle", "ring", "codeText", "holeRings", "giftShape", "heartShape", "galVar", "mxVar", "moon", "modelId", "modelAxis", "asciiImg", "mediaPath", "mediaMode", "reliefImg", "reliefDepth", "reliefGrid", "reliefMode", "reliefInvert", "reliefSmooth", "reliefColor")
     }
 }
