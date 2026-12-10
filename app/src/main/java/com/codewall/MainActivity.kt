@@ -51,8 +51,8 @@ class MainActivity : Activity() {
     private var presetSel = 0
     private var proOpen = false
     private fun dockItems() = listOf(
-        "⌂" to Lang.home(), "✎" to Lang.canvas(), "✦" to Lang.style(), "⇄" to Lang.pair(),
-        "▣" to Lang.widgets(), "⚙" to Lang.screen(), "◐" to Lang.themes(), "☺" to Lang.profile()
+        Icons.HOME to Lang.home(), Icons.EDIT to Lang.canvas(), Icons.COLOR to Lang.style(), Icons.PAIR to Lang.pair(),
+        Icons.WIDGET to Lang.widgets(), Icons.SCREEN to Lang.screen(), Icons.THEME to Lang.themes(), Icons.PROFILE to Lang.profile()
     )
     private lateinit var rootFrame: FrameLayout
     private lateinit var backdrop: ThemeBackdrop
@@ -80,11 +80,11 @@ class MainActivity : Activity() {
         bar.gravity = Gravity.CENTER_VERTICAL
         bar.setPadding(ui.dp(14), ui.dp(8), ui.dp(8), ui.dp(2))
         val ttl = TextView(this)
-        ttl.text = "PoiPaper"; ttl.setTextColor(ui.TXT); ttl.textSize = 18f; ttl.typeface = Typeface.DEFAULT_BOLD
+        ttl.text = "PoiPaper"; ttl.setTextColor(ui.TXT); ttl.textSize = 18f; ttl.typeface = Typeface.create(Skin.tf, Typeface.BOLD); ttl.letterSpacing = 0.08f
         bar.addView(ttl, LinearLayout.LayoutParams(0, -2, 1f))
-        ui.iconBtn(bar, "?") { Tutorial.show(rootFrame, ui, p) { } }
-        ui.iconBtn(bar, "⚙") { quickSheet() }
-        ui.action(bar, "✦ Применить") { applyWallpaper() }
+        ui.iconBtn(bar, Icons.HELP) { Tutorial.show(rootFrame, ui, p) { } }
+        ui.iconBtn(bar, Icons.SETTINGS) { quickSheet() }
+        ui.action(bar, Icons.APPLY + " Применить") { applyWallpaper() }
         root.addView(bar, LinearLayout.LayoutParams(-1, -2))
 
         frame = FrameLayout(this)
@@ -93,7 +93,7 @@ class MainActivity : Activity() {
         nav.setBackgroundColor(ui.PANEL)
         root.addView(nav, LinearLayout.LayoutParams(-1, ui.dp(60)))
         navBar = nav
-        val items = listOf("⌂" to Lang.home(), "✎" to Lang.canvas(), "▣" to Lang.widgets(), "◐" to Lang.themes(), "☺" to Lang.profile())
+        val items = listOf(Icons.HOME to Lang.home(), Icons.EDIT to Lang.canvas(), Icons.WIDGET to Lang.widgets(), Icons.THEME to Lang.themes(), Icons.PROFILE to Lang.profile())
         for (i in items.indices) {
             val tv = TextView(this)
             tv.text = items[i].first + "\n" + items[i].second
@@ -160,7 +160,13 @@ class MainActivity : Activity() {
     private fun showTab(i: Int) {
         tab = i
         r.setLocked(false, false)
-        for (k in navViews.indices) navViews[k].setTextColor(if (k == i) ui.G else ui.DIM)
+        for (k in navViews.indices) {
+            val on = k == i
+            navViews[k].setTextColor(if (on) ui.G else ui.DIM)
+            navViews[k].animate().scaleX(if (on) 1.06f else 1f).scaleY(if (on) 1.06f else 1f).setDuration(180).start()
+        }
+        frame.animate().cancel()
+        frame.alpha = 0.92f
         frame.removeAllViews()
         val sv = ScrollView(this)
         sv.isVerticalScrollBarEnabled = false
@@ -170,7 +176,6 @@ class MainActivity : Activity() {
         sv.addView(content)
         pv = null
         if (i == 1) {
-            // предпросмотр закреплён сверху: правки видны сразу, без прокрутки
             val col = vbox()
             col.setPadding(ui.dp(12), ui.dp(6), ui.dp(12), 0)
             frame.addView(col)
@@ -178,7 +183,14 @@ class MainActivity : Activity() {
             col.addView(sv, LinearLayout.LayoutParams(-1, 0, 1f))
         } else frame.addView(sv)
         when (i) { 0 -> pageHome(); 1 -> pageDesign(); 2 -> pageWidgets(); 3 -> pageThemes(); else -> pageProfile() }
-        ui.stagger(content)
+        if (p.uiAnim) ui.stagger(content) else {
+            for (j in 0 until content.childCount) {
+                content.getChildAt(j).alpha = 1f
+                content.getChildAt(j).translationY = 0f
+            }
+        }
+        frame.animate().alpha(1f).setDuration(220)
+            .setInterpolator(android.view.animation.DecelerateInterpolator()).start()
         dock.selected = dockIndex()
     }
 
@@ -361,20 +373,20 @@ class MainActivity : Activity() {
     private fun dockPick(i: Int) {
         editing = -1
         when (i) {
-            0 -> showTab(0)
-            1 -> { sub = 0; showTab(1) }
-            2 -> { sub = 1; showTab(1) }
-            3 -> { sub = 3; showTab(1) }
-            4 -> showTab(2)
-            5 -> { sub = 2; showTab(1) }
-            6 -> showTab(3)
-            else -> showTab(4)
+            0 -> showTab(0)                 // главная
+            1 -> { sub = 0; showTab(1) }    // вид
+            2 -> { sub = 1; showTab(1) }    // цвет
+            3 -> { sub = 2; showTab(1) }    // парные обои (вкладка Экран)
+            4 -> showTab(2)                 // виджеты
+            5 -> { sub = 2; showTab(1) }    // экран
+            6 -> showTab(3)                 // темы
+            else -> showTab(4)              // профиль
         }
     }
 
     private fun dockIndex(): Int = when (tab) {
         0 -> 0
-        1 -> when (sub) { 0 -> 1; 1 -> 2; 3 -> 3; else -> 5 }
+        1 -> when (sub) { 0 -> 1; 1 -> 2; 2 -> 3; 3 -> 1; else -> 5 }
         2 -> 4
         3 -> 6
         else -> 7
@@ -508,10 +520,10 @@ class MainActivity : Activity() {
             }
         }
         val r1 = LinearLayout(this)
-        ui.iconAction(r1, "🎲", "Удиви") { surprise() }
-        ui.iconAction(r1, "💬", "Помощник") { assistDialog() }
-        ui.iconAction(r1, "⬇", "Кадр") { saveFrame() }
-        ui.iconAction(r1, "⋯", "Ещё") { moreSheet() }
+        ui.iconAction(r1, Icons.SURPRISE, "Удиви") { surprise() }
+        ui.iconAction(r1, Icons.ASSIST, "Помощник") { assistDialog() }
+        ui.iconAction(r1, Icons.FRAME, "Кадр") { saveFrame() }
+        ui.iconAction(r1, Icons.MORE, "Ещё") { moreSheet() }
         content.addView(r1, LinearLayout.LayoutParams(-1, -2))
         ui.note(content, "Пресет → Цвет → Поставить обои. Помощник — по желанию.")
         if (!p.onboardingDone) content.post { showOnboarding() }
@@ -774,9 +786,9 @@ class MainActivity : Activity() {
                 dsBrush(a)
             }
             2 -> {
+                dsPair(a)   // парные обои — первым блоком
                 dsPlace(a)
                 dsLayers(a)
-                dsPair(a)
                 dsNight(a)
                 dsBattery(a)
                 dsGestureSettings(a)
@@ -1539,10 +1551,17 @@ class MainActivity : Activity() {
             if (!(homeOurs() && lockOurs())) ui.btn(c, "УСТАНОВИТЬ НА ОБА ЭКРАНА", true) { startInstall(0) }
             ui.btn(c, "ВЫБРАТЬ ЭКРАН ЗАНОВО", false) { chooseTargetAndInstall() }
         }
-        ui.section(a, "Готовые пары", !p.pair).let { c ->
-            for (t in PairKit.ALL) ui.btn(c, t.name, false) { PairKit.apply(p, t); r.setLocked(false, false); fillDesign(a) }
-            ui.btn(c, "Планета приближается", false) { Themes.apply(p, Themes.ALL.first { it.name == "Планета: приближение" }); fillDesign(a) }
-            ui.btn(c, "Подарок → Сердце", false) { Themes.apply(p, Themes.ALL.first { it.name == "Сюрприз" }); fillDesign(a) }
+        ui.section(a, "Готовые пары", true,
+            "Разные сцены на блокировке и на рабочем столе. Нажми пару — включится режим.").let { c ->
+            if (PairKit.ALL.isEmpty()) ui.note(c, "Список пар пуст")
+            else for (tpl in PairKit.ALL) {
+                ui.btn(c, tpl.name, false) {
+                    PairKit.apply(p, tpl)
+                    r.setLocked(false, false)
+                    fillDesign(a)
+                    ui.toast(tpl.name)
+                }
+            }
         }
         if (!p.pair) return
         ui.section(a, "Предпросмотр перехода").let { c ->
@@ -2044,17 +2063,20 @@ class MainActivity : Activity() {
                     ui.btn(c, "АКЦЕНТ ИЗ ТЕМЫ", false) { p.accentCustom = 0; recreate() }
                     ui.chips(c, listOf("Острые", "Мягкие", "Круглые"), p.corners) { i -> p.corners = i; recreate() }
                     ui.toggle(c, "Менять оформление вместе с темой обоев", p.skinWithTheme) { v -> p.skinWithTheme = v }
-                    ui.toggle(c, "Анимированный фон интерфейса", p.uiAnim) { v -> p.uiAnim = v; backdrop.running = v; backdrop.invalidate() }
+                    ui.toggle(c, "Анимации интерфейса", p.uiAnim) { v -> p.uiAnim = v; backdrop.running = v; backdrop.invalidate() }
+                    ui.note(c, "Плавные переходы вкладок, появление блоков, фон. Material-стиль: мягкое замедление, без резких скачков.")
                 }
-                ui.section(a, "Шрифт интерфейса", false,
-                    "Загрузи свой .ttf или .otf — он заменит системный шрифт во всём приложении. Можно выключить без удаления файла.").let { c ->
-                    ui.note(c, CustomFont.displayName(this))
-                    ui.toggle(c, "Использовать свой шрифт", p.useCustomFont) { v ->
-                        p.useCustomFont = v
-                        if (v && !CustomFont.has(this)) ui.toast("Сначала загрузи файл шрифта")
+                ui.section(a, "Шрифт интерфейса", true,
+                    "По умолчанию Futuristic. Или Sans / Mono / свой .ttf с fonts.google.com.").let { c ->
+                    ui.note(c, CustomFont.displayName(this, p.fontPreset, p.useCustomFont))
+                    twoRows(c, CustomFont.PRESET_NAMES, p.fontPreset.coerceIn(0, CustomFont.PRESET_NAMES.lastIndex)) { i ->
+                        p.fontPreset = i
+                        p.useCustomFont = (i == 7)
+                        if (i == 7 && !CustomFont.has(this)) ui.toast("Загрузи .ttf / .otf")
                         Skin.load(p, this); recreate()
                     }
-                    ui.btn(c, "ЗАГРУЗИТЬ .TTF / .OTF", true) {
+                    ui.slider(c, "масштаб текста UI", 0.85f, 1.25f, p.fontScale, { v -> pct(v) }) { v -> p.fontScale = v }
+                    ui.btn(c, "ЗАГРУЗИТЬ СВОЙ .TTF / .OTF", true) {
                         val i = Intent(Intent.ACTION_OPEN_DOCUMENT)
                         i.addCategory(Intent.CATEGORY_OPENABLE)
                         i.type = "*/*"
@@ -2062,10 +2084,11 @@ class MainActivity : Activity() {
                         startActivityForResult(i, 20)
                     }
                     if (CustomFont.has(this)) {
-                        ui.btn(c, "УДАЛИТЬ СВОЙ ШРИФТ", false) {
-                            CustomFont.clear(this); p.useCustomFont = false; Skin.load(p, this); recreate()
+                        ui.btn(c, "УДАЛИТЬ СВОЙ ФАЙЛ", false) {
+                            CustomFont.clear(this); p.useCustomFont = false; p.fontPreset = 0; Skin.load(p, this); recreate()
                         }
                     }
+                    ui.note(c, "Сделать шрифт с нуля нельзя — нужен готовый файл. Можно скачать бесплатные на fonts.google.com")
                 }
             }
         }
@@ -2321,7 +2344,7 @@ class MainActivity : Activity() {
             8 -> ModelImport(this, ui, p) { showTab(tab) }.fromUri(uri)
             20 -> {
                 if (CustomFont.importFromUri(this, uri)) {
-                    p.useCustomFont = true
+                    p.useCustomFont = true; p.fontPreset = 7
                     Skin.load(p, this)
                     ui.toast("Шрифт загружен")
                     recreate()

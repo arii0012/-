@@ -112,15 +112,16 @@ object Skin {
         cur = def(p.skin.coerceIn(0, COUNT - 1), p)
         accent = if (p.accentCustom != 0) p.accentCustom else cur.accent
         radius = when (p.corners) { 0 -> 0.35f; 2 -> 1.7f; else -> 1f } * cur.radiusMul
-        // Кастомный .ttf имеет приоритет над встроенным font из скина
-        val custom = if (ctx != null && p.useCustomFont) CustomFont.load(ctx) else null
-        tf = custom ?: when (cur.font) {
+        // Futuristic / пресеты / свой .ttf
+        tf = if (ctx != null) {
+            CustomFont.resolve(ctx, p.fontPreset, p.useCustomFont)
+        } else when (cur.font) {
             1 -> Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
             2 -> Typeface.create("sans-serif-condensed", Typeface.BOLD)
             3 -> Typeface.create(Typeface.SERIF, Typeface.BOLD)
             4 -> Typeface.create(Typeface.MONOSPACE, Typeface.BOLD_ITALIC)
             5 -> Typeface.create("sans-serif-black", Typeface.NORMAL)
-            else -> Typeface.DEFAULT
+            else -> Typeface.create("sans-serif-condensed", Typeface.NORMAL)
         }
     }
 

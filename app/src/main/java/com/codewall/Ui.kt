@@ -161,22 +161,22 @@ class Ui(private val a: Activity) {
 
     /** Плавное последовательное появление блоков страницы (как «анимированный список»). */
     fun stagger(parent: LinearLayout) {
-        val n = minOf(parent.childCount, 16)
-        val over = android.view.animation.OvershootInterpolator(1.15f)
+        val n = minOf(parent.childCount, 14)
+        val ease = android.view.animation.DecelerateInterpolator(1.4f)
         for (i in 0 until n) {
             val v = parent.getChildAt(i)
             v.alpha = 0f
-            v.translationY = dp(22).toFloat()
-            v.scaleX = 0.96f
-            v.scaleY = 0.96f
+            v.translationY = dp(14).toFloat()
+            v.scaleX = 0.98f
+            v.scaleY = 0.98f
             v.animate()
                 .alpha(1f)
                 .translationY(0f)
                 .scaleX(1f)
                 .scaleY(1f)
-                .setStartDelay(i * 36L)
-                .setDuration(320)
-                .setInterpolator(over)
+                .setStartDelay(i * 28L)
+                .setDuration(280)
+                .setInterpolator(ease)
                 .start()
         }
     }
@@ -196,7 +196,15 @@ class Ui(private val a: Activity) {
             tv.text = labels[i]; tv.typeface = Skin.tf
             tv.gravity = Gravity.CENTER
             tv.textSize = if (labels.size >= 5) 12f else if (labels.size == 4) 13f else 15f
-            tv.setOnClickListener { hap(tv); paintAll(i); onSel(i) }
+            tv.setOnClickListener {
+                hap(tv)
+                tv.animate().scaleX(0.94f).scaleY(0.94f).setDuration(70)
+                    .withEndAction {
+                        tv.animate().scaleX(1f).scaleY(1f).setDuration(140)
+                            .setInterpolator(android.view.animation.OvershootInterpolator(1.2f)).start()
+                    }.start()
+                paintAll(i); onSel(i)
+            }
             tvs.add(tv)
             val lp = LinearLayout.LayoutParams(0, dp(46), 1f)
             lp.marginEnd = dp(6)

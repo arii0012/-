@@ -168,6 +168,8 @@ class Prefs(ctx: Context, name: String = "cfg") {
     var altUsed: Boolean get() = sb("altUsed", false); set(v) = pb("altUsed", v)
     /** Использовать свой .ttf/.otf для интерфейса */
     var useCustomFont: Boolean get() = sb("useCustomFont", false); set(v) = pb("useCustomFont", v)
+    var fontPreset: Int get() = si("fontPreset", 0); set(v) = pi("fontPreset", v)
+    var fontScale: Float get() = sf("fontScale", 1f); set(v) = pf("fontScale", v)
     /** Вращение фигуры/сцены (град/сек), 0 = выкл */
     var shapeSpin: Float get() = sf("shapeSpin", 0f); set(v) = pf("shapeSpin", v)
     /** Доп. цвета (мульти-палитра), 0 = не задан */

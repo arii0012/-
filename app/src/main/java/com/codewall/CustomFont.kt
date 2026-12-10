@@ -6,12 +6,19 @@ import java.io.File
 import java.io.FileOutputStream
 
 /**
- * Кастомный шрифт интерфейса: один .ttf/.otf в filesDir/fonts/ui.ttf
- * Если файла нет — используется системный из Skin.
+ * Шрифты приложения:
+ * - пресеты (системные семейства)
+ * - свой .ttf/.otf
+ * «Создать шрифт» = стиль начертания (не генерация TTF-файла).
  */
 object CustomFont {
     private const val DIR = "fonts"
     private const val FILE = "ui.ttf"
+
+    val PRESET_NAMES = listOf(
+        "Futuristic", "Sans", "Serif", "Моно",
+        "Тонкий", "Жирный", "Неон Mono", "Свой файл"
+    )
 
     fun file(ctx: Context): File {
         val d = File(ctx.filesDir, DIR)
@@ -25,7 +32,6 @@ object CustomFont {
         try { file(ctx).delete() } catch (_: Exception) { }
     }
 
-    /** Копирует Uri (из ACTION_OPEN_DOCUMENT) в постоянное хранилище. */
     fun importFromUri(ctx: Context, uri: Uri): Boolean {
         return try {
             ctx.contentResolver.openInputStream(uri)?.use { input ->
@@ -38,7 +44,6 @@ object CustomFont {
                         output.write(buf, 0, n)
                     }
                 }
-                // проверка, что Typeface читается
                 Typeface.createFromFile(out) != null
             } ?: false
         } catch (e: Exception) {
@@ -58,6 +63,31 @@ object CustomFont {
         }
     }
 
-    fun displayName(ctx: Context): String =
-        if (has(ctx)) "Свой шрифт · ${file(ctx).length() / 1024} КБ" else "Системный"
+    /** presetIndex из Prefs.fontPreset */
+    fun resolve(ctx: Context, preset: Int, useFile: Boolean): Typeface {
+        val i = preset.coerceIn(0, PRESET_NAMES.lastIndex)
+        if (i == 7 || useFile) {
+            load(ctx)?.let { return it }
+        }
+        return when (i) {
+            0 -> { // Futuristic: condensed light tech look
+                val tf = Typeface.create("sans-serif-condensed", Typeface.NORMAL)
+                Typeface.create(tf, Typeface.NORMAL)
+            }
+            1 -> Typeface.create(Typeface.SANS_SERIF, Typeface.NORMAL)
+            2 -> Typeface.create(Typeface.SERIF, Typeface.NORMAL)
+            3 -> Typeface.create(Typeface.MONOSPACE, Typeface.NORMAL)
+            4 -> Typeface.create("sans-serif-thin", Typeface.NORMAL)
+            5 -> Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
+            6 -> Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
+            else -> Typeface.DEFAULT
+        }
+    }
+
+    fun displayName(ctx: Context, preset: Int, useFile: Boolean): String {
+        val i = preset.coerceIn(0, PRESET_NAMES.lastIndex)
+        return if ((i == 7 || useFile) && has(ctx))
+            "Свой файл · ${file(ctx).length() / 1024} КБ"
+        else PRESET_NAMES[i]
+    }
 }
