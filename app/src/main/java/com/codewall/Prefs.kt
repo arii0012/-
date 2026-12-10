@@ -150,7 +150,7 @@ class Prefs(ctx: Context, name: String = "cfg") {
     // 3D-модели
     var modelId: String get() = ss("modelId", "m:0"); set(v) = ps("modelId", v)
     var modelStyle: Int get() = si("modelStyle", 0); set(v) = pi("modelStyle", v)
-    var modelSpin: Float get() = sf("modelSpin", 0.6f); set(v) = pf("modelSpin", v)
+    var modelSpin: Float get() = sf("modelSpin", 0f); set(v) = pf("modelSpin", v)
     var modelGyro: Boolean get() = sb("modelGyro", true); set(v) = pb("modelGyro", v)
     var modelShine: Float get() = sf("modelShine", 0.6f); set(v) = pf("modelShine", v)
     var modelLight: Float get() = sf("modelLight", 0.9f); set(v) = pf("modelLight", v)
@@ -180,7 +180,7 @@ class Prefs(ctx: Context, name: String = "cfg") {
     var aiModel: String get() = ss("aiModel", "gemini-3.5-flash-lite"); set(v) = ps("aiModel", v)
     var aiEnabled: Boolean get() = sb("aiEnabled", true); set(v) = pb("aiEnabled", v)
     /** true = простой UI (меньше настроек) */
-    var uiSimple: Boolean get() = sb("uiSimple", true); set(v) = pb("uiSimple", v)
+    var uiSimple: Boolean get() = sb("uiSimple", false); set(v) = pb("uiSimple", v)
     var onboardingDone: Boolean get() = sb("onboardingDone", false); set(v) = pb("onboardingDone", v)
     /** Слои обоев */
     var layerBg: Boolean get() = sb("layerBg", true); set(v) = pb("layerBg", v)

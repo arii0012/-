@@ -319,7 +319,7 @@ object Characters {
         when (p.heroParticles.coerceIn(0, 2)) {
             0 -> p.density = 0.6f
             1 -> p.density = 1f
-            2 -> { p.density = 1.3f; p.shapeSpin = maxOf(p.shapeSpin, 20f) }
+            2 -> p.density = 1.3f
         }
         // 12 стилей рендера персонажа
         p.asciiOn = false

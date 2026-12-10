@@ -74,38 +74,49 @@ object Gallery {
 
     /** Сетка тем обоев 2 в ряд. onApplied(true) — сменилось оформление приложения. */
     fun themes(a: Activity, ui: Ui, parent: LinearLayout, p: Prefs, onApplied: (Boolean) -> Unit) {
-        val views = HashMap<String, ImageView>()
-        var i = 0
-        while (i < Themes.ALL.size) {
+        // Без фоновых превью: стабильно, без OOM и вылетов при входе в «Темы»
+        ui.note(parent, "Нажми тему — применится сразу. Превью сверху обновится.")
+        for (th in Themes.ALL) {
             val row = LinearLayout(a)
-            for (k in 0..1) {
-                val idx = i + k
-                if (idx >= Themes.ALL.size) { row.addView(android.view.View(a), LinearLayout.LayoutParams(0, 1, 1f)); continue }
-                val t = Themes.ALL[idx]
-                val (box, iv, _) = cell(a, ui, t.name, t.desc, false)
-                views[t.name] = iv
-                box.setOnClickListener { ui.hap(box); val changed = Themes.apply(p, t); ui.toast(t.name); onApplied(changed) }
-                row.addView(box, LinearLayout.LayoutParams(0, -2, 1f).apply { marginEnd = ui.dp(8); bottomMargin = ui.dp(8) })
-            }
-            parent.addView(row)
-            i += 2
-        }
-        Thread {
-            for (t in Themes.ALL) {
-                if (a.isFinishing) return@Thread
+            row.orientation = LinearLayout.VERTICAL
+            row.setPadding(ui.dp(14), ui.dp(12), ui.dp(14), ui.dp(12))
+            row.background = ui.bg(ui.PANEL, ui.LINE, 16)
+            val t1 = android.widget.TextView(a)
+            t1.text = th.name
+            t1.setTextColor(ui.TXT)
+            t1.textSize = 16f
+            t1.typeface = android.graphics.Typeface.DEFAULT_BOLD
+            val t2 = android.widget.TextView(a)
+            t2.text = th.desc
+            t2.setTextColor(ui.DIM)
+            t2.textSize = 12f
+            row.addView(t1)
+            row.addView(t2)
+            val dot = android.view.View(a)
+            val g = android.graphics.drawable.GradientDrawable()
+            g.shape = android.graphics.drawable.GradientDrawable.OVAL
+            g.setColor(th.color)
+            dot.background = g
+            val head = LinearLayout(a)
+            head.gravity = android.view.Gravity.CENTER_VERTICAL
+            head.addView(dot, LinearLayout.LayoutParams(ui.dp(18), ui.dp(18)).apply { marginEnd = ui.dp(10) })
+            head.addView(t1, LinearLayout.LayoutParams(0, -2, 1f))
+            row.removeAllViews()
+            row.addView(head)
+            row.addView(t2)
+            row.setOnClickListener {
+                ui.hap(row)
                 try {
-                    val bmp = Thumbs.render(a, "t:" + t.name, 160, 280, Thumbs.timeFor(t.scene)) { tp ->
-                        try { Themes.apply(tp, t) } catch (_: Exception) {}
-                        tp.skin = tp.skin.coerceIn(0, Skin.COUNT - 1)
-                    }
-                    a.runOnUiThread {
-                        try { views[t.name]?.setImageBitmap(bmp) } catch (_: Exception) {}
-                    }
+                    val changed = Themes.apply(p, th)
+                    ui.toast(th.name)
+                    onApplied(changed)
                 } catch (e: Throwable) {
-                    CrashLog.add(a, "Тема-превью: " + t.name, e)
+                    CrashLog.add(a, "Тема: " + th.name, e)
+                    ui.toast("Тема не применилась")
                 }
             }
-        }.start()
+            parent.addView(row, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = ui.dp(8) })
+        }
     }
 
     /** Сцены с миниатюрами, по две в ряд. */

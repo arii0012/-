@@ -513,8 +513,7 @@ class MainActivity : Activity() {
         ui.iconAction(r1, "⬇", "Кадр") { saveFrame() }
         ui.iconAction(r1, "⋯", "Ещё") { moreSheet() }
         content.addView(r1, LinearLayout.LayoutParams(-1, -2))
-        ui.toggle(content, "Простой режим UI", p.uiSimple) { v -> p.uiSimple = v; showTab(tab) }
-        ui.note(content, "Помощник · пресеты · простой режим для новичка.")
+        ui.note(content, "Пресет → Цвет → Поставить обои. Помощник — по желанию.")
         if (!p.onboardingDone) content.post { showOnboarding() }
     }
 
@@ -552,7 +551,7 @@ class MainActivity : Activity() {
         wrap.setPadding(ui.dp(8), 0, ui.dp(8), 0)
         wrap.addView(input)
         val note = TextView(this)
-        note.text = "Gemini AI + локальные правила. Нужен интернет.\nПримеры: " + Assist.EXAMPLES.take(3).joinToString(" · ")
+        note.text = "Напиши, что хочешь на обоях. Примеры: " + Assist.EXAMPLES.take(3).joinToString(" · ")
         note.setTextColor(ui.DIM)
         note.textSize = 12f
         note.setPadding(ui.dp(8), ui.dp(8), ui.dp(8), 0)
@@ -560,10 +559,10 @@ class MainActivity : Activity() {
         AlertDialog.Builder(this)
             .setTitle("Помощник обоев")
             .setView(wrap)
-            .setPositiveButton("Спросить AI") { _, _ ->
+            .setPositiveButton("Сделать") { _, _ ->
                 val q = input.text?.toString()?.trim().orEmpty()
                 if (q.isEmpty()) { ui.toast("Напиши, что хочешь"); return@setPositiveButton }
-                ui.toast("Спрашиваю Gemini…")
+                ui.toast("Думаю…")
                 Thread {
                     val reply = if (p.aiEnabled) AiClient.ask(p, q) else AiClient.Reply(false, "AI выключен", "")
                     val cmd = if (reply.ok && reply.command.isNotBlank()) reply.command else q
@@ -743,7 +742,7 @@ class MainActivity : Activity() {
         if (sub > 3) sub = 0
         val a = vbox()
         // Простые вкладки: что рисуем / как выглядит / экран / герои
-        ui.seg(content, listOf("① Вид", "② Цвет", "③ Экран", "④ Герои"), sub) { i -> sub = i; dock.selected = dockIndex(); fillDesign(a) }
+        ui.seg(content, listOf("Вид", "Цвет", "Экран", "Герои"), sub) { i -> sub = i; dock.selected = dockIndex(); fillDesign(a) }
         content.addView(a)
         fillDesign(a)
     }
@@ -754,25 +753,33 @@ class MainActivity : Activity() {
         when (sub) {
             0 -> {
                 dsSceneSimple(a)
-                if (p.scene == 0 || (p.scene == 2 && p.target == 1)) dsFigures(a)
-                ui.btn(a, "⚙  НАСТРОЙКИ ФИГУРЫ", false) { showFigureSettings() }
+                if (p.scene == 0 || (p.scene == 2 && p.target == 1)) {
+                    dsFigures(a)
+                    dsFine(a)
+                }
+                if (p.scene == 7) modelUi(a)
+                if (p.scene in 1..6) {
+                    ui.section(a, "Параметры сцены").let {
+                        ui.slider(it, "скорость", 0.3f, 2.5f, p.speed) { v -> p.speed = v }
+                        if (p.scene != 7) ui.slider(it, "плотность", 0.4f, 1.5f, p.density) { v -> p.density = v }
+                    }
+                }
             }
             1 -> {
                 dsColor(a)
-                if (!p.uiSimple) {
-                    dsSpinAndColors(a); dsMotion(a); dsFx(a)
-                    if (p.scene != 8) asciiUi(a)
-                    ui.btn(a, "🖌  КИСТЬ / НЕОН", false) { dsBrushSheet() }
-                } else {
-                    ui.note(a, "Простой режим: скорость и эффекты скрыты. Выключи «Простой режим» на главной.")
-                    ui.slider(a, "скорость", 0.3f, 2.5f, p.speed) { v -> p.speed = v }
-                    ui.toggle(a, "Свечение", p.glow) { v -> p.glow = v }
-                }
+                dsSpinAndColors(a)
+                dsMotion(a)
+                dsFx(a)
+                if (p.scene != 8) asciiUi(a)
+                dsBrush(a)
             }
             2 -> {
                 dsPlace(a)
                 dsLayers(a)
-                if (!p.uiSimple) { dsPair(a); dsNight(a); dsBattery(a); dsGestureSettings(a) }
+                dsPair(a)
+                dsNight(a)
+                dsBattery(a)
+                dsGestureSettings(a)
             }
             else -> dsCharacters(a)
         }
@@ -837,9 +844,9 @@ class MainActivity : Activity() {
         ui.section(a, "Что на обоях", true,
             "Выбери тип. Космос, фигура, ASCII или своё фото.").let { c ->
             val names = listOf(
-                "⬛ Фигура", "🕳️ Дыра", "🪐 Планета", "🌌 Галактика",
-                "❤️ Сердце", "🎁 Подарок", "🟢 Матрица", "💎 3D", "🔤 ASCII",
-                "🖼 Фото", "🎬 Видео"
+                "Фигура", "Дыра", "Планета", "Галактика",
+                "Сердце", "Подарок", "Матрица", "3D", "ASCII",
+                "Фото", "Видео"
             )
             // -1 = фото, -2 = видео
             val map = intArrayOf(0, 1, 4, 5, 3, 2, 6, 7, 8, -1, -2)
@@ -1482,7 +1489,8 @@ class MainActivity : Activity() {
     private fun dsSpinAndColors(a: LinearLayout) {
         ui.section(a, "Вращение и цвета", false,
             "Вращение действует на код-фигуру и 3D. Мульти-цвет — до 3 цветов с переливом.").let { c ->
-            ui.slider(c, "вращение фигуры", 0f, 120f, p.shapeSpin, { v -> if (v < 1f) "выкл" else "" + v.toInt() + "°/с" }) { v -> p.shapeSpin = v }
+            ui.slider(c, "вращение (0 = не крутится)", 0f, 120f, p.shapeSpin, { v -> if (v < 1f) "выкл" else "" + v.toInt() + "°/с" }) { v -> p.shapeSpin = v }
+            ui.btn(c, "ОСТАНОВИТЬ ВРАЩЕНИЕ", false) { p.shapeSpin = 0f; fillDesign(a); r.reload() }
             ui.toggle(c, "Несколько цветов", p.multiColor) { v -> p.multiColor = v; fillDesign(a) }
             if (p.multiColor) {
                 ui.note(c, "Цвет 1 — основной (сфера выше). Цвет 2 и 3:")
@@ -1493,7 +1501,8 @@ class MainActivity : Activity() {
     }
 
     private fun dsFx(a: LinearLayout) {
-        ui.section(a, "Фон и эффекты", false).let {
+        ui.section(a, "Шейдеры (Scanlines / CRT / Glitch…)", true,
+            "Выбери эффект — он сразу на превью. «Выкл» убирает шейдер.").let {
             ui.note(it, "Рябь при касании")
             ui.toggle(it, "Рябь включена", p.touch) { v -> p.touch = v }
             twoRows(it, listOf("Кольцо", "Двойное", "Искры", "Сердечки", "Звёзды", "Молния", "Пиксели", "Волны", "Вспышка", "Пузыри"), p.rippleStyle) { i -> p.rippleStyle = i }
@@ -1855,7 +1864,7 @@ class MainActivity : Activity() {
         a.removeAllViews()
         when (tsub.coerceIn(0, 2)) {
             0 -> try {
-                Gallery.themes(this, ui, a, p) { changed -> if (changed) recreate() else pv?.invalidate() }
+                Gallery.themes(this, ui, a, p) { changed -> try { if (changed) { Skin.load(p, this); showTab(tab) } else { r.reload(); pv?.invalidate() } } catch (e: Throwable) { CrashLog.add(this, "Тема UI", e); ui.toast(e.message ?: "ошибка темы") } }
             } catch (e: Throwable) {
                 CrashLog.add(this, "Галерея тем", e)
                 ui.note(a, "Не удалось показать превью тем. Можно выбрать тему без картинки.")
@@ -2062,25 +2071,6 @@ class MainActivity : Activity() {
                 p.lang = k
                 Lang.set(k)
                 recreate()
-            }
-        }
-        ui.card(content, "", "Gemini AI").let { c ->
-            AiClient.ensureDefaultKey(p)
-            ui.toggle(c, "Использовать Gemini в помощнике", p.aiEnabled) { v -> p.aiEnabled = v }
-            ui.note(c, "Модель: " + p.aiModel + " · ключ на устройстве")
-            ui.btn(c, "СМЕНИТЬ API-КЛЮЧ", false) {
-                ui.prompt("Ключ Google AI Studio", "AQ.… или AIza…", p.aiApiKey) { k ->
-                    if (k.isNotEmpty()) { p.aiApiKey = k.trim(); ui.toast("Ключ сохранён") }
-                }
-            }
-            ui.btn(c, "ПРОВЕРИТЬ AI", true) {
-                ui.toast("Проверяю…")
-                Thread {
-                    val r = AiClient.ask(p, "Скажи одним словом: работает")
-                    runOnUiThread {
-                        ui.dialog().title(if (r.ok) "AI OK" else "AI ошибка").message(r.text.take(200)).button("Понятно", true).show()
-                    }
-                }.start()
             }
         }
         ui.card(content, "", Lang.t("update")).let { c ->

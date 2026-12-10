@@ -51,10 +51,25 @@ object Themes {
     /** Возвращает true, если поменялось оформление приложения (нужно перезапустить экран). */
     fun apply(p: Prefs, t: Theme): Boolean {
         p.colorInt = t.color; p.rainbow = t.rainbow; p.speed = t.speed; p.depth = t.depth
-        p.glow = t.glow; p.bg = t.bg; p.shapeA = t.shape; p.scene = t.scene
-        if (t.bright < 1f) p.bright = t.bright
-        when (t.scene) { 3 -> p.heartShape = t.variant; 4 -> p.planetStyle = t.variant; 5 -> p.galVar = t.variant; 6 -> p.mxVar = t.variant; 7 -> { p.modelId = "m:" + (t.variant % 10); p.modelStyle = t.variant / 10 } }
-        val wasPair = p.pair
+        p.glow = t.glow; p.bg = t.bg.coerceIn(0, 4)
+        p.shapeA = t.shape.ifBlank { "b:0" }
+        p.scene = t.scene.coerceIn(0, 8)
+        p.shapeSpin = 0f
+        p.postFx = 0
+        if (t.bright < 1f) p.bright = t.bright.coerceIn(0.3f, 1f)
+        try {
+            when (t.scene) {
+                3 -> p.heartShape = t.variant
+                4 -> p.planetStyle = t.variant
+                5 -> p.galVar = t.variant
+                6 -> p.mxVar = t.variant
+                7 -> {
+                    p.modelId = "m:" + (t.variant % 10).coerceIn(0, 29)
+                    p.modelStyle = (t.variant / 10).coerceIn(0, 11)
+                    p.modelSpin = 0f
+                }
+            }
+        } catch (_: Exception) {}
         p.pair = t.pair
         if (t.pair) {
             p.lockScene = t.lockScene; p.lockScale = t.lockScale; p.scale = t.homeScale
