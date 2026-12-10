@@ -124,6 +124,8 @@ class Prefs(ctx: Context, name: String = "cfg") {
     // пост-эффекты (scanlines / CRT / зерно)
     var postFx: Int get() = si("postFx", 0); set(v) = pi("postFx", v)
     var postFxStrength: Float get() = sf("postFxStrength", 0.55f); set(v) = pf("postFxStrength", v)
+    var ambientFx: Int get() = si("ambientFx", 0); set(v) = pi("ambientFx", v)
+    var ambientStrength: Float get() = sf("ambientStrength", 0.65f); set(v) = pf("ambientStrength", v)
     // обучение и подсказки
     var tutSeen: Boolean get() = sb("tutSeen", false); set(v) = pb("tutSeen", v)
     var tutHide: Boolean get() = sb("tutHide", false); set(v) = pb("tutHide", v)

@@ -11,8 +11,8 @@ android {
         applicationId = "com.codewall"
         minSdk = 26
         targetSdk = 34
-        versionCode = 74
-        versionName = "6.9.3-themes-fix"
+        versionCode = 76
+        versionName = "7.0-ambient"
     }
 
     compileOptions {

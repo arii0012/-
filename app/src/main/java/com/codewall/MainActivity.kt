@@ -1513,6 +1513,12 @@ class MainActivity : Activity() {
             twoRows(it, PostFx.NAMES, p.postFx.coerceIn(0, PostFx.NAMES.size - 1)) { i -> p.postFx = i }
             if (p.postFx > 0) ui.slider(it, "сила эффекта", 0.15f, 1f, p.postFxStrength, { v -> pct(v) }) { v -> p.postFxStrength = v }
         }
+        ui.section(a, "Живые анимации", true,
+            "Орбиты, пульсар, сияние, искры, волны, спираль — поверх любой сцены.").let {
+            twoRows(it, AmbientFx.NAMES, p.ambientFx.coerceIn(0, AmbientFx.NAMES.size - 1)) { i -> p.ambientFx = i }
+            if (p.ambientFx > 0) ui.slider(it, "сила анимации", 0.15f, 1f, p.ambientStrength, { v -> pct(v) }) { v -> p.ambientStrength = v }
+
+        }
     }
 
     private fun sceneLabel(i: Int) = Formats.SCENES[i]
@@ -1849,6 +1855,8 @@ class MainActivity : Activity() {
     // ================= ТЕМЫ =================
     private fun pageThemes() {
         try {
+            // Освобождаем миниатюры, чтобы не копилась память
+            try { Thumbs.trim(8) } catch (_: Exception) {}
             previewCard(0.22f)
             val a = vbox()
             ui.seg(content, listOf("Обои", "Сборки", "Приложение"), tsub.coerceIn(0, 2)) { i -> tsub = i; fillThemes(a) }
@@ -1856,7 +1864,26 @@ class MainActivity : Activity() {
             fillThemes(a)
         } catch (e: Throwable) {
             CrashLog.add(this, "Темы", e)
-            ui.toast("Темы: ошибка, см. лог")
+            content.removeAllViews()
+            ui.note(content, "Не удалось открыть темы. Перезапусти приложение.")
+            ui.btn(content, "ОТКРЫТЬ СПИСОК БЕЗ ПРЕВЬЮ", true) {
+                try {
+                    content.removeAllViews()
+                    val a = vbox(); content.addView(a)
+                    if (Themes.ALL.isEmpty()) ui.note(a, "Список тем пуст")
+                    else for (th in Themes.ALL) {
+                        ui.btn(a, th.name, false) {
+                            try {
+                                Themes.apply(p, th); r.reload(); pv?.invalidate(); ui.toast(th.name)
+                            } catch (ex: Throwable) {
+                                CrashLog.add(this, "Тема", ex); ui.toast("ошибка")
+                            }
+                        }
+                    }
+                } catch (ex: Throwable) {
+                    CrashLog.add(this, "Темы fallback", ex)
+                }
+            }
         }
     }
 

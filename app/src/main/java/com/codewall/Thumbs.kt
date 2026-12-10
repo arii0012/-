@@ -75,8 +75,13 @@ object Gallery {
     /** Сетка тем обоев 2 в ряд. onApplied(true) — сменилось оформление приложения. */
     fun themes(a: Activity, ui: Ui, parent: LinearLayout, p: Prefs, onApplied: (Boolean) -> Unit) {
         // Без фоновых превью: стабильно, без OOM и вылетов при входе в «Темы»
+        val list = Themes.ALL
+        if (list.isEmpty()) {
+            ui.note(parent, "Список тем пуст. Переустанови приложение или обнови версию.")
+            return
+        }
         ui.note(parent, "Нажми тему — применится сразу. Превью сверху обновится.")
-        for (th in Themes.ALL) {
+        for (th in list) {
             val row = LinearLayout(a)
             row.orientation = LinearLayout.VERTICAL
             row.setPadding(ui.dp(14), ui.dp(12), ui.dp(14), ui.dp(12))
@@ -141,7 +146,7 @@ object Gallery {
             for (s in 0 until n) {
                 if (a.isFinishing) return@Thread
                 try {
-                    val bmp = Thumbs.render(a, "s:$s", 200, 360, Thumbs.timeFor(s)) { tp ->
+                    val bmp = Thumbs.render(a, "s:$s", 120, 200, Thumbs.timeFor(s)) { tp ->
                         tp.scene = s
                         tp.colorInt = when (s) { 1 -> 0xFF3DD6FF.toInt(); 2 -> 0xFFFF5DA8.toInt(); 3 -> 0xFFFF2D6F.toInt(); 4 -> 0xFF3DD6FF.toInt(); 5 -> 0xFFB07CFF.toInt(); 7 -> 0xFF7FD6FF.toInt(); 8 -> 0xFFFF3D9A.toInt(); else -> 0xFF4DFF88.toInt() }
                     }

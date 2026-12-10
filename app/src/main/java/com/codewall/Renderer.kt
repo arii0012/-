@@ -293,6 +293,7 @@ class Renderer(private val ctx: Context, private val prefs: Prefs) {
         if (dim > 0) cOut.drawColor(dim shl 24)
         if (nk > 0.01f && prefs.nightWarm > 0.01f) cOut.drawColor(withAlpha(0xFFFF8A2B.toInt(), (nk * prefs.nightWarm * 80f).toInt()))
         pairOn = pair; scrK = k.coerceIn(0f, 1f)
+        try { ambient.draw(cOut, w, h, t, colNow) } catch (_: Exception) {}
         widgets(cOut, w, h, t)
         ripples(cOut, w, h, colNow)
         postFx.draw(cOut, w, h, t)
@@ -901,6 +902,7 @@ class Renderer(private val ctx: Context, private val prefs: Prefs) {
     var anyGyro = false
     private val ascii = AsciiFx(ctx, prefs)
     private val postFx = PostFx(prefs)
+    private val ambient = AmbientFx(prefs)
     private var neonSrc = ""
     private class ImgEntry { @Volatile var bmp: Bitmap? = null }
     private val imgs = LinkedHashMap<String, ImgEntry>(16, 0.75f, true)

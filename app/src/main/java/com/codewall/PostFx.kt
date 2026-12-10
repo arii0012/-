@@ -24,7 +24,7 @@ class PostFx(private val prefs: Prefs) {
     private val agslPaint = Paint()
 
     companion object {
-        val NAMES = listOf("Выкл", "Scanlines", "CRT", "Зерно", "Виньетка", "Микс", "Glitch", "Holo")
+        val NAMES = listOf("Выкл", "Scanlines", "CRT", "Зерно", "Виньетка", "Микс", "Glitch", "Holo", "Призма", "Дыхание")
 
         private const val AGSL_SCAN = """
             uniform float2 iRes;
@@ -44,7 +44,7 @@ class PostFx(private val prefs: Prefs) {
     }
 
     fun draw(c: Canvas, w: Float, h: Float, t: Float) {
-        val mode = prefs.postFx.coerceIn(0, 7)
+        val mode = prefs.postFx.coerceIn(0, 9)
         if (mode == 0) return
         val strength = prefs.postFxStrength.coerceIn(0.1f, 1f)
 
@@ -66,6 +66,8 @@ class PostFx(private val prefs: Prefs) {
             }
             6 -> glitch(c, w, h, t, strength)
             7 -> holo(c, w, h, t, strength)
+            8 -> prism(c, w, h, t, strength)
+            9 -> breath(c, w, h, t, strength)
         }
     }
 
@@ -184,5 +186,31 @@ class PostFx(private val prefs: Prefs) {
         c.drawRect(0f, 0f, w, h, p)
         p.shader = null
         vignette(c, w, h, k * 0.35f)
+    }
+
+    private fun prism(c: Canvas, w: Float, h: Float, t: Float, k: Float) {
+        val cx = w * 0.5f; val cy = h * 0.5f
+        p.style = Paint.Style.STROKE
+        p.strokeWidth = 2f
+        for (i in 0 until 6) {
+            val ang = t * 0.7f + i * 1.047f
+            val x2 = cx + cos(ang) * w * 0.55f
+            val y2 = cy + sin(ang) * h * 0.55f
+            val a = (40 * k).toInt()
+            p.color = Color.argb(a, 255, (80 + i * 25).coerceAtMost(255), 200)
+            c.drawLine(cx, cy, x2, y2, p)
+        }
+        vignette(c, w, h, k * 0.5f)
+    }
+
+    private fun breath(c: Canvas, w: Float, h: Float, t: Float, k: Float) {
+        val pulse = (sin(t * 1.6f) * 0.5f + 0.5f)
+        val a = (pulse * 55f * k).toInt()
+        p.style = Paint.Style.FILL
+        p.shader = RadialGradient(w * 0.5f, h * 0.45f, min(w, h) * (0.35f + pulse * 0.2f),
+            Color.argb(a, 180, 220, 255), Color.TRANSPARENT, Shader.TileMode.CLAMP)
+        c.drawRect(0f, 0f, w, h, p)
+        p.shader = null
+        vignette(c, w, h, k * 0.35f * pulse)
     }
 }
