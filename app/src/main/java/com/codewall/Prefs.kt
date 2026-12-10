@@ -81,6 +81,7 @@ class Prefs(ctx: Context, name: String = "cfg") {
     var prevStatic: Boolean get() = sb("prevStatic", false); set(v) = pb("prevStatic", v)
     // интерфейс: сайдбар и стекло, цвета свечения и тени
     var dockSide: Int get() = si("dockSide", 0); set(v) = pi("dockSide", v)
+    var dockStyle: Int get() = si("dockStyle", 0); set(v) = pi("dockStyle", v)
     var dockGlass: Float get() = sf("dockGlass", 0.5f); set(v) = pf("dockGlass", v)
     var dockRadius: Float get() = sf("dockRadius", 1f); set(v) = pf("dockRadius", v)
     var dockIcon: Float get() = sf("dockIcon", 1f); set(v) = pf("dockIcon", v)

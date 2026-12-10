@@ -37,6 +37,7 @@ class GlassDock(ctx: Context, private val ui: Ui, private val items: List<Pair<S
     var radius = 1f        // 0..1 скругление
     var iconScale = 1f     // 0.8..1.4
     var autoHide = false
+    var style = 0  // 0 glass, 1 pill iOS, 2 material, 3 flat, 4 minimal, 5 neon
     var selected = 0
         set(v) { field = v; pillS.target = (v + 1).toFloat(); kick() }
 
@@ -107,8 +108,13 @@ class GlassDock(ctx: Context, private val ui: Ui, private val items: List<Pair<S
         fill.shader = LinearGradient(cap.left, cap.top, cap.left, cap.bottom,
             Color.argb((26 + glass * 60).toInt(), 255, 255, 255), Color.argb((8 + glass * 30).toInt(), 255, 255, 255), Shader.TileMode.CLAMP)
         c.drawRoundRect(cap, rr, rr, fill)
-        line.strokeWidth = dp(1.2f)
-        line.color = Color.argb(80, 255, 255, 255)
+        line.strokeWidth = dp(when (style) { 5 -> 2.2f; 7 -> 0.6f; 1 -> 0.8f; else -> 1.2f })
+        line.color = when (style) {
+            5 -> ui.G
+            1 -> Color.argb(50, 255, 255, 255)
+            7 -> Color.argb(40, 255, 255, 255)
+            else -> Color.argb(80, 255, 255, 255)
+        }
         c.drawRoundRect(cap, rr, rr, line)
 
         // «жидкая» таблетка выбранного пункта

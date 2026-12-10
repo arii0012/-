@@ -11,8 +11,8 @@ android {
         applicationId = "com.codewall"
         minSdk = 26
         targetSdk = 34
-        versionCode = 82
-        versionName = "7.2.2-motion"
+        versionCode = 83
+        versionName = "7.3-dock-styles"
     }
 
     compileOptions {

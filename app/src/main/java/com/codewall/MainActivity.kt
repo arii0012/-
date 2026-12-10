@@ -397,7 +397,7 @@ class MainActivity : Activity() {
         navBar?.visibility = if (bottom) View.VISIBLE else View.GONE
         dock.visibility = if (bottom) View.GONE else View.VISIBLE
         dock.side = if (p.dockSide == 1) 1 else 0
-        dock.glass = p.dockGlass; dock.radius = p.dockRadius; dock.iconScale = p.dockIcon; dock.autoHide = p.dockAuto
+        dock.glass = p.dockGlass; dock.radius = p.dockRadius; dock.iconScale = p.dockIcon; dock.autoHide = p.dockAuto; dock.style = p.dockStyle
         (dock.layoutParams as FrameLayout.LayoutParams).gravity = Gravity.CENTER_VERTICAL or (if (p.dockSide == 1) Gravity.START else Gravity.END)
         dock.relayout()
         val pad = if (bottom) 0 else ui.dp((46 * p.dockIcon + 10).toInt())
@@ -406,14 +406,68 @@ class MainActivity : Activity() {
     }
 
     private fun dockSettings(a: LinearLayout) {
-        ui.section(a, "Интерфейс: панель и стекло", false,
-            "Боковая стеклянная панель всегда под рукой: нажми ≡, чтобы раскрыть подписи. Здесь можно выбрать сторону (или обычное меню снизу), матовость и скругление стекла, размер значков и автоскрытие.").let { c ->
-            ui.note(c, "Где панель")
-            ui.chips(c, listOf("Справа", "Слева", "Снизу"), p.dockSide) { i -> p.dockSide = i; applyDockPrefs() }
-            ui.slider(c, "матовость стекла", 0f, 1f, p.dockGlass, { v -> pct(v) }) { v -> p.dockGlass = v; dock.glass = v; dock.invalidate() }
-            ui.slider(c, "скругление", 0f, 1f, p.dockRadius, { v -> pct(v) }) { v -> p.dockRadius = v; dock.radius = v; dock.invalidate() }
-            ui.slider(c, "размер значков", 0.8f, 1.4f, p.dockIcon, { v -> pct(v) }) { v -> p.dockIcon = v; applyDockPrefs() }
-            ui.toggle(c, "Автоскрытие панели", p.dockAuto) { v -> p.dockAuto = v; dock.autoHide = v }
+        ui.section(a, "Меню навигации", true,
+            "Стиль как в iPhone / Android / Windows или своё стекло. Снизу — нижняя панель.").let { c ->
+            ui.note(c, "Стиль панели")
+            twoRows(c, listOf(
+                "Стекло", "iPhone", "Android", "Windows",
+                "Мини", "Неон", "Капсула", "Плоский"
+            ), p.dockStyle.coerceIn(0, 7)) { i ->
+                p.dockStyle = i
+                applyDockStyle(i)
+                applyDockPrefs()
+            }
+            ui.note(c, "Положение")
+            ui.chips(c, listOf("Справа", "Слева", "Снизу"), p.dockSide.coerceIn(0, 2)) { i ->
+                p.dockSide = i; applyDockPrefs()
+            }
+            ui.slider(c, "матовость", 0f, 1f, p.dockGlass, { v -> pct(v) }) { v ->
+                p.dockGlass = v; dock.glass = v; dock.invalidate()
+            }
+            ui.slider(c, "скругление", 0f, 1f, p.dockRadius, { v -> pct(v) }) { v ->
+                p.dockRadius = v; dock.radius = v; dock.invalidate()
+            }
+            ui.slider(c, "размер значков", 0.8f, 1.4f, p.dockIcon, { v -> pct(v) }) { v ->
+                p.dockIcon = v; applyDockPrefs()
+            }
+            ui.toggle(c, "Автоскрытие", p.dockAuto) { v ->
+                p.dockAuto = v; dock.autoHide = v
+            }
+        }
+    }
+
+    /** Пресеты вида боковой/нижней панели. */
+    private fun applyDockStyle(i: Int) {
+        when (i) {
+            1 -> { // iPhone
+                p.dockGlass = 0.75f; p.dockRadius = 1f; p.dockIcon = 1.05f
+                p.dockSide = 2; p.dockAuto = false
+            }
+            2 -> { // Android
+                p.dockGlass = 0.35f; p.dockRadius = 0.55f; p.dockIcon = 1f
+                p.dockSide = 2; p.dockAuto = false
+            }
+            3 -> { // Windows
+                p.dockGlass = 0.2f; p.dockRadius = 0.25f; p.dockIcon = 0.95f
+                p.dockSide = 0; p.dockAuto = false
+            }
+            4 -> { // Mini
+                p.dockGlass = 0.4f; p.dockRadius = 1f; p.dockIcon = 0.85f
+                p.dockSide = 0; p.dockAuto = true
+            }
+            5 -> { // Neon
+                p.dockGlass = 0.55f; p.dockRadius = 1f; p.dockIcon = 1.1f
+                p.dockSide = 0; p.dockAuto = false
+            }
+            6 -> { // Capsule
+                p.dockGlass = 0.65f; p.dockRadius = 1f; p.dockIcon = 1f
+                p.dockSide = 1; p.dockAuto = false
+            }
+            7 -> { // Flat
+                p.dockGlass = 0.05f; p.dockRadius = 0.3f; p.dockIcon = 1f
+                p.dockSide = 0; p.dockAuto = false
+            }
+            else -> { /* стекло — ручные слайдеры */ }
         }
     }
 
@@ -525,7 +579,18 @@ class MainActivity : Activity() {
         ui.iconAction(r1, Icons.FRAME, "Кадр") { saveFrame() }
         ui.iconAction(r1, Icons.MORE, "Ещё") { moreSheet() }
         content.addView(r1, LinearLayout.LayoutParams(-1, -2))
-        ui.note(content, "Пресет → Цвет → Поставить обои. Помощник — по желанию.")
+        ui.note(content, "Пресет → Цвет → Поставить обои.")
+        ui.section(content, "Быстрый доступ", true).let { c ->
+            ui.chips(c, listOf("Пары", "Герои", "Эффекты", "Шрифт", "Меню"), -1) { i ->
+                when (i) {
+                    0 -> { sub = 2; showTab(1) }
+                    1 -> { sub = 3; showTab(1) }
+                    2 -> { sub = 1; showTab(1) }
+                    3 -> { tsub = 2; showTab(3) }
+                    else -> { sub = 2; showTab(1); /* dock settings via screen */ ui.toast("Экран → прокрути до жестов / панель в Темы") }
+                }
+            }
+        }
         if (!p.onboardingDone) content.post { showOnboarding() }
     }
 
