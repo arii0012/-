@@ -48,9 +48,10 @@ class PreviewView(ctx: Context, private val r: Renderer, private val p: Prefs) :
     private var fpsT = 0L
     private var fpsShown = 0
 
+    private var lastFrame = 0L
     override fun onDraw(c: Canvas) {
         r.render(c, width.toFloat(), height.toFloat(), (SystemClock.uptimeMillis() - t0) / 1000f)
-        if (p.hud) {
+        if (p.hud && !p.weakMode) {
             val now = SystemClock.uptimeMillis()
             fpsCount++
             if (now - fpsT >= 1000L) { fpsShown = fpsCount; fpsCount = 0; fpsT = now }
@@ -59,7 +60,17 @@ class PreviewView(ctx: Context, private val r: Renderer, private val p: Prefs) :
             hudP.color = if (r.frameMs < budget * 0.5f) 0xFF7CFF8A.toInt() else if (r.frameMs < budget * 0.8f) 0xFFFFD84D.toInt() else 0xFFFF5D5D.toInt()
             c.drawText(String.format("%d FPS · %.1f мс", fpsShown, r.frameMs), 8f, hudP.textSize + 4f, hudP)
         }
-        postInvalidateOnAnimation()
+        // не 60+ FPS превью: это главный источник лагов в меню
+        val targetFps = when {
+            p.weakMode -> 10
+            p.fps <= 20 -> 12
+            else -> minOf(24, p.fps.coerceAtLeast(12))
+        }
+        val delay = (1000L / targetFps).coerceIn(33L, 120L)
+        val now2 = SystemClock.uptimeMillis()
+        val wait = (delay - (now2 - lastFrame)).coerceAtLeast(16L)
+        lastFrame = now2
+        postInvalidateDelayed(wait)
     }
 
     override fun onTouchEvent(e: MotionEvent): Boolean {

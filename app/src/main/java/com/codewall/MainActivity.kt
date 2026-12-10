@@ -436,6 +436,31 @@ class MainActivity : Activity() {
         }
     }
 
+    private fun applyWeakMode(on: Boolean) {
+        if (on) {
+            p.quality = 0
+            p.fps = 15
+            p.density = 0.5f
+            p.uiAnim = false
+            p.hud = false
+            p.postFx = 0
+            p.ambientFx = 0
+            p.glow = false
+            p.shapeSpin = 0f
+            p.modelSpin = 0f
+            p.modelTumble = 0f
+            p.touch = false
+            p.musicReact = false
+            try { PerformanceGuard.scale = 0.4f } catch (_: Exception) {}
+            try { Thumbs.clear() } catch (_: Exception) {}
+            backdrop.running = false
+        } else {
+            p.fps = maxOf(p.fps, 24)
+            try { PerformanceGuard.scale = 0.75f } catch (_: Exception) {}
+        }
+        p.stamp = System.currentTimeMillis()
+    }
+
     /** Пресеты вида боковой/нижней панели. */
     private fun applyDockStyle(i: Int) {
         when (i) {
@@ -580,6 +605,25 @@ class MainActivity : Activity() {
         ui.iconAction(r1, Icons.MORE, "Ещё") { moreSheet() }
         content.addView(r1, LinearLayout.LayoutParams(-1, -2))
         ui.note(content, "Пресет → Цвет → Поставить обои.")
+        ui.section(content, "Производительность", true,
+            "Если тормозит — включи «Слабый телефон». Можно выключить когда понадобится красота.").let { c ->
+            ui.toggle(c, "Слабый телефон / без лагов", p.weakMode) { v ->
+                p.weakMode = v
+                applyWeakMode(v)
+                r.reload(); ui.toast(if (v) "Режим экономии" else "Обычный режим")
+                showTab(0)
+            }
+            ui.chips(c, listOf("Ещё легче", "Баланс", "Красиво"), when {
+                p.weakMode -> 0; p.quality >= 2 -> 2; else -> 1
+            }) { i ->
+                when (i) {
+                    0 -> { p.weakMode = true; applyWeakMode(true) }
+                    1 -> { p.weakMode = false; p.quality = 1; p.fps = 30; p.density = 0.85f; p.postFx = 0; p.ambientFx = 0 }
+                    else -> { p.weakMode = false; p.quality = 2; p.fps = 45; p.density = 1f }
+                }
+                r.reload(); showTab(0)
+            }
+        }
         ui.section(content, "Быстрый доступ", true).let { c ->
             ui.chips(c, listOf("Пары", "Герои", "Эффекты", "Шрифт", "Меню"), -1) { i ->
                 when (i) {
@@ -639,23 +683,34 @@ class MainActivity : Activity() {
             .setPositiveButton("Сделать") { _, _ ->
                 val q = input.text?.toString()?.trim().orEmpty()
                 if (q.isEmpty()) { ui.toast("Напиши, что хочешь"); return@setPositiveButton }
-                ui.toast("Думаю…")
+                // сначала локальные правила (мгновенно и без сети)
+                val local = Assist.apply(p, q)
+                if (local.ok) {
+                    ui.toast(local.msg)
+                    r.reload(); pv?.invalidate(); showTab(0)
+                    return@setPositiveButton
+                }
+                if (!p.aiEnabled) {
+                    ui.toast(local.msg)
+                    return@setPositiveButton
+                }
+                ui.toast("Спрашиваю нейросеть…")
                 Thread {
-                    val reply = if (p.aiEnabled) AiClient.ask(p, q) else AiClient.Reply(false, "AI выключен", "")
+                    val reply = AiClient.ask(p, q)
                     val cmd = if (reply.ok && reply.command.isNotBlank()) reply.command else q
                     val res = Assist.apply(p, cmd)
                     runOnUiThread {
                         if (reply.ok) ui.toast(reply.text.take(80))
-                        else if (p.aiEnabled) ui.toast("AI: " + reply.text.take(60) + " → правила")
+                        else ui.toast("AI недоступен — " + reply.text.take(40))
                         ui.toast(res.msg)
-                        if (res.ok) { r.reload(); showTab(0) }
+                        if (res.ok) { r.reload(); pv?.invalidate(); showTab(0) }
                     }
                 }.start()
             }
-            .setNeutralButton("Без AI") { _, _ ->
+            .setNeutralButton("Только локально") { _, _ ->
                 val res = Assist.apply(p, input.text?.toString() ?: "")
                 ui.toast(res.msg)
-                if (res.ok) { r.reload(); showTab(0) }
+                if (res.ok) { r.reload(); pv?.invalidate(); showTab(0) }
             }
             .setNegativeButton("Отмена", null)
             .show()
@@ -1537,7 +1592,8 @@ class MainActivity : Activity() {
                 val m = Regex("^#?([0-9A-Fa-f]{6})$").find(s.trim())
                 if (m != null) { p.colorInt = 0xFF000000.toInt() or m.groupValues[1].toInt(16); p.rainbow = false }
             }
-            if (p.scene == 0) ui.chips(it, listOf("Один цвет", "Радуга"), if (p.rainbow) 1 else 0) { i -> p.rainbow = (i == 1) }
+            ui.chips(it, listOf("Один цвет", "Радуга / перелив"), if (p.rainbow) 1 else 0) { i -> p.rainbow = (i == 1); r.reload() }
+            ui.note(it, "Перелив работает на фигурах, дыре, галактике, матрице и 3D")
         }
     }
 

@@ -11,8 +11,8 @@ android {
         applicationId = "com.codewall"
         minSdk = 26
         targetSdk = 34
-        versionCode = 83
-        versionName = "7.3-dock-styles"
+        versionCode = 85
+        versionName = "7.5-weak-mode"
     }
 
     compileOptions {

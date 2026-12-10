@@ -11,7 +11,7 @@ import kotlin.math.min
  * optimize() — ручная очистка кэшей, ZIP-экспорта и сброс плотности.
  */
 object PerformanceGuard {
-    @Volatile var scale = 1f
+    @Volatile var scale = 0.7f
     private var slow = 0
     private var fast = 0
     private var lastChange = 0L

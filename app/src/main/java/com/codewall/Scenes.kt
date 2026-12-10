@@ -24,6 +24,14 @@ class Scenes(private val ctx: Context, private val prefs: Prefs) {
     private var glowSh: RadialGradient? = null
     private var glowKey = 0
     val model = ModelRenderer(ctx, prefs)
+    private val hsvTmp = FloatArray(3)
+    private fun sceneColor(base: Int, t: Float, phase: Float = 0f): Int {
+        if (!prefs.rainbow) return base
+        hsvTmp[0] = ((t * 40f + phase * 360f) % 360f + 360f) % 360f
+        hsvTmp[1] = 0.7f
+        hsvTmp[2] = 1f
+        return android.graphics.Color.HSVToColor(hsvTmp)
+    }
 
     fun reload() { built.fill(false) }
 

@@ -120,8 +120,9 @@ class CodeWallpaperService : WallpaperService() {
                     return
                 }
                 var fps = prefs.fps
-                if (saving) fps = min(fps, 24)
-                h.postDelayed(this, 1000L / fps.coerceIn(10, 144))
+                if (prefs.weakMode) fps = min(fps, 18)
+                if (saving) fps = min(fps, 20)
+                h.postDelayed(this, 1000L / fps.coerceIn(8, 144))
             }
         }
 

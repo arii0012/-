@@ -82,25 +82,41 @@ class ModelRenderer(private val ctx: Context, private val prefs: Prefs) {
 
     /** Собирает модель под текущее качество: упрощает до бюджета треугольников и готовит нормали и рёбра. */
     fun build() {
-        val full = ModelStore.resolve(ctx, prefs.modelId) ?: Mesh.builtin(0)
-        // 0 Низкое · 1 Среднее · 2 Высокое · 3 Ультра
-        val q = when (prefs.quality.coerceIn(0, 3)) {
-            0 -> 0.35f; 1 -> 0.75f; 2 -> 1.2f; else -> 1.8f
+        try {
+            val full = try {
+                ModelStore.resolve(ctx, prefs.modelId) ?: Mesh.builtin(0)
+            } catch (_: Throwable) {
+                Mesh.builtin(0)
+            }
+            // жёсткий LOD: на старте/слабых устройствах меньше треугольников
+            val q = when (prefs.quality.coerceIn(0, 3)) {
+                0 -> 0.28f; 1 -> 0.55f; 2 -> 0.9f; else -> 1.25f
+            }
+            val scale = PerformanceGuard.scale.coerceIn(0.35f, 1f)
+            val budget = (if (prefs.weakMode) 700f else 1800f) * q * scale
+            val budgetI = budget.toInt().coerceIn(80, if (prefs.weakMode) 900 else 4500)
+            var m = if (full.open) full else full.axisFixed(prefs.modelAxis)
+            if (!m.open && m.triCount > budgetI) {
+                m = try { m.decimated(budgetI) } catch (_: Throwable) { Mesh.builtin(0) }
+            }
+            val prepared = try { m.prepare() } catch (_: Throwable) { Mesh.builtin(0).prepare() }
+            prep = prepared
+            val vc = prepared.mesh.vertCount; val tc = prepared.mesh.triCount
+            if (rx.size != vc) {
+                rx = FloatArray(vc); ry = FloatArray(vc); pz = FloatArray(vc)
+                px = FloatArray(vc); py = FloatArray(vc)
+                dotN = FloatArray(vc * 2); dotM = FloatArray(vc * 2); dotF = FloatArray(vc * 2)
+                vBucket = IntArray(vc)
+            }
+            if (rnx.size != tc) {
+                rnx = FloatArray(tc); rny = FloatArray(tc); rnz = FloatArray(tc); keys = LongArray(tc)
+            }
+            edgeBuf = FloatArray((prepared.edges.size * 2).coerceAtLeast(2))
+            eBucket = IntArray((prepared.edges.size / 2).coerceAtLeast(1))
+        } catch (e: Throwable) {
+            try { CrashLog.add(ctx, "3D build", e) } catch (_: Exception) {}
+            prep = try { Mesh.builtin(0).prepare() } catch (_: Throwable) { null }
         }
-        val budget = (2800f * q * PerformanceGuard.scale).toInt().coerceAtLeast(200)
-        var m = if (full.open) full else full.axisFixed(prefs.modelAxis)
-        if (!m.open && m.triCount > budget) m = m.decimated(budget)
-        val p = m.prepare()
-        prep = p
-        val vc = m.vertCount; val tc = m.triCount
-        if (rx.size != vc) {
-            rx = FloatArray(vc); ry = FloatArray(vc); pz = FloatArray(vc); px = FloatArray(vc); py = FloatArray(vc)
-            dotN = FloatArray(vc * 2); dotM = FloatArray(vc * 2); dotF = FloatArray(vc * 2)
-            vBucket = IntArray(vc)
-        }
-        if (rnx.size != tc) { rnx = FloatArray(tc); rny = FloatArray(tc); rnz = FloatArray(tc); keys = LongArray(tc) }
-        edgeBuf = FloatArray(p.edges.size * 2)
-        eBucket = IntArray(p.edges.size / 2)
     }
 
     /** Движение пальца по экрану: dx, dy в пикселях. Даёт поворот с инерцией. */
@@ -122,7 +138,7 @@ class ModelRenderer(private val ctx: Context, private val prefs: Prefs) {
     }
 
     fun draw(c: Canvas, w: Float, h: Float, t: Float, cyFrac: Float) {
-        val pr = prep ?: return
+        val pr = prep ?: run { try { build() } catch (_: Throwable) {}; prep ?: return }
         val rawStyle = prefs.modelStyle.coerceIn(0, 11)
         // 8 Неон→голограмма+яркие края, 9 Комикс→каркас+глина, 10 Матовая→глина, 11 Металл→объём+яркий spec
         val style = when (rawStyle) {

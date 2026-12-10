@@ -239,7 +239,12 @@ class Renderer(private val ctx: Context, private val prefs: Prefs) {
         val st = System.nanoTime()
         tickTime()
         if (slotA == null) rebuildSlots()
-        val col = prefs.colorInt
+        val col = if (prefs.rainbow) {
+            val hsv = FloatArray(3)
+            hsv[0] = ((t * 48f) % 360f + 360f) % 360f
+            hsv[1] = 0.72f; hsv[2] = 1f
+            Color.HSVToColor(hsv)
+        } else prefs.colorInt
         val pair = prefs.pair
         val prog = updatePair()
         val k = if (pair) ease(prog) else 1f
@@ -293,10 +298,18 @@ class Renderer(private val ctx: Context, private val prefs: Prefs) {
         if (dim > 0) cOut.drawColor(dim shl 24)
         if (nk > 0.01f && prefs.nightWarm > 0.01f) cOut.drawColor(withAlpha(0xFFFF8A2B.toInt(), (nk * prefs.nightWarm * 80f).toInt()))
         pairOn = pair; scrK = k.coerceIn(0f, 1f)
-        try { ambient.draw(cOut, w, h, t, colNow) } catch (_: Exception) {}
+        if (!prefs.weakMode) {
+            try { ambient.draw(cOut, w, h, t, colNow) } catch (_: Exception) {}
+        }
         widgets(cOut, w, h, t)
-        ripples(cOut, w, h, colNow)
-        postFx.draw(cOut, w, h, t)
+        if (!prefs.weakMode) ripples(cOut, w, h, colNow)
+        if (!prefs.weakMode || prefs.postFx == 0) {
+            if (!prefs.weakMode) postFx.draw(cOut, w, h, t)
+        } else if (prefs.postFx in 1..4) {
+            // только лёгкая виньетка в weak
+            try { postFx.draw(cOut, w, h, t) } catch (_: Exception) {}
+        }
+        if (prefs.weakMode && PerformanceGuard.scale > 0.5f) PerformanceGuard.scale = 0.45f
         adapt((System.nanoTime() - st) / 1e6f)
     }
 
