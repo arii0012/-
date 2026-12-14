@@ -1,10 +1,11 @@
 // RugSim — интерактивный 3D-ковёр
 // C++17 + OpenGL 3.3 Core + Dear ImGui + WinAPI (Windows)
 
+#define GLFW_INCLUDE_NONE
 #define GLFW_EXPOSE_NATIVE_WIN32
+#include <glad/glad.h>
 #include <GLFW/glfw3.h>
 #include <GLFW/glfw3native.h>
-#include <glad/glad.h>
 
 #include <imgui.h>
 #include <imgui_impl_glfw.h>
@@ -29,6 +30,7 @@
 #include <cstring>
 #include <iostream>
 #include <cstdlib>
+#include <cstdio>
 
 // ===================== Константы =====================
 constexpr int   NXC        = 40;
@@ -666,7 +668,7 @@ void loadTexture(const char* path) {
     glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, w, h, 0, GL_RGBA, GL_UNSIGNED_BYTE, data);
     glGenerateMipmap(GL_TEXTURE_2D);
     stbi_image_free(data);
-    strncpy_s(gCfg.texturePath, path, 259);
+    snprintf(gCfg.texturePath, sizeof(gCfg.texturePath), "%s", path);
 }
 
 void updateRenderMesh() {
