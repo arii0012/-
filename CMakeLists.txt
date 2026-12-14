@@ -100,3 +100,11 @@ endif()
 set_target_properties(rug_sim PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}
 )
+
+# Копируем иконку рядом с exe
+add_custom_command(TARGET rug_sim POST_BUILD
+  COMMAND ${CMAKE_COMMAND} -E copy_if_different
+    "${CMAKE_SOURCE_DIR}/icon.ico"
+    "$<TARGET_FILE_DIR:rug_sim>/icon.ico"
+  COMMENT "Copy icon.ico"
+)

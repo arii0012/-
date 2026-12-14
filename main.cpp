@@ -756,6 +756,20 @@ void updateRenderMesh() {
 }
 
 // ===================== WinAPI / трей =====================
+HICON loadAppIcon() {
+    // ищем icon.ico рядом с exe
+    wchar_t path[MAX_PATH];
+    GetModuleFileNameW(nullptr, path, MAX_PATH);
+    // обрезаем до папки
+    wchar_t* slash = wcsrchr(path, L'\\');
+    if (slash) {
+        wcscpy_s(slash + 1, MAX_PATH - (slash - path + 1), L"icon.ico");
+        HICON h = (HICON)LoadImageW(nullptr, path, IMAGE_ICON, 0, 0, LR_LOADFROMFILE | LR_DEFAULTSIZE);
+        if (h) return h;
+    }
+    return LoadIcon(nullptr, IDI_APPLICATION);
+}
+
 void createTrayIcon() {
     ZeroMemory(&gNid, sizeof(gNid));
     gNid.cbSize = sizeof(gNid);
@@ -763,9 +777,14 @@ void createTrayIcon() {
     gNid.uID = 1;
     gNid.uFlags = NIF_ICON | NIF_MESSAGE | NIF_TIP;
     gNid.uCallbackMessage = WM_APP + 1;
-    gNid.hIcon = LoadIcon(nullptr, IDI_APPLICATION);
+    gNid.hIcon = loadAppIcon();
     wcscpy_s(gNid.szTip, L"RugSim");
     Shell_NotifyIconW(NIM_ADD, &gNid);
+
+    // иконка окна
+    HICON hWin = loadAppIcon();
+    SendMessage(gHwnd, WM_SETICON, ICON_BIG, (LPARAM)hWin);
+    SendMessage(gHwnd, WM_SETICON, ICON_SMALL, (LPARAM)hWin);
 }
 
 void removeTrayIcon() {
@@ -841,90 +860,84 @@ void loadState(const char* path) {
 void drawUI() {
     if (!gCfg.showSettings) return;
 
-    ImGui::SetNextWindowSize(ImVec2(380, 520), ImGuiCond_FirstUseEver);
-    ImGui::Begin("RugSim Settings", &gCfg.showSettings);
+    ImGui::SetNextWindowSize(ImVec2(400, 560), ImGuiCond_FirstUseEver);
+    ImGui::SetNextWindowPos(ImVec2(40, 40), ImGuiCond_FirstUseEver);
+    ImGui::Begin("Настройки ковра", &gCfg.showSettings, ImGuiWindowFlags_NoCollapse);
 
-    ImGui::Combo("Размещение", &gCfg.placement,
-                 "WorkerW (Desktop)\0Browser\0Attach Window\0Always on Top\0Taskbar\0");
-    if (ImGui::Button("Применить размещение")) applyPlacement();
-
-    ImGui::Separator();
-    ImGui::Combo("Форма", &gCfg.shape, "Прямоугольный\0Овальный\0Круглый\0Фигурный\0");
-    ImGui::Combo("Пресет", &gCfg.preset, "Персидский\0Скандинавский\0Пушистый мех\0Газон\0");
-
-    if (ImGui::Button("Загрузить текстуру...")) {
-        OPENFILENAMEA ofn{};
-        char file[260]{};
-        ofn.lStructSize = sizeof(ofn);
-        ofn.hwndOwner = gHwnd;
-        ofn.lpstrFilter = "Images\0*.png;*.jpg;*.jpeg;*.bmp\0All\0*.*\0";
-        ofn.lpstrFile = file;
-        ofn.nMaxFile = 260;
-        ofn.Flags = OFN_FILEMUSTEXIST | OFN_PATHMUSTEXIST;
-        if (GetOpenFileNameA(&ofn)) {
-            loadTexture(file);
-        }
+    if (ImGui::CollapsingHeader("Расположение", ImGuiTreeNodeFlags_DefaultOpen)) {
+        ImGui::Combo("Режим", &gCfg.placement,
+                     "Рабочий стол\0Браузер\0Привязка к окну\0Поверх всех\0Панель задач\0");
+        if (ImGui::Button("Применить", ImVec2(-1, 0))) applyPlacement();
     }
 
-    ImGui::SliderFloat("Масштаб X", &gCfg.scaleX, 0.3f, 2.5f);
-    ImGui::SliderFloat("Масштаб Y", &gCfg.scaleY, 0.3f, 2.5f);
-    ImGui::ColorEdit3("Цветовой фильтр", &gCfg.colorFilter.x);
-    ImGui::SliderFloat("Густота ворса", &gCfg.pileDensity, 0.f, 1.f);
-    ImGui::SliderFloat("Длина бахромы", &gCfg.fringeLen, 0.f, 0.4f);
+    if (ImGui::CollapsingHeader("Внешний вид", ImGuiTreeNodeFlags_DefaultOpen)) {
+        ImGui::Combo("Форма", &gCfg.shape, "Прямоугольник\0Овал\0Круг\0Фигурный\0");
+        ImGui::Combo("Стиль", &gCfg.preset, "Персидский\0Скандинавский\0Мех\0Газон\0");
+        if (ImGui::Button("Своя текстура...", ImVec2(-1, 0))) {
+            OPENFILENAMEA ofn{};
+            char file[260]{};
+            ofn.lStructSize = sizeof(ofn);
+            ofn.hwndOwner = gHwnd;
+            ofn.lpstrFilter = "Images\0*.png;*.jpg;*.jpeg;*.bmp\0All\0*.*\0";
+            ofn.lpstrFile = file;
+            ofn.nMaxFile = 260;
+            ofn.Flags = OFN_FILEMUSTEXIST | OFN_PATHMUSTEXIST;
+            if (GetOpenFileNameA(&ofn)) loadTexture(file);
+        }
+        ImGui::SliderFloat("Ширина", &gCfg.scaleX, 0.3f, 2.5f, "%.2f");
+        ImGui::SliderFloat("Длина", &gCfg.scaleY, 0.3f, 2.5f, "%.2f");
+        ImGui::ColorEdit3("Цвет", &gCfg.colorFilter.x);
+        ImGui::SliderFloat("Ворс", &gCfg.pileDensity, 0.f, 1.f, "%.2f");
+        ImGui::SliderFloat("Бахрома", &gCfg.fringeLen, 0.f, 0.4f, "%.2f");
+    }
 
-    ImGui::Separator();
-    ImGui::SliderFloat("Гравитация", &gCfg.gravity, 0.05f, 1.0f);
-    ImGui::SliderFloat("Жёсткость", &gCfg.stiffness, 0.2f, 2.0f);
-    ImGui::SliderFloat("Трение", &gCfg.friction, 0.4f, 0.95f);
-    ImGui::SliderFloat("Высота подъёма", &gCfg.liftHeight, 20.f, 150.f);
-    ImGui::SliderFloat("Память складок", &gCfg.foldMemory, 0.05f, 0.5f);
+    if (ImGui::CollapsingHeader("Физика", ImGuiTreeNodeFlags_DefaultOpen)) {
+        ImGui::SliderFloat("Гравитация", &gCfg.gravity, 0.05f, 1.0f, "%.2f");
+        ImGui::SliderFloat("Жёсткость", &gCfg.stiffness, 0.2f, 2.0f, "%.2f");
+        ImGui::SliderFloat("Трение", &gCfg.friction, 0.4f, 0.95f, "%.2f");
+        ImGui::SliderFloat("Подъём", &gCfg.liftHeight, 20.f, 150.f, "%.0f");
+        ImGui::SliderFloat("Складки", &gCfg.foldMemory, 0.05f, 0.5f, "%.2f");
+        if (ImGui::Button("Расправить")) doFlatten();
+        ImGui::SameLine();
+        if (ImGui::Button("Скомкать")) doCrumple();
+        ImGui::SameLine();
+        if (ImGui::Button("Встряхнуть")) doShake();
+    }
 
-    if (ImGui::Button("Расправить")) doFlatten();
-    ImGui::SameLine();
-    if (ImGui::Button("Скомкать")) doCrumple();
-    ImGui::SameLine();
-    if (ImGui::Button("Встряхнуть")) doShake();
-
-    ImGui::Separator();
-    ImGui::Text("Горячие клавиши");
-    ImGui::TextDisabled("Нажмите кнопку, затем любую клавишу. Esc — отмена.");
-    for (int i = 0; i < ACT_COUNT; ++i) {
-        ImGui::PushID(i);
-        char buf[96];
-        snprintf(buf, sizeof(buf), "%s##hk%d", HotActionNames[i], i);
-        if (gWaitingForKey == i) {
-            ImGui::Button("... нажмите клавишу ...", ImVec2(220, 0));
-        } else {
-            char label[64];
-            snprintf(label, sizeof(label), "%s###btn%d", keyName(gCfg.hotkeys[i]), i);
-            if (ImGui::Button(label, ImVec2(90, 0))) {
-                gWaitingForKey = i;
+    if (ImGui::CollapsingHeader("Клавиши")) {
+        ImGui::TextDisabled("Кнопка → новая клавиша. Esc — отмена. X — выкл.");
+        for (int i = 0; i < ACT_COUNT; ++i) {
+            ImGui::PushID(i);
+            if (gWaitingForKey == i) {
+                ImGui::Button("нажмите клавишу...", ImVec2(100, 0));
+            } else {
+                char label[32];
+                snprintf(label, sizeof(label), "%s", keyName(gCfg.hotkeys[i]));
+                if (ImGui::Button(label, ImVec2(100, 0))) gWaitingForKey = i;
             }
             ImGui::SameLine();
             ImGui::Text("%s", HotActionNames[i]);
-            ImGui::SameLine();
-            if (ImGui::SmallButton("X")) {
-                gCfg.hotkeys[i] = 0;   // отключить
-            }
+            ImGui::SameLine(ImGui::GetWindowWidth() - 50);
+            if (ImGui::SmallButton("X")) gCfg.hotkeys[i] = 0;
+            ImGui::PopID();
         }
-        ImGui::PopID();
-    }
-    if (ImGui::Button("Сбросить клавиши по умолчанию")) {
-        gCfg.hotkeys[ACT_TOGGLE_SETTINGS] = GLFW_KEY_F1;
-        gCfg.hotkeys[ACT_FLATTEN]         = GLFW_KEY_R;
-        gCfg.hotkeys[ACT_CRUMPLE]         = GLFW_KEY_C;
-        gCfg.hotkeys[ACT_SHAKE]           = GLFW_KEY_V;
-        gCfg.hotkeys[ACT_RESET_POS]       = GLFW_KEY_HOME;
-        gCfg.hotkeys[ACT_PAUSE]           = GLFW_KEY_SPACE;
-        gCfg.hotkeys[ACT_CYCLE_SHAPE]     = GLFW_KEY_TAB;
+        if (ImGui::Button("По умолчанию", ImVec2(-1, 0))) {
+            gCfg.hotkeys[ACT_TOGGLE_SETTINGS] = GLFW_KEY_F1;
+            gCfg.hotkeys[ACT_FLATTEN]         = GLFW_KEY_R;
+            gCfg.hotkeys[ACT_CRUMPLE]         = GLFW_KEY_C;
+            gCfg.hotkeys[ACT_SHAKE]           = GLFW_KEY_V;
+            gCfg.hotkeys[ACT_RESET_POS]       = GLFW_KEY_HOME;
+            gCfg.hotkeys[ACT_PAUSE]           = GLFW_KEY_SPACE;
+            gCfg.hotkeys[ACT_CYCLE_SHAPE]     = GLFW_KEY_TAB;
+        }
     }
 
-    ImGui::Separator();
-    if (ImGui::Button("Сохранить состояние")) saveState("rug_state.bin");
-    ImGui::SameLine();
-    if (ImGui::Button("Автозагрузка ON")) setAutostart(true);
-    ImGui::SameLine();
-    if (ImGui::Button("Автозагрузка OFF")) setAutostart(false);
+    if (ImGui::CollapsingHeader("Система")) {
+        if (ImGui::Button("Сохранить", ImVec2(-1, 0))) saveState("rug_state.bin");
+        if (ImGui::Button("Автозагрузка: вкл")) setAutostart(true);
+        ImGui::SameLine();
+        if (ImGui::Button("Автозагрузка: выкл")) setAutostart(false);
+    }
 
     ImGui::End();
 }
@@ -998,10 +1011,46 @@ int main() {
         io.Fonts->AddFontDefault();
     }
 
+    // Приятный тёмный стиль
     ImGui::StyleColorsDark();
     ImGuiStyle& style = ImGui::GetStyle();
-    style.WindowRounding = 6.f;
-    style.FrameRounding = 4.f;
+    style.WindowRounding    = 10.f;
+    style.ChildRounding     = 8.f;
+    style.FrameRounding     = 6.f;
+    style.PopupRounding     = 6.f;
+    style.GrabRounding      = 4.f;
+    style.TabRounding       = 6.f;
+    style.WindowBorderSize  = 0.f;
+    style.FrameBorderSize   = 0.f;
+    style.WindowPadding     = ImVec2(14, 12);
+    style.FramePadding      = ImVec2(10, 6);
+    style.ItemSpacing       = ImVec2(10, 8);
+    style.ItemInnerSpacing  = ImVec2(8, 5);
+    style.ScrollbarSize     = 12.f;
+    style.GrabMinSize       = 10.f;
+
+    ImVec4* c = style.Colors;
+    c[ImGuiCol_WindowBg]        = ImVec4(0.09f, 0.09f, 0.11f, 0.96f);
+    c[ImGuiCol_ChildBg]         = ImVec4(0.11f, 0.11f, 0.14f, 1.00f);
+    c[ImGuiCol_PopupBg]         = ImVec4(0.10f, 0.10f, 0.13f, 0.98f);
+    c[ImGuiCol_Border]          = ImVec4(0.25f, 0.25f, 0.30f, 0.50f);
+    c[ImGuiCol_FrameBg]         = ImVec4(0.16f, 0.16f, 0.20f, 1.00f);
+    c[ImGuiCol_FrameBgHovered]  = ImVec4(0.22f, 0.22f, 0.28f, 1.00f);
+    c[ImGuiCol_FrameBgActive]   = ImVec4(0.28f, 0.22f, 0.30f, 1.00f);
+    c[ImGuiCol_TitleBg]         = ImVec4(0.12f, 0.10f, 0.14f, 1.00f);
+    c[ImGuiCol_TitleBgActive]   = ImVec4(0.18f, 0.12f, 0.18f, 1.00f);
+    c[ImGuiCol_Header]          = ImVec4(0.28f, 0.16f, 0.22f, 1.00f);
+    c[ImGuiCol_HeaderHovered]   = ImVec4(0.36f, 0.20f, 0.28f, 1.00f);
+    c[ImGuiCol_HeaderActive]    = ImVec4(0.42f, 0.24f, 0.32f, 1.00f);
+    c[ImGuiCol_Button]          = ImVec4(0.32f, 0.16f, 0.22f, 1.00f);
+    c[ImGuiCol_ButtonHovered]   = ImVec4(0.42f, 0.22f, 0.28f, 1.00f);
+    c[ImGuiCol_ButtonActive]    = ImVec4(0.50f, 0.26f, 0.32f, 1.00f);
+    c[ImGuiCol_CheckMark]       = ImVec4(0.90f, 0.45f, 0.50f, 1.00f);
+    c[ImGuiCol_SliderGrab]      = ImVec4(0.70f, 0.30f, 0.38f, 1.00f);
+    c[ImGuiCol_SliderGrabActive]= ImVec4(0.85f, 0.40f, 0.48f, 1.00f);
+    c[ImGuiCol_Separator]       = ImVec4(0.30f, 0.22f, 0.28f, 0.70f);
+    c[ImGuiCol_Text]            = ImVec4(0.92f, 0.90f, 0.92f, 1.00f);
+    c[ImGuiCol_TextDisabled]    = ImVec4(0.50f, 0.48f, 0.52f, 1.00f);
 
     ImGui_ImplGlfw_InitForOpenGL(gWindow, true);
     ImGui_ImplOpenGL3_Init("#version 330");

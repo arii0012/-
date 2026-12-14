@@ -34,9 +34,17 @@ jobs:
         cd build
         cmake --build . --parallel
 
+    - name: Prepare release folder
+      shell: cmd
+      run: |
+        mkdir dist
+        copy build\rug_sim.exe dist\RugSim.exe
+        if exist build\icon.ico copy build\icon.ico dist\icon.ico
+        if exist icon.ico copy icon.ico dist\icon.ico
+
     - name: Upload artifact
       uses: actions/upload-artifact@v4
       with:
-        name: rug-sim-windows
-        path: build/rug_sim.exe
+        name: RugSim
+        path: dist/
         if-no-files-found: error
