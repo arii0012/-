@@ -88,7 +88,7 @@ target_link_libraries(rug_sim PRIVATE
 )
 
 if(WIN32)
-  target_link_libraries(rug_sim PRIVATE opengl32 gdi32 shell32 ole32 comdlg32)
+  target_link_libraries(rug_sim PRIVATE opengl32 gdi32 shell32 ole32 comdlg32 dwmapi)
 endif()
 
 if(MSVC)

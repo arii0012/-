@@ -21,6 +21,7 @@
 #include <windows.h>
 #include <shellapi.h>
 #include <commdlg.h>
+#include <dwmapi.h>
 
 #include <vector>
 #include <string>
@@ -550,47 +551,66 @@ uniform int uShape;
 uniform float uTime;
 out vec4 FragColor;
 
+float hash(vec2 p) {
+    return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+}
+
 float shapeMask(vec2 uv) {
     vec2 c = uv * 2.0 - 1.0;
     if (uShape == 0) return 1.0;
-    if (uShape == 1) return 1.0 - smoothstep(0.90, 1.05, length(c * vec2(1.0, 1.25)));
-    if (uShape == 2) return 1.0 - smoothstep(0.90, 1.05, length(c));
-    float w = 0.12 * sin(c.x * 7.0 + uTime) + 0.08 * sin(c.y * 5.0);
-    return 1.0 - smoothstep(0.82 + w, 0.98 + w, length(c * vec2(1.0, 1.15)));
+    if (uShape == 1) return 1.0 - smoothstep(0.88, 1.02, length(c * vec2(1.0, 1.22)));
+    if (uShape == 2) return 1.0 - smoothstep(0.88, 1.02, length(c));
+    float w = 0.11 * sin(c.x * 6.5 + uTime * 0.3) + 0.07 * sin(c.y * 5.0);
+    return 1.0 - smoothstep(0.80 + w, 0.96 + w, length(c * vec2(1.0, 1.12)));
 }
 
 void main() {
     float mask = shapeMask(vUV);
-    if (mask < 0.01) discard;
+    if (mask < 0.02) discard;
 
     vec3 n = normalize(vNrm);
-    float facing = n.z >= 0.0 ? 1.0 : -1.0;
+    float facing = n.z >= -0.05 ? 1.0 : -1.0;
     n *= facing;
 
-    float ao = 1.0 - 0.32 * (1.0 - abs(n.z));
-    float ndl = max(dot(n, normalize(uLightDir)), 0.0);
-    float sheen = 0.11 * pow(ndl, 8.0);
-    float shade = (0.48 + 0.52 * ndl + sheen) * ao;
+    // мягкий AO по наклону
+    float ao = mix(0.55, 1.0, clamp(abs(n.z), 0.0, 1.0));
+    ao = pow(ao, 1.2);
+
+    vec3 L = normalize(uLightDir);
+    float ndl = max(dot(n, L), 0.0);
+    // half-lambert для ткани
+    float wrap = ndl * 0.5 + 0.5;
+    float sheen = 0.18 * pow(ndl, 6.0);
+    float shade = (0.38 + 0.50 * wrap + sheen) * ao;
 
     vec3 tex = texture(uTex, vUV).rgb * uColorFilter;
+
+    // изнанка
     if (facing < 0.0) {
         float g = dot(tex, vec3(0.299, 0.587, 0.114));
-        tex = mix(tex * 0.35, vec3(0.69, 0.66, 0.74), 0.5);
+        tex = mix(vec3(g) * 0.55, vec3(0.62, 0.58, 0.68), 0.45);
+        shade *= 0.85;
     }
 
-    // микро-ворс
-    float pile = fract(sin(dot(vUV * 380.0, vec2(12.9898, 78.233))) * 43758.5453);
-    tex += (pile - 0.5) * uPile * 0.07;
+    // процедурный ворс / переплетение
+    float weave = abs(sin(vUV.x * 220.0)) * abs(sin(vUV.y * 180.0));
+    float pile = hash(floor(vUV * 280.0));
+    tex += (pile - 0.5) * uPile * 0.09;
+    tex *= 0.92 + 0.08 * weave;
 
-    // бахрома
+    // бахрома по краю
     float edge = min(min(vUV.x, 1.0 - vUV.x), min(vUV.y, 1.0 - vUV.y));
     if (edge < uFringe) {
         float f = edge / max(uFringe, 1e-4);
-        tex *= 0.65 + 0.35 * f;
-        if (f < 0.25 && fract(vUV.x * 70.0 + vUV.y * 35.0) > 0.55) discard;
+        float fringeNoise = hash(vUV * 90.0);
+        if (f < 0.35 && fringeNoise > 0.45 + f) discard;
+        tex *= 0.55 + 0.45 * f;
+        shade *= 0.7 + 0.3 * f;
     }
 
-    FragColor = vec4(tex * shade, mask);
+    // мягкий край маски
+    float alpha = smoothstep(0.02, 0.12, mask);
+    FragColor = vec4(tex * shade, alpha);
 }
 )";
 
@@ -640,16 +660,39 @@ void initGL() {
     glBufferData(GL_ELEMENT_ARRAY_BUFFER, gIndices.size() * sizeof(unsigned), gIndices.data(), GL_STATIC_DRAW);
     glBindVertexArray(0);
 
-    // дефолтная текстура 4×4 (персидский красный)
-    unsigned char px[] = {
-        180,40,40,255, 160,30,30,255, 180,40,40,255, 160,30,30,255,
-        160,30,30,255, 180,40,40,255, 160,30,30,255, 180,40,40,255,
-        180,40,40,255, 160,30,30,255, 180,40,40,255, 160,30,30,255,
-        160,30,30,255, 180,40,40,255, 160,30,30,255, 180,40,40,255
-    };
+    // Процедурная текстура 64x64 — персидский орнамент (упрощённо)
+    const int TW = 64, TH = 64;
+    std::vector<unsigned char> px(TW * TH * 4);
+    for (int y = 0; y < TH; ++y) {
+        for (int x = 0; x < TW; ++x) {
+            float u = x / float(TW);
+            float v = y / float(TH);
+            // базовый бордовый
+            float r = 0.55f + 0.15f * sin(u * 18.0f) * sin(v * 14.0f);
+            float g = 0.12f + 0.08f * sin(u * 22.0f + 1.0f);
+            float b = 0.14f + 0.10f * cos(v * 16.0f);
+            // медальон в центре
+            float d = hypotf(u - 0.5f, v - 0.5f);
+            if (d < 0.22f) {
+                r = 0.75f; g = 0.55f; b = 0.20f;
+            } else if (d < 0.28f) {
+                r = 0.20f; g = 0.15f; b = 0.35f;
+            }
+            // рамка
+            float border = std::min({u, v, 1.f - u, 1.f - v});
+            if (border < 0.06f) {
+                r = 0.15f; g = 0.10f; b = 0.25f;
+            }
+            int i = (y * TW + x) * 4;
+            px[i+0] = (unsigned char)(std::clamp(r, 0.f, 1.f) * 255);
+            px[i+1] = (unsigned char)(std::clamp(g, 0.f, 1.f) * 255);
+            px[i+2] = (unsigned char)(std::clamp(b, 0.f, 1.f) * 255);
+            px[i+3] = 255;
+        }
+    }
     glGenTextures(1, &gTexId);
     glBindTexture(GL_TEXTURE_2D, gTexId);
-    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, 4, 4, 0, GL_RGBA, GL_UNSIGNED_BYTE, px);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, TW, TH, 0, GL_RGBA, GL_UNSIGNED_BYTE, px.data());
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
@@ -731,11 +774,22 @@ void removeTrayIcon() {
 
 void applyPlacement() {
     LONG_PTR ex = GetWindowLongPtr(gHwnd, GWL_EXSTYLE);
+    // LAYERED + TOPMOST. Не ставим TRANSPARENT, чтобы клики по ковру работали.
     ex |= WS_EX_LAYERED | WS_EX_TOPMOST;
+    // Убираем appwindow, чтобы меньше мешало в alt-tab (опционально)
     SetWindowLongPtr(gHwnd, GWL_EXSTYLE, ex);
-    // цветовой ключ (1,2,3) — совпадает с clear color
-    SetLayeredWindowAttributes(gHwnd, RGB(1, 2, 3), 0, LWA_COLORKEY);
-    SetWindowPos(gHwnd, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+
+    // Используем per-pixel alpha через DWM / transparent framebuffer.
+    // Color-key больше не нужен — clear color = (0,0,0,0).
+    // На всякий случай оставляем полный альфа-блендинг окна.
+    SetLayeredWindowAttributes(gHwnd, 0, 255, LWA_ALPHA);
+
+    SetWindowPos(gHwnd, HWND_TOPMOST, 0, 0, 0, 0,
+                 SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+
+    // Просим DWM не рисовать фон окна
+    BOOL value = TRUE;
+    DwmSetWindowAttribute(gHwnd, 20 /* DWMWA_NCRENDERING_POLICY alternative */, &value, sizeof(value));
 }
 
 void setAutostart(bool enable) {
@@ -889,6 +943,8 @@ int main() {
     glfwWindowHint(GLFW_TRANSPARENT_FRAMEBUFFER, GLFW_TRUE);
     glfwWindowHint(GLFW_FLOATING, GLFW_TRUE);
     glfwWindowHint(GLFW_RESIZABLE, GLFW_FALSE);
+    glfwWindowHint(GLFW_FOCUS_ON_SHOW, GLFW_FALSE);
+    glfwWindowHint(GLFW_MOUSE_PASSTHROUGH, GLFW_FALSE);
 
     GLFWmonitor* mon = glfwGetPrimaryMonitor();
     const GLFWvidmode* mode = glfwGetVideoMode(mon);
@@ -916,7 +972,37 @@ int main() {
 
     IMGUI_CHECKVERSION();
     ImGui::CreateContext();
+    ImGuiIO& io = ImGui::GetIO();
+    io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;
+
+    // Кириллица: загружаем системный шрифт Windows
+    ImFontConfig fontCfg;
+    fontCfg.OversampleH = 2;
+    fontCfg.OversampleV = 2;
+    fontCfg.PixelSnapH = true;
+    const char* fontPaths[] = {
+        "C:\\Windows\\Fonts\\segoeui.ttf",
+        "C:\\Windows\\Fonts\\arial.ttf",
+        "C:\\Windows\\Fonts\\tahoma.ttf",
+        "C:\\Windows\\Fonts\\calibri.ttf"
+    };
+    ImFont* font = nullptr;
+    for (const char* fp : fontPaths) {
+        if (GetFileAttributesA(fp) != INVALID_FILE_ATTRIBUTES) {
+            font = io.Fonts->AddFontFromFileTTF(fp, 16.0f, &fontCfg,
+                io.Fonts->GetGlyphRangesCyrillic());
+            if (font) break;
+        }
+    }
+    if (!font) {
+        io.Fonts->AddFontDefault();
+    }
+
     ImGui::StyleColorsDark();
+    ImGuiStyle& style = ImGui::GetStyle();
+    style.WindowRounding = 6.f;
+    style.FrameRounding = 4.f;
+
     ImGui_ImplGlfw_InitForOpenGL(gWindow, true);
     ImGui_ImplOpenGL3_Init("#version 330");
 
@@ -927,8 +1013,8 @@ int main() {
     glEnable(GL_BLEND);
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
     glDisable(GL_DEPTH_TEST);
-    // цветовой ключ прозрачности
-    glClearColor(1.f / 255.f, 2.f / 255.f, 3.f / 255.f, 0.f);
+    // Полностью прозрачный фон (не цветовой ключ)
+    glClearColor(0.f, 0.f, 0.f, 0.f);
 
     while (!glfwWindowShouldClose(gWindow) && gRunning) {
         glfwPollEvents();
