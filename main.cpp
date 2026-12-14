@@ -1,0 +1,793 @@
+// RugSim — интерактивный 3D-ковёр
+// C++17 + OpenGL 3.3 Core + Dear ImGui + WinAPI (Windows)
+
+#define GLFW_EXPOSE_NATIVE_WIN32
+#include <GLFW/glfw3.h>
+#include <GLFW/glfw3native.h>
+#include <glad/glad.h>
+
+#include <imgui.h>
+#include <imgui_impl_glfw.h>
+#include <imgui_impl_opengl3.h>
+
+#include <glm/glm.hpp>
+#include <glm/gtc/matrix_transform.hpp>
+#include <glm/gtc/type_ptr.hpp>
+
+#define STB_IMAGE_IMPLEMENTATION
+#include <stb_image.h>
+
+#include <windows.h>
+#include <shellapi.h>
+#include <commdlg.h>
+
+#include <vector>
+#include <string>
+#include <fstream>
+#include <cmath>
+#include <algorithm>
+#include <cstring>
+#include <iostream>
+#include <cstdlib>
+
+// ===================== Константы =====================
+constexpr int   NXC        = 40;
+constexpr int   NYC        = 30;
+constexpr int   NXR        = 96;
+constexpr int   NYR        = 72;
+constexpr float FOCAL      = 2500.f;
+constexpr float GRAVITY    = 0.32f;
+constexpr float LIFT       = 75.f;
+constexpr int   ITERATIONS = 8;
+constexpr float THICKNESS  = 4.f;
+
+// ===================== Структуры =====================
+struct Particle {
+    glm::vec3 pos;
+    glm::vec3 prev;
+    glm::vec3 rest;
+};
+
+struct Spring {
+    int   a, b;
+    float rest;
+    float k;
+};
+
+struct AppConfig {
+    int   placement   = 3;          // 0 WorkerW, 1 Browser, 2 Attach, 3 AlwaysOnTop, 4 Taskbar
+    int   shape       = 0;          // 0 rect, 1 oval, 2 circle, 3 wavy
+    int   preset      = 0;
+    float scaleX      = 1.0f;
+    float scaleY      = 1.0f;
+    glm::vec3 colorFilter{1.f, 1.f, 1.f};
+    float pileDensity = 0.65f;
+    float softness    = 0.5f;
+    float fringeLen   = 0.12f;
+    float shadowAlpha = 0.4f;
+    float gravity     = GRAVITY;
+    float stiffness   = 1.0f;
+    float friction    = 0.78f;
+    float liftHeight  = LIFT;
+    float foldMemory  = 0.25f;
+    bool  showSettings = false;
+    char  texturePath[260]{};
+};
+
+// ===================== Глобальные =====================
+GLFWwindow*              gWindow   = nullptr;
+HWND                     gHwnd     = nullptr;
+NOTIFYICONDATAW          gNid{};
+bool                     gRunning  = true;
+
+AppConfig                gCfg;
+std::vector<Particle>    gParticles;
+std::vector<Spring>      gSprings;
+std::vector<int>         gBendIds;
+std::vector<float>       gOrigRestLen;
+
+GLuint gVao = 0, gVbo = 0, gEbo = 0;
+GLuint gProgram = 0;
+GLuint gTexId = 0;
+std::vector<float>       gVertices;
+std::vector<unsigned>    gIndices;
+int                      gIndexCount = 0;
+
+bool                     gGrabbing = false;
+int                      gGrabIdx  = -1;
+std::vector<int>         gGrabPatch;
+std::vector<glm::vec2>   gGrabOff;
+float                    gGrabZ0   = 0.f;
+glm::vec2                gGrabScrOff{0};
+glm::vec2                gGrabScr{0};
+int                      gGrabT    = 0;
+int                      gFreeT    = 0;
+
+// ===================== Утилиты =====================
+float smoothstep(float t) {
+    t = std::clamp(t, 0.f, 1.f);
+    return t * t * (3.f - 2.f * t);
+}
+
+glm::vec2 project(const glm::vec3& p, float cx, float cy) {
+    float s = FOCAL / (FOCAL - p.z);
+    return {(p.x - cx) * s + cx, (p.y - cy) * s + cy};
+}
+
+// ===================== Физика =====================
+void buildMesh(float sw, float sh) {
+    gParticles.clear();
+    gSprings.clear();
+    gBendIds.clear();
+    gOrigRestLen.clear();
+
+    const float CW = 688.f * gCfg.scaleX;
+    const float CH = 504.f * gCfg.scaleY;
+    const float cx = sw * 0.5f;
+    const float cy = sh * 0.5f;
+
+    for (int j = 0; j < NYC; ++j) {
+        for (int i = 0; i < NXC; ++i) {
+            Particle p;
+            p.rest = {
+                (i / float(NXC - 1) - 0.5f) * CW,
+                (j / float(NYC - 1) - 0.5f) * CH,
+                0.f
+            };
+            p.pos  = p.rest + glm::vec3(cx, cy, 0.f);
+            p.prev = p.pos;
+            gParticles.push_back(p);
+        }
+    }
+
+    auto addSpringGroup = [&](int di, int dj, float k) {
+        for (int j = 0; j < NYC; ++j) {
+            for (int i = 0; i < NXC; ++i) {
+                int ni = i + di;
+                int nj = j + dj;
+                if (ni < 0 || ni >= NXC || nj < 0 || nj >= NYC) continue;
+                int a = j * NXC + i;
+                int b = nj * NXC + ni;
+                float rest = glm::length(gParticles[b].rest - gParticles[a].rest);
+                gSprings.push_back({a, b, rest, k});
+                if (std::abs(k - 0.8f) < 0.01f) {
+                    gBendIds.push_back((int)gSprings.size() - 1);
+                    gOrigRestLen.push_back(rest);
+                }
+            }
+        }
+    };
+
+    addSpringGroup(1,  0, 1.0f);
+    addSpringGroup(0,  1, 1.0f);
+    addSpringGroup(1,  1, 0.6f);
+    addSpringGroup(1, -1, 0.6f);
+    addSpringGroup(2,  0, 0.8f);
+    addSpringGroup(0,  2, 0.8f);
+}
+
+void selfCollide() {
+    float maxZ = 0.f;
+    for (const auto& p : gParticles) maxZ = std::max(maxZ, p.pos.z);
+    if (maxZ < 6.f) return;
+
+    const float r2 = 19.f * 19.f;
+    for (size_t i = 0; i < gParticles.size(); ++i) {
+        int gi = int(i % NXC), gj = int(i / NXC);
+        for (size_t j = i + 1; j < gParticles.size(); ++j) {
+            int gi2 = int(j % NXC), gj2 = int(j / NXC);
+            if (std::max(std::abs(gi - gi2), std::abs(gj - gj2)) < 4) continue;
+
+            glm::vec2 dxy = glm::vec2(gParticles[i].pos) - glm::vec2(gParticles[j].pos);
+            if (glm::dot(dxy, dxy) >= r2) continue;
+
+            float dz = gParticles[i].pos.z - gParticles[j].pos.z;
+            if (dz > 0.f && dz < THICKNESS) {
+                float gap = THICKNESS - dz;
+                float upW   = (gParticles[j].pos.z <= 0.5f) ? 1.f : 0.5f;
+                float downW = (gParticles[i].pos.z <= 0.5f) ? 0.f : 0.5f;
+                gParticles[i].pos.z += gap * upW * 0.5f;
+                gParticles[j].pos.z -= gap * downW * 0.5f;
+            }
+        }
+    }
+}
+
+void settleFolds() {
+    for (size_t k = 0; k < gBendIds.size(); ++k) {
+        Spring& s = gSprings[gBendIds[k]];
+        Particle& A = gParticles[s.a];
+        Particle& B = gParticles[s.b];
+        float d = glm::length(B.pos - A.pos);
+        bool low = A.pos.z < THICKNESS + 1.f && B.pos.z < THICKNESS + 1.f;
+        if (low) {
+            float orig = gOrigRestLen[k];
+            s.rest = std::clamp(s.rest + (d - s.rest) * gCfg.foldMemory, orig * 0.25f, orig);
+        }
+    }
+}
+
+void updatePhysics(float cx, float cy, const glm::vec2& cur, bool pressed) {
+    if (pressed && !gGrabbing) {
+        float best = 1e9f;
+        int bestI = -1;
+        for (size_t i = 0; i < gParticles.size(); ++i) {
+            glm::vec2 scr = project(gParticles[i].pos, cx, cy);
+            float d = glm::length(scr - cur);
+            float score = d - 0.4f * gParticles[i].pos.z;
+            if (d < 40.f && score < best) {
+                best = score;
+                bestI = (int)i;
+            }
+        }
+        if (bestI >= 0) {
+            gGrabbing = true;
+            gGrabIdx = bestI;
+            gGrabPatch.clear();
+            gGrabOff.clear();
+            glm::vec2 base = glm::vec2(gParticles[bestI].rest);
+            for (size_t i = 0; i < gParticles.size(); ++i) {
+                if (glm::length(glm::vec2(gParticles[i].rest) - base) < 32.f) {
+                    gGrabPatch.push_back((int)i);
+                    gGrabOff.push_back(glm::vec2(gParticles[i].pos) - glm::vec2(gParticles[bestI].pos));
+                }
+            }
+            gGrabZ0 = gParticles[bestI].pos.z;
+            glm::vec2 scr = project(gParticles[bestI].pos, cx, cy);
+            gGrabScrOff = scr - cur;
+            gGrabScr = scr;
+            gGrabT = 0;
+        }
+    }
+
+    if (!pressed) {
+        gGrabbing = false;
+        gGrabIdx = -1;
+        ++gFreeT;
+    } else {
+        gFreeT = 0;
+    }
+
+    // Verlet
+    for (auto& p : gParticles) {
+        glm::vec3 V = p.pos - p.prev;
+        if (p.pos.z < THICKNESS + 1.f) {
+            V.x *= gCfg.friction;
+            V.y *= gCfg.friction;
+        }
+        V *= 0.99f;
+        p.prev = p.pos;
+        p.pos += V;
+        p.pos.z -= gCfg.gravity;
+        p.pos.z = std::max(p.pos.z, 0.f);
+    }
+
+    // Pin
+    if (gGrabbing) {
+        ++gGrabT;
+        glm::vec2 want = cur + gGrabScrOff;
+        gGrabScr += glm::clamp((want - gGrabScr) * 0.6f, glm::vec2(-50.f), glm::vec2(50.f));
+        float z = gGrabZ0 + gCfg.liftHeight * smoothstep(gGrabT / 14.f);
+        float s = FOCAL / (FOCAL - z);
+        float wx = cx + (gGrabScr.x - cx) / s;
+        float wy = cy + (gGrabScr.y - cy) / s;
+        for (size_t k = 0; k < gGrabPatch.size(); ++k) {
+            int idx = gGrabPatch[k];
+            gParticles[idx].pos = {wx + gGrabOff[k].x, wy + gGrabOff[k].y, z};
+            gParticles[idx].prev = gParticles[idx].pos;
+        }
+    }
+
+    for (int it = 0; it < ITERATIONS; ++it) {
+        if (gGrabbing) {
+            float z = gGrabZ0 + gCfg.liftHeight * smoothstep(gGrabT / 14.f);
+            float s = FOCAL / (FOCAL - z);
+            float wx = cx + (gGrabScr.x - cx) / s;
+            float wy = cy + (gGrabScr.y - cy) / s;
+            for (size_t k = 0; k < gGrabPatch.size(); ++k) {
+                int idx = gGrabPatch[k];
+                gParticles[idx].pos = {wx + gGrabOff[k].x, wy + gGrabOff[k].y, z};
+            }
+        }
+        for (auto& s : gSprings) {
+            Particle& A = gParticles[s.a];
+            Particle& B = gParticles[s.b];
+            glm::vec3 d = B.pos - A.pos;
+            float dist = glm::length(d) + 1e-9f;
+            glm::vec3 corr = d * ((dist - s.rest) / dist) * (0.5f * s.k * gCfg.stiffness);
+            A.pos += corr;
+            B.pos -= corr;
+        }
+        for (auto& p : gParticles) p.pos.z = std::max(p.pos.z, 0.f);
+    }
+
+    selfCollide();
+    for (auto& p : gParticles) p.pos.z = std::max(p.pos.z, 0.f);
+
+    if (!gGrabbing && gFreeT > 25) settleFolds();
+}
+
+// ===================== Рендер-меш =====================
+void fineMesh(std::vector<glm::vec3>& out) {
+    out.resize(NYR * NXR);
+    for (int j = 0; j < NYR; ++j) {
+        float v = j / float(NYR - 1) * (NYC - 1);
+        int j0 = std::min((int)std::floor(v), NYC - 2);
+        float fj = v - j0;
+        for (int i = 0; i < NXR; ++i) {
+            float u = i / float(NXR - 1) * (NXC - 1);
+            int i0 = std::min((int)std::floor(u), NXC - 2);
+            float fi = u - i0;
+            auto sample = [&](int ii, int jj) {
+                return gParticles[jj * NXC + ii].pos;
+            };
+            out[j * NXR + i] =
+                (1.f - fi) * (1.f - fj) * sample(i0, j0) +
+                fi * (1.f - fj) * sample(i0 + 1, j0) +
+                (1.f - fi) * fj * sample(i0, j0 + 1) +
+                fi * fj * sample(i0 + 1, j0 + 1);
+        }
+    }
+}
+
+// ===================== Шейдеры =====================
+const char* VS = R"(
+#version 330 core
+layout(location = 0) in vec3 aPos;
+layout(location = 1) in vec2 aUV;
+layout(location = 2) in vec3 aNrm;
+uniform mat4 uMVP;
+out vec2 vUV;
+out vec3 vNrm;
+out vec3 vPos;
+void main() {
+    vUV  = aUV;
+    vNrm = aNrm;
+    vPos = aPos;
+    gl_Position = uMVP * vec4(aPos, 1.0);
+}
+)";
+
+const char* FS = R"(
+#version 330 core
+in vec2 vUV;
+in vec3 vNrm;
+in vec3 vPos;
+uniform sampler2D uTex;
+uniform vec3 uLightDir;
+uniform vec3 uColorFilter;
+uniform float uPile;
+uniform float uFringe;
+uniform int uShape;
+uniform float uTime;
+out vec4 FragColor;
+
+float shapeMask(vec2 uv) {
+    vec2 c = uv * 2.0 - 1.0;
+    if (uShape == 0) return 1.0;
+    if (uShape == 1) return 1.0 - smoothstep(0.90, 1.05, length(c * vec2(1.0, 1.25)));
+    if (uShape == 2) return 1.0 - smoothstep(0.90, 1.05, length(c));
+    float w = 0.12 * sin(c.x * 7.0 + uTime) + 0.08 * sin(c.y * 5.0);
+    return 1.0 - smoothstep(0.82 + w, 0.98 + w, length(c * vec2(1.0, 1.15)));
+}
+
+void main() {
+    float mask = shapeMask(vUV);
+    if (mask < 0.01) discard;
+
+    vec3 n = normalize(vNrm);
+    float facing = n.z >= 0.0 ? 1.0 : -1.0;
+    n *= facing;
+
+    float ao = 1.0 - 0.32 * (1.0 - abs(n.z));
+    float ndl = max(dot(n, normalize(uLightDir)), 0.0);
+    float sheen = 0.11 * pow(ndl, 8.0);
+    float shade = (0.48 + 0.52 * ndl + sheen) * ao;
+
+    vec3 tex = texture(uTex, vUV).rgb * uColorFilter;
+    if (facing < 0.0) {
+        float g = dot(tex, vec3(0.299, 0.587, 0.114));
+        tex = mix(tex * 0.35, vec3(0.69, 0.66, 0.74), 0.5);
+    }
+
+    // микро-ворс
+    float pile = fract(sin(dot(vUV * 380.0, vec2(12.9898, 78.233))) * 43758.5453);
+    tex += (pile - 0.5) * uPile * 0.07;
+
+    // бахрома
+    float edge = min(min(vUV.x, 1.0 - vUV.x), min(vUV.y, 1.0 - vUV.y));
+    if (edge < uFringe) {
+        float f = edge / max(uFringe, 1e-4);
+        tex *= 0.65 + 0.35 * f;
+        if (f < 0.25 && fract(vUV.x * 70.0 + vUV.y * 35.0) > 0.55) discard;
+    }
+
+    FragColor = vec4(tex * shade, mask);
+}
+)";
+
+GLuint compileShader(GLenum type, const char* src) {
+    GLuint s = glCreateShader(type);
+    glShaderSource(s, 1, &src, nullptr);
+    glCompileShader(s);
+    GLint ok = 0;
+    glGetShaderiv(s, GL_COMPILE_STATUS, &ok);
+    if (!ok) {
+        char log[512];
+        glGetShaderInfoLog(s, 512, nullptr, log);
+        std::cerr << "Shader compile error:\n" << log << std::endl;
+    }
+    return s;
+}
+
+void initGL() {
+    GLuint vs = compileShader(GL_VERTEX_SHADER, VS);
+    GLuint fs = compileShader(GL_FRAGMENT_SHADER, FS);
+    gProgram = glCreateProgram();
+    glAttachShader(gProgram, vs);
+    glAttachShader(gProgram, fs);
+    glLinkProgram(gProgram);
+    glDeleteShader(vs);
+    glDeleteShader(fs);
+
+    glGenVertexArrays(1, &gVao);
+    glGenBuffers(1, &gVbo);
+    glGenBuffers(1, &gEbo);
+
+    gIndices.clear();
+    for (int j = 0; j < NYR - 1; ++j) {
+        for (int i = 0; i < NXR - 1; ++i) {
+            unsigned a = j * NXR + i;
+            unsigned b = a + 1;
+            unsigned c = a + NXR;
+            unsigned d = c + 1;
+            gIndices.push_back(a); gIndices.push_back(b); gIndices.push_back(d);
+            gIndices.push_back(a); gIndices.push_back(d); gIndices.push_back(c);
+        }
+    }
+    gIndexCount = (int)gIndices.size();
+
+    glBindVertexArray(gVao);
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, gEbo);
+    glBufferData(GL_ELEMENT_ARRAY_BUFFER, gIndices.size() * sizeof(unsigned), gIndices.data(), GL_STATIC_DRAW);
+    glBindVertexArray(0);
+
+    // дефолтная текстура 4×4 (персидский красный)
+    unsigned char px[] = {
+        180,40,40,255, 160,30,30,255, 180,40,40,255, 160,30,30,255,
+        160,30,30,255, 180,40,40,255, 160,30,30,255, 180,40,40,255,
+        180,40,40,255, 160,30,30,255, 180,40,40,255, 160,30,30,255,
+        160,30,30,255, 180,40,40,255, 160,30,30,255, 180,40,40,255
+    };
+    glGenTextures(1, &gTexId);
+    glBindTexture(GL_TEXTURE_2D, gTexId);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, 4, 4, 0, GL_RGBA, GL_UNSIGNED_BYTE, px);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
+    glGenerateMipmap(GL_TEXTURE_2D);
+}
+
+void loadTexture(const char* path) {
+    int w, h, n;
+    unsigned char* data = stbi_load(path, &w, &h, &n, 4);
+    if (!data) {
+        std::cerr << "Failed to load texture: " << path << std::endl;
+        return;
+    }
+    glBindTexture(GL_TEXTURE_2D, gTexId);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, w, h, 0, GL_RGBA, GL_UNSIGNED_BYTE, data);
+    glGenerateMipmap(GL_TEXTURE_2D);
+    stbi_image_free(data);
+    strncpy_s(gCfg.texturePath, path, 259);
+}
+
+void updateRenderMesh() {
+    std::vector<glm::vec3> fine;
+    fineMesh(fine);
+
+    gVertices.clear();
+    gVertices.reserve(NYR * NXR * 8);
+
+    for (int j = 0; j < NYR; ++j) {
+        for (int i = 0; i < NXR; ++i) {
+            glm::vec3 p = fine[j * NXR + i];
+            glm::vec3 n(0.f, 0.f, 1.f);
+            if (i < NXR - 1 && j < NYR - 1) {
+                glm::vec3 d1 = fine[j * NXR + i + 1] - p;
+                glm::vec3 d2 = fine[(j + 1) * NXR + i] - p;
+                n = glm::normalize(glm::cross(d1, d2));
+            }
+            float u = i / float(NXR - 1);
+            float v = j / float(NYR - 1);
+            gVertices.push_back(p.x);
+            gVertices.push_back(p.y);
+            gVertices.push_back(p.z);
+            gVertices.push_back(u);
+            gVertices.push_back(v);
+            gVertices.push_back(n.x);
+            gVertices.push_back(n.y);
+            gVertices.push_back(n.z);
+        }
+    }
+
+    glBindVertexArray(gVao);
+    glBindBuffer(GL_ARRAY_BUFFER, gVbo);
+    glBufferData(GL_ARRAY_BUFFER, gVertices.size() * sizeof(float), gVertices.data(), GL_DYNAMIC_DRAW);
+    glEnableVertexAttribArray(0);
+    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)0);
+    glEnableVertexAttribArray(1);
+    glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)(3 * sizeof(float)));
+    glEnableVertexAttribArray(2);
+    glVertexAttribPointer(2, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)(5 * sizeof(float)));
+    glBindVertexArray(0);
+}
+
+// ===================== WinAPI / трей =====================
+void createTrayIcon() {
+    ZeroMemory(&gNid, sizeof(gNid));
+    gNid.cbSize = sizeof(gNid);
+    gNid.hWnd = gHwnd;
+    gNid.uID = 1;
+    gNid.uFlags = NIF_ICON | NIF_MESSAGE | NIF_TIP;
+    gNid.uCallbackMessage = WM_APP + 1;
+    gNid.hIcon = LoadIcon(nullptr, IDI_APPLICATION);
+    wcscpy_s(gNid.szTip, L"RugSim");
+    Shell_NotifyIconW(NIM_ADD, &gNid);
+}
+
+void removeTrayIcon() {
+    Shell_NotifyIconW(NIM_DELETE, &gNid);
+}
+
+void applyPlacement() {
+    LONG_PTR ex = GetWindowLongPtr(gHwnd, GWL_EXSTYLE);
+    ex |= WS_EX_LAYERED | WS_EX_TOPMOST;
+    SetWindowLongPtr(gHwnd, GWL_EXSTYLE, ex);
+    // цветовой ключ (1,2,3) — совпадает с clear color
+    SetLayeredWindowAttributes(gHwnd, RGB(1, 2, 3), 0, LWA_COLORKEY);
+    SetWindowPos(gHwnd, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+}
+
+void setAutostart(bool enable) {
+    HKEY hKey = nullptr;
+    if (RegOpenKeyExW(HKEY_CURRENT_USER,
+                      L"Software\\Microsoft\\Windows\\CurrentVersion\\Run",
+                      0, KEY_WRITE, &hKey) == ERROR_SUCCESS) {
+        if (enable) {
+            wchar_t path[MAX_PATH];
+            GetModuleFileNameW(nullptr, path, MAX_PATH);
+            RegSetValueExW(hKey, L"RugSim", 0, REG_SZ,
+                           (const BYTE*)path,
+                           (DWORD)((wcslen(path) + 1) * sizeof(wchar_t)));
+        } else {
+            RegDeleteValueW(hKey, L"RugSim");
+        }
+        RegCloseKey(hKey);
+    }
+}
+
+// ===================== Сохранение =====================
+void saveState(const char* path) {
+    std::ofstream f(path, std::ios::binary);
+    if (!f) return;
+    f.write(reinterpret_cast<const char*>(&gCfg), sizeof(gCfg));
+    size_t n = gParticles.size();
+    f.write(reinterpret_cast<const char*>(&n), sizeof(n));
+    for (const auto& p : gParticles) {
+        f.write(reinterpret_cast<const char*>(&p.pos), sizeof(p.pos));
+        f.write(reinterpret_cast<const char*>(&p.prev), sizeof(p.prev));
+    }
+}
+
+void loadState(const char* path) {
+    std::ifstream f(path, std::ios::binary);
+    if (!f) return;
+    f.read(reinterpret_cast<char*>(&gCfg), sizeof(gCfg));
+    size_t n = 0;
+    f.read(reinterpret_cast<char*>(&n), sizeof(n));
+    if (n == gParticles.size()) {
+        for (auto& p : gParticles) {
+            f.read(reinterpret_cast<char*>(&p.pos), sizeof(p.pos));
+            f.read(reinterpret_cast<char*>(&p.prev), sizeof(p.prev));
+        }
+    }
+}
+
+// ===================== UI =====================
+void drawUI() {
+    if (!gCfg.showSettings) return;
+
+    ImGui::SetNextWindowSize(ImVec2(380, 520), ImGuiCond_FirstUseEver);
+    ImGui::Begin("RugSim Settings", &gCfg.showSettings);
+
+    ImGui::Combo("Размещение", &gCfg.placement,
+                 "WorkerW (Desktop)\0Browser\0Attach Window\0Always on Top\0Taskbar\0");
+    if (ImGui::Button("Применить размещение")) applyPlacement();
+
+    ImGui::Separator();
+    ImGui::Combo("Форма", &gCfg.shape, "Прямоугольный\0Овальный\0Круглый\0Фигурный\0");
+    ImGui::Combo("Пресет", &gCfg.preset, "Персидский\0Скандинавский\0Пушистый мех\0Газон\0");
+
+    if (ImGui::Button("Загрузить текстуру...")) {
+        OPENFILENAMEA ofn{};
+        char file[260]{};
+        ofn.lStructSize = sizeof(ofn);
+        ofn.hwndOwner = gHwnd;
+        ofn.lpstrFilter = "Images\0*.png;*.jpg;*.jpeg;*.bmp\0All\0*.*\0";
+        ofn.lpstrFile = file;
+        ofn.nMaxFile = 260;
+        ofn.Flags = OFN_FILEMUSTEXIST | OFN_PATHMUSTEXIST;
+        if (GetOpenFileNameA(&ofn)) {
+            loadTexture(file);
+        }
+    }
+
+    ImGui::SliderFloat("Масштаб X", &gCfg.scaleX, 0.3f, 2.5f);
+    ImGui::SliderFloat("Масштаб Y", &gCfg.scaleY, 0.3f, 2.5f);
+    ImGui::ColorEdit3("Цветовой фильтр", &gCfg.colorFilter.x);
+    ImGui::SliderFloat("Густота ворса", &gCfg.pileDensity, 0.f, 1.f);
+    ImGui::SliderFloat("Длина бахромы", &gCfg.fringeLen, 0.f, 0.4f);
+
+    ImGui::Separator();
+    ImGui::SliderFloat("Гравитация", &gCfg.gravity, 0.05f, 1.0f);
+    ImGui::SliderFloat("Жёсткость", &gCfg.stiffness, 0.2f, 2.0f);
+    ImGui::SliderFloat("Трение", &gCfg.friction, 0.4f, 0.95f);
+    ImGui::SliderFloat("Высота подъёма", &gCfg.liftHeight, 20.f, 150.f);
+    ImGui::SliderFloat("Память складок", &gCfg.foldMemory, 0.05f, 0.5f);
+
+    if (ImGui::Button("Расправить")) {
+        for (auto& p : gParticles) {
+            p.pos = p.rest + glm::vec3(
+                gParticles[0].pos.x - gParticles[0].rest.x,
+                gParticles[0].pos.y - gParticles[0].rest.y, 0.f);
+            p.prev = p.pos;
+        }
+    }
+    ImGui::SameLine();
+    if (ImGui::Button("Скомкать")) {
+        for (auto& p : gParticles) {
+            p.pos.z += (rand() % 100) / 18.f;
+            p.prev = p.pos;
+        }
+    }
+    ImGui::SameLine();
+    if (ImGui::Button("Встряхнуть")) {
+        for (auto& p : gParticles) {
+            p.pos.z += 25.f + (rand() % 50);
+            p.prev.z = p.pos.z - 4.f;
+        }
+    }
+
+    ImGui::Separator();
+    if (ImGui::Button("Сохранить состояние")) saveState("rug_state.bin");
+    ImGui::SameLine();
+    if (ImGui::Button("Автозагрузка ON")) setAutostart(true);
+    ImGui::SameLine();
+    if (ImGui::Button("Автозагрузка OFF")) setAutostart(false);
+
+    ImGui::End();
+}
+
+// ===================== Main =====================
+int main() {
+    if (!glfwInit()) {
+        std::cerr << "Failed to init GLFW\n";
+        return 1;
+    }
+
+    glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
+    glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
+    glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
+    glfwWindowHint(GLFW_DECORATED, GLFW_FALSE);
+    glfwWindowHint(GLFW_TRANSPARENT_FRAMEBUFFER, GLFW_TRUE);
+    glfwWindowHint(GLFW_FLOATING, GLFW_TRUE);
+    glfwWindowHint(GLFW_RESIZABLE, GLFW_FALSE);
+
+    GLFWmonitor* mon = glfwGetPrimaryMonitor();
+    const GLFWvidmode* mode = glfwGetVideoMode(mon);
+    int sw = mode->width;
+    int sh = mode->height;
+
+    gWindow = glfwCreateWindow(sw, sh, "RugSim", nullptr, nullptr);
+    if (!gWindow) {
+        std::cerr << "Failed to create window\n";
+        glfwTerminate();
+        return 1;
+    }
+
+    glfwMakeContextCurrent(gWindow);
+    glfwSwapInterval(1);
+
+    if (!gladLoadGLLoader((GLADloadproc)glfwGetProcAddress)) {
+        std::cerr << "Failed to load GLAD\n";
+        return 1;
+    }
+
+    gHwnd = glfwGetWin32Window(gWindow);
+    applyPlacement();
+    createTrayIcon();
+
+    IMGUI_CHECKVERSION();
+    ImGui::CreateContext();
+    ImGui::StyleColorsDark();
+    ImGui_ImplGlfw_InitForOpenGL(gWindow, true);
+    ImGui_ImplOpenGL3_Init("#version 330");
+
+    initGL();
+    buildMesh(static_cast<float>(sw), static_cast<float>(sh));
+    loadState("rug_state.bin");
+
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    glDisable(GL_DEPTH_TEST);
+    // цветовой ключ прозрачности
+    glClearColor(1.f / 255.f, 2.f / 255.f, 3.f / 255.f, 0.f);
+
+    while (!glfwWindowShouldClose(gWindow) && gRunning) {
+        glfwPollEvents();
+
+        if (glfwGetKey(gWindow, GLFW_KEY_ESCAPE) == GLFW_PRESS)
+            gRunning = false;
+        if (glfwGetKey(gWindow, GLFW_KEY_F1) == GLFW_PRESS) {
+            static bool wasDown = false;
+            if (!wasDown) gCfg.showSettings = !gCfg.showSettings;
+            wasDown = true;
+        } else {
+            // reset edge
+        }
+
+        double mx, my;
+        glfwGetCursorPos(gWindow, &mx, &my);
+        bool pressed = glfwGetMouseButton(gWindow, GLFW_MOUSE_BUTTON_LEFT) == GLFW_PRESS;
+
+        float cx = sw * 0.5f;
+        float cy = sh * 0.5f;
+        updatePhysics(cx, cy, {static_cast<float>(mx), static_cast<float>(my)}, pressed);
+        updateRenderMesh();
+
+        glViewport(0, 0, sw, sh);
+        glClear(GL_COLOR_BUFFER_BIT);
+
+        glUseProgram(gProgram);
+        glm::mat4 proj = glm::ortho(0.f, static_cast<float>(sw),
+                                    static_cast<float>(sh), 0.f, -3000.f, 3000.f);
+        glUniformMatrix4fv(glGetUniformLocation(gProgram, "uMVP"), 1, GL_FALSE, glm::value_ptr(proj));
+        glUniform3f(glGetUniformLocation(gProgram, "uLightDir"), -0.35f, -0.45f, 0.82f);
+        glUniform3fv(glGetUniformLocation(gProgram, "uColorFilter"), 1, &gCfg.colorFilter.x);
+        glUniform1f(glGetUniformLocation(gProgram, "uPile"), gCfg.pileDensity);
+        glUniform1f(glGetUniformLocation(gProgram, "uFringe"), gCfg.fringeLen);
+        glUniform1i(glGetUniformLocation(gProgram, "uShape"), gCfg.shape);
+        glUniform1f(glGetUniformLocation(gProgram, "uTime"), static_cast<float>(glfwGetTime()));
+
+        glActiveTexture(GL_TEXTURE0);
+        glBindTexture(GL_TEXTURE_2D, gTexId);
+        glUniform1i(glGetUniformLocation(gProgram, "uTex"), 0);
+
+        glBindVertexArray(gVao);
+        glDrawElements(GL_TRIANGLES, gIndexCount, GL_UNSIGNED_INT, nullptr);
+        glBindVertexArray(0);
+
+        // ImGui
+        ImGui_ImplOpenGL3_NewFrame();
+        ImGui_ImplGlfw_NewFrame();
+        ImGui::NewFrame();
+        drawUI();
+        ImGui::Render();
+        ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
+
+        glfwSwapBuffers(gWindow);
+    }
+
+    saveState("rug_state.bin");
+    removeTrayIcon();
+
+    ImGui_ImplOpenGL3_Shutdown();
+    ImGui_ImplGlfw_Shutdown();
+    ImGui::DestroyContext();
+
+    glfwDestroyWindow(gWindow);
+    glfwTerminate();
+    return 0;
+}
