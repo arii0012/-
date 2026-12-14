@@ -5,21 +5,24 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
+# Разрешаем старые CMakeLists зависимостей (glad и др.)
+set(CMAKE_POLICY_VERSION_MINIMUM 3.5 CACHE STRING "" FORCE)
+
 include(FetchContent)
 
-# GLFW
+# ---------- GLFW ----------
 FetchContent_Declare(
   glfw
   GIT_REPOSITORY https://github.com/glfw/glfw.git
   GIT_TAG        3.4
 )
-set(GLFW_BUILD_DOCS OFF CACHE BOOL "" FORCE)
-set(GLFW_BUILD_TESTS OFF CACHE BOOL "" FORCE)
+set(GLFW_BUILD_DOCS     OFF CACHE BOOL "" FORCE)
+set(GLFW_BUILD_TESTS    OFF CACHE BOOL "" FORCE)
 set(GLFW_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
-set(GLFW_INSTALL OFF CACHE BOOL "" FORCE)
+set(GLFW_INSTALL        OFF CACHE BOOL "" FORCE)
 FetchContent_MakeAvailable(glfw)
 
-# GLAD
+# ---------- GLAD ----------
 FetchContent_Declare(
   glad
   GIT_REPOSITORY https://github.com/Dav1dde/glad.git
@@ -27,7 +30,7 @@ FetchContent_Declare(
 )
 FetchContent_MakeAvailable(glad)
 
-# Dear ImGui
+# ---------- Dear ImGui ----------
 FetchContent_Declare(
   imgui
   GIT_REPOSITORY https://github.com/ocornut/imgui.git
@@ -35,7 +38,7 @@ FetchContent_Declare(
 )
 FetchContent_MakeAvailable(imgui)
 
-# GLM
+# ---------- GLM ----------
 FetchContent_Declare(
   glm
   GIT_REPOSITORY https://github.com/g-truc/glm.git
@@ -43,7 +46,7 @@ FetchContent_Declare(
 )
 FetchContent_MakeAvailable(glm)
 
-# stb (header-only)
+# ---------- stb (header-only) ----------
 FetchContent_Declare(
   stb
   GIT_REPOSITORY https://github.com/nothings/stb.git
@@ -51,7 +54,7 @@ FetchContent_Declare(
 )
 FetchContent_MakeAvailable(stb)
 
-# ImGui static lib
+# ---------- ImGui static lib ----------
 add_library(imgui_lib STATIC
   ${imgui_SOURCE_DIR}/imgui.cpp
   ${imgui_SOURCE_DIR}/imgui_draw.cpp
@@ -66,7 +69,7 @@ target_include_directories(imgui_lib PUBLIC
 )
 target_link_libraries(imgui_lib PUBLIC glfw)
 
-# Executable
+# ---------- Executable ----------
 add_executable(rug_sim main.cpp)
 
 target_include_directories(rug_sim PRIVATE

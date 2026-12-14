@@ -15,48 +15,26 @@ jobs:
     - name: Checkout
       uses: actions/checkout@v4
 
-    - name: Setup MSVC
+    - name: Setup MSVC environment
       uses: ilammy/msvc-dev-cmd@v1
+
+    - name: Install Ninja
+      run: choco install ninja -y
 
     - name: Configure CMake
       run: |
         mkdir build
         cd build
-        cmake .. -G "Ninja" -DCMAKE_BUILD_TYPE=Release
+        cmake .. -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_POLICY_VERSION_MINIMUM=3.5
 
     - name: Build
       run: |
         cd build
-        cmake --build . --config Release --parallel
+        cmake --build . --parallel
 
     - name: Upload artifact
       uses: actions/upload-artifact@v4
       with:
         name: rug-sim-windows
-        path: |
-          build/rug_sim.exe
-          build/*.dll
-        if-no-files-found: warn
-
-  build-msvc:
-    runs-on: windows-latest
-    steps:
-    - uses: actions/checkout@v4
-
-    - name: Configure (Visual Studio)
-      run: |
-        mkdir build
-        cd build
-        cmake .. -G "Visual Studio 17 2022" -A x64
-
-    - name: Build
-      run: |
-        cd build
-        cmake --build . --config Release --parallel
-
-    - name: Upload
-      uses: actions/upload-artifact@v4
-      with:
-        name: rug-sim-msvc
-        path: build/Release/rug_sim.exe
-        if-no-files-found: warn
+        path: build/rug_sim.exe
+        if-no-files-found: error
