@@ -5,8 +5,11 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-# Разрешаем старые CMakeLists зависимостей (glad и др.)
-set(CMAKE_POLICY_VERSION_MINIMUM 3.5 CACHE STRING "" FORCE)
+# Совместимость со старыми CMakeLists зависимостей (glad, glm и т.д.)
+if(POLICY CMP0000)
+  # ничего
+endif()
+set(CMAKE_POLICY_VERSION_MINIMUM "3.5")
 
 include(FetchContent)
 
