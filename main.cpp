@@ -54,6 +54,28 @@ struct Spring {
     float k;
 };
 
+// Действия, на которые можно назначить клавиши
+enum HotAction {
+    ACT_TOGGLE_SETTINGS = 0,
+    ACT_FLATTEN,
+    ACT_CRUMPLE,
+    ACT_SHAKE,
+    ACT_RESET_POS,
+    ACT_PAUSE,
+    ACT_CYCLE_SHAPE,
+    ACT_COUNT
+};
+
+const char* HotActionNames[ACT_COUNT] = {
+    "Открыть настройки",
+    "Расправить ковёр",
+    "Скомкать",
+    "Встряхнуть",
+    "Сбросить позицию",
+    "Пауза физики",
+    "Сменить форму"
+};
+
 struct AppConfig {
     int   placement   = 3;          // 0 WorkerW, 1 Browser, 2 Attach, 3 AlwaysOnTop, 4 Taskbar
     int   shape       = 0;          // 0 rect, 1 oval, 2 circle, 3 wavy
@@ -71,7 +93,19 @@ struct AppConfig {
     float liftHeight  = LIFT;
     float foldMemory  = 0.25f;
     bool  showSettings = false;
+    bool  physicsPaused = false;
     char  texturePath[260]{};
+
+    // Горячие клавиши (GLFW_KEY_*, 0 = отключено)
+    int hotkeys[ACT_COUNT] = {
+        GLFW_KEY_F1,     // настройки
+        GLFW_KEY_R,      // расправить
+        GLFW_KEY_C,      // скомкать
+        GLFW_KEY_V,      // встряхнуть
+        GLFW_KEY_HOME,   // сброс позиции
+        GLFW_KEY_SPACE,  // пауза
+        GLFW_KEY_TAB     // смена формы
+    };
 };
 
 // ===================== Глобальные =====================
@@ -115,6 +149,139 @@ glm::vec2 project(const glm::vec3& p, float cx, float cy) {
 }
 
 // ===================== Физика =====================
+
+// ===================== Горячие клавиши =====================
+const char* keyName(int key) {
+    if (key == 0) return "(нет)";
+    const char* n = glfwGetKeyName(key, 0);
+    if (n) return n;
+    switch (key) {
+        case GLFW_KEY_SPACE:   return "Space";
+        case GLFW_KEY_ESCAPE:  return "Esc";
+        case GLFW_KEY_ENTER:   return "Enter";
+        case GLFW_KEY_TAB:     return "Tab";
+        case GLFW_KEY_BACKSPACE: return "Backspace";
+        case GLFW_KEY_INSERT:  return "Insert";
+        case GLFW_KEY_DELETE:  return "Delete";
+        case GLFW_KEY_RIGHT:   return "Right";
+        case GLFW_KEY_LEFT:    return "Left";
+        case GLFW_KEY_DOWN:    return "Down";
+        case GLFW_KEY_UP:      return "Up";
+        case GLFW_KEY_PAGE_UP: return "PageUp";
+        case GLFW_KEY_PAGE_DOWN: return "PageDown";
+        case GLFW_KEY_HOME:    return "Home";
+        case GLFW_KEY_END:     return "End";
+        case GLFW_KEY_F1:      return "F1";
+        case GLFW_KEY_F2:      return "F2";
+        case GLFW_KEY_F3:      return "F3";
+        case GLFW_KEY_F4:      return "F4";
+        case GLFW_KEY_F5:      return "F5";
+        case GLFW_KEY_F6:      return "F6";
+        case GLFW_KEY_F7:      return "F7";
+        case GLFW_KEY_F8:      return "F8";
+        case GLFW_KEY_F9:      return "F9";
+        case GLFW_KEY_F10:     return "F10";
+        case GLFW_KEY_F11:     return "F11";
+        case GLFW_KEY_F12:     return "F12";
+        default: return "?";
+    }
+}
+
+int gWaitingForKey = -1;   // индекс действия, которое ждёт назначения (-1 = нет)
+bool gKeyWasDown[ACT_COUNT] = {};
+
+void doFlatten() {
+    for (auto& p : gParticles) {
+        p.pos = p.rest + glm::vec3(
+            gParticles[0].pos.x - gParticles[0].rest.x,
+            gParticles[0].pos.y - gParticles[0].rest.y, 0.f);
+        p.prev = p.pos;
+    }
+}
+
+void doCrumple() {
+    for (auto& p : gParticles) {
+        p.pos.z += (rand() % 100) / 18.f;
+        p.prev = p.pos;
+    }
+}
+
+void doShake() {
+    for (auto& p : gParticles) {
+        p.pos.z += 25.f + (rand() % 50);
+        p.prev.z = p.pos.z - 4.f;
+    }
+}
+
+void doResetPos(float sw, float sh) {
+    float cx = sw * 0.5f, cy = sh * 0.5f;
+    for (auto& p : gParticles) {
+        p.pos = p.rest + glm::vec3(cx, cy, 0.f);
+        p.prev = p.pos;
+    }
+}
+
+void processHotkeys(float sw, float sh) {
+    // захват новой клавиши
+    if (gWaitingForKey >= 0) {
+        for (int k = GLFW_KEY_SPACE; k <= GLFW_KEY_LAST; ++k) {
+            if (glfwGetKey(gWindow, k) == GLFW_PRESS) {
+                // проверка, не занята ли уже
+                bool used = false;
+                for (int i = 0; i < ACT_COUNT; ++i) {
+                    if (i != gWaitingForKey && gCfg.hotkeys[i] == k) {
+                        used = true;
+                        break;
+                    }
+                }
+                if (!used || k == 0) {
+                    gCfg.hotkeys[gWaitingForKey] = k;
+                }
+                gWaitingForKey = -1;
+                break;
+            }
+        }
+        // Escape отменяет назначение
+        if (glfwGetKey(gWindow, GLFW_KEY_ESCAPE) == GLFW_PRESS) {
+            gWaitingForKey = -1;
+        }
+        return;
+    }
+
+    for (int i = 0; i < ACT_COUNT; ++i) {
+        int key = gCfg.hotkeys[i];
+        if (key == 0) continue;
+        bool down = glfwGetKey(gWindow, key) == GLFW_PRESS;
+        bool edge = down && !gKeyWasDown[i];
+        gKeyWasDown[i] = down;
+        if (!edge) continue;
+
+        switch (i) {
+            case ACT_TOGGLE_SETTINGS:
+                gCfg.showSettings = !gCfg.showSettings;
+                break;
+            case ACT_FLATTEN:
+                doFlatten();
+                break;
+            case ACT_CRUMPLE:
+                doCrumple();
+                break;
+            case ACT_SHAKE:
+                doShake();
+                break;
+            case ACT_RESET_POS:
+                doResetPos(sw, sh);
+                break;
+            case ACT_PAUSE:
+                gCfg.physicsPaused = !gCfg.physicsPaused;
+                break;
+            case ACT_CYCLE_SHAPE:
+                gCfg.shape = (gCfg.shape + 1) % 4;
+                break;
+        }
+    }
+}
+
 void buildMesh(float sw, float sh) {
     gParticles.clear();
     gSprings.clear();
@@ -246,6 +413,25 @@ void updatePhysics(float cx, float cy, const glm::vec2& cur, bool pressed) {
         ++gFreeT;
     } else {
         gFreeT = 0;
+    }
+
+    if (gCfg.physicsPaused) {
+        // только пин при паузе
+        if (gGrabbing) {
+            ++gGrabT;
+            glm::vec2 want = cur + gGrabScrOff;
+            gGrabScr += glm::clamp((want - gGrabScr) * 0.6f, glm::vec2(-50.f), glm::vec2(50.f));
+            float z = gGrabZ0 + gCfg.liftHeight * smoothstep(gGrabT / 14.f);
+            float s = FOCAL / (FOCAL - z);
+            float wx = cx + (gGrabScr.x - cx) / s;
+            float wy = cy + (gGrabScr.y - cy) / s;
+            for (size_t k = 0; k < gGrabPatch.size(); ++k) {
+                int idx = gGrabPatch[k];
+                gParticles[idx].pos = {wx + gGrabOff[k].x, wy + gGrabOff[k].y, z};
+                gParticles[idx].prev = gParticles[idx].pos;
+            }
+        }
+        return;
     }
 
     // Verlet
@@ -637,27 +823,44 @@ void drawUI() {
     ImGui::SliderFloat("Высота подъёма", &gCfg.liftHeight, 20.f, 150.f);
     ImGui::SliderFloat("Память складок", &gCfg.foldMemory, 0.05f, 0.5f);
 
-    if (ImGui::Button("Расправить")) {
-        for (auto& p : gParticles) {
-            p.pos = p.rest + glm::vec3(
-                gParticles[0].pos.x - gParticles[0].rest.x,
-                gParticles[0].pos.y - gParticles[0].rest.y, 0.f);
-            p.prev = p.pos;
-        }
-    }
+    if (ImGui::Button("Расправить")) doFlatten();
     ImGui::SameLine();
-    if (ImGui::Button("Скомкать")) {
-        for (auto& p : gParticles) {
-            p.pos.z += (rand() % 100) / 18.f;
-            p.prev = p.pos;
-        }
-    }
+    if (ImGui::Button("Скомкать")) doCrumple();
     ImGui::SameLine();
-    if (ImGui::Button("Встряхнуть")) {
-        for (auto& p : gParticles) {
-            p.pos.z += 25.f + (rand() % 50);
-            p.prev.z = p.pos.z - 4.f;
+    if (ImGui::Button("Встряхнуть")) doShake();
+
+    ImGui::Separator();
+    ImGui::Text("Горячие клавиши");
+    ImGui::TextDisabled("Нажмите кнопку, затем любую клавишу. Esc — отмена.");
+    for (int i = 0; i < ACT_COUNT; ++i) {
+        ImGui::PushID(i);
+        char buf[96];
+        snprintf(buf, sizeof(buf), "%s##hk%d", HotActionNames[i], i);
+        if (gWaitingForKey == i) {
+            ImGui::Button("... нажмите клавишу ...", ImVec2(220, 0));
+        } else {
+            char label[64];
+            snprintf(label, sizeof(label), "%s###btn%d", keyName(gCfg.hotkeys[i]), i);
+            if (ImGui::Button(label, ImVec2(90, 0))) {
+                gWaitingForKey = i;
+            }
+            ImGui::SameLine();
+            ImGui::Text("%s", HotActionNames[i]);
+            ImGui::SameLine();
+            if (ImGui::SmallButton("X")) {
+                gCfg.hotkeys[i] = 0;   // отключить
+            }
         }
+        ImGui::PopID();
+    }
+    if (ImGui::Button("Сбросить клавиши по умолчанию")) {
+        gCfg.hotkeys[ACT_TOGGLE_SETTINGS] = GLFW_KEY_F1;
+        gCfg.hotkeys[ACT_FLATTEN]         = GLFW_KEY_R;
+        gCfg.hotkeys[ACT_CRUMPLE]         = GLFW_KEY_C;
+        gCfg.hotkeys[ACT_SHAKE]           = GLFW_KEY_V;
+        gCfg.hotkeys[ACT_RESET_POS]       = GLFW_KEY_HOME;
+        gCfg.hotkeys[ACT_PAUSE]           = GLFW_KEY_SPACE;
+        gCfg.hotkeys[ACT_CYCLE_SHAPE]     = GLFW_KEY_TAB;
     }
 
     ImGui::Separator();
@@ -728,15 +931,10 @@ int main() {
     while (!glfwWindowShouldClose(gWindow) && gRunning) {
         glfwPollEvents();
 
-        if (glfwGetKey(gWindow, GLFW_KEY_ESCAPE) == GLFW_PRESS)
+        if (glfwGetKey(gWindow, GLFW_KEY_ESCAPE) == GLFW_PRESS && gWaitingForKey < 0)
             gRunning = false;
-        if (glfwGetKey(gWindow, GLFW_KEY_F1) == GLFW_PRESS) {
-            static bool wasDown = false;
-            if (!wasDown) gCfg.showSettings = !gCfg.showSettings;
-            wasDown = true;
-        } else {
-            // reset edge
-        }
+
+        processHotkeys(static_cast<float>(sw), static_cast<float>(sh));
 
         double mx, my;
         glfwGetCursorPos(gWindow, &mx, &my);
