@@ -99,7 +99,6 @@ class MainActivity : Activity() {
         s.textZoom = 100
         s.mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
         s.cacheMode = WebSettings.LOAD_DEFAULT
-        s.setBackgroundColor(Color.parseColor("#07090F"))
         web.setBackgroundColor(Color.parseColor("#07090F"))
         web.overScrollMode = View.OVER_SCROLL_NEVER
 
