@@ -1,0 +1,8 @@
+* text=auto
+*.bat text eol=crlf
+gradlew text eol=lf
+*.yml text eol=lf
+app/src/main/assets/index.html -text
+*.jar binary
+*.png binary
+*.woff2 binary

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Архитектор Судьбы</string>
+    <string name="splash_sub">Загрузка механизмов…</string>
+    <string name="exit_hint">Нажмите ещё раз, чтобы выйти</string>
+</resources>
