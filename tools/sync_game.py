@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Синхронизация игрового билда в assets Android-проекта.
 
-Берёт однофайловую HTML-игру «Архитектор Судьбы», скачивает и встраивает
+Берёт однофайловый HTML-билд игры «The Architect’s Future», скачивает и встраивает
 шрифты Manrope/Unbounded (латиница + кириллица) в base64, убирает внешние
 ссылки на Google Fonts и кладёт результат в app/src/main/assets/index.html.
 

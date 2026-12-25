@@ -16,5 +16,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "FateArchitect"
+rootProject.name = "TheArchitectsFuture"
 include(":app")

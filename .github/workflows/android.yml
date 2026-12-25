@@ -58,13 +58,18 @@ jobs:
       - name: Build Release APK
         run: ./gradlew --no-daemon --stacktrace assembleRelease
 
+      - name: Prepare APK files
+        shell: bash
+        run: |
+          mkdir -p dist
+          cp app/build/outputs/apk/debug/app-debug.apk "dist/The-Architects-Future-debug.apk"
+          cp app/build/outputs/apk/release/app-release.apk "dist/The-Architects-Future-release.apk"
+
       - name: Upload APK artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: FateArchitect-APKs
-          path: |
-            app/build/outputs/apk/debug/app-debug.apk
-            app/build/outputs/apk/release/app-release.apk
+          name: The-Architects-Future-APKs
+          path: dist/*.apk
           if-no-files-found: error
 
       - name: Publish APKs to GitHub Release
@@ -72,5 +77,5 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           files: |
-            app/build/outputs/apk/debug/app-debug.apk
-            app/build/outputs/apk/release/app-release.apk
+            dist/The-Architects-Future-debug.apk
+            dist/The-Architects-Future-release.apk

@@ -34,7 +34,7 @@ import java.io.ByteArrayInputStream
 import java.io.File
 
 /**
- * «Архитектор Судьбы» — Android-приложение на Kotlin.
+ * «The Architect’s Future» — Android-приложение на Kotlin.
  *
  * Игровой контент (тот же самый HTML/CSS/JS-билд 1:1, со встроенными шрифтами)
  * лежит в assets/index.html и отдаётся WebView через локальный https-origin
@@ -47,7 +47,7 @@ class MainActivity : Activity() {
         private const val HOST = "https://appassets.androidplatform.net/"
         private const val PAGE_URL = HOST + "index.html"
         private const val REQ_FILE = 4101
-        private const val TAG = "FateArchitect"
+        private const val TAG = "TheArchitectsFuture"
     }
 
     private lateinit var web: WebView
@@ -307,7 +307,7 @@ class MainActivity : Activity() {
             runOnUiThread {
                 try {
                     val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                    cm.setPrimaryClip(ClipData.newPlainText("Архитектор Судьбы", text))
+                    cm.setPrimaryClip(ClipData.newPlainText("The Architect’s Future", text))
                 } catch (_: Exception) {
                 }
             }
@@ -316,7 +316,7 @@ class MainActivity : Activity() {
         @JavascriptInterface
         fun saveFile(name: String, content: String): String {
             val safe = name.replace(Regex("[^A-Za-z0-9._-]"), "_")
-                .ifEmpty { "fate-architect.json" }
+                .ifEmpty { "the-architects-future.json" }
             return try {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                     val resolver = contentResolver
@@ -325,7 +325,7 @@ class MainActivity : Activity() {
                         put(MediaStore.Downloads.MIME_TYPE, "application/json")
                         put(
                             MediaStore.Downloads.RELATIVE_PATH,
-                            Environment.DIRECTORY_DOWNLOADS + "/FateArchitect"
+                            Environment.DIRECTORY_DOWNLOADS + "/TheArchitectsFuture"
                         )
                         put(MediaStore.Downloads.IS_PENDING, 1)
                     }
@@ -340,10 +340,10 @@ class MainActivity : Activity() {
                         put(MediaStore.Downloads.IS_PENDING, 0)
                     }
                     resolver.update(uri, done, null, null)
-                    "Download/FateArchitect/$safe"
+                    "Download/TheArchitectsFuture/$safe"
                 } else {
                     val base = getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS) ?: filesDir
-                    val dir = File(base, "FateArchitect")
+                    val dir = File(base, "TheArchitectsFuture")
                     if (!dir.exists()) dir.mkdirs()
                     val f = File(dir, safe)
                     f.writeText(content, Charsets.UTF_8)
@@ -371,7 +371,7 @@ class MainActivity : Activity() {
       A.backupFile=function(){
         try{
           var d=new Date(), p=function(n){return String(n).padStart(2,'0');};
-          var name='fate-architect-'+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'-'+p(d.getHours())+p(d.getMinutes())+'.json';
+          var name='the-architects-future-'+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'-'+p(d.getHours())+p(d.getMinutes())+'.json';
           var saved=AndroidGame.saveFile(name, JSON.stringify(S));
           try{ snd.click(); }catch(e){}
           if(saved){ toast('Сохранение сохранено: '+saved,'down'); }
