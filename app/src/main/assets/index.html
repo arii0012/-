@@ -3237,6 +3237,338 @@ body.rb-fine .seg button,body.rb-fine .sk-tab,body.rb-fine .tg,body.rb-fine .tri
   body.rb-fine .seg button,body.rb-fine .sk-tab,body.rb-fine .tg,body.rb-fine .trip-mini,#nav button{translate:none!important;scale:none!important}
 }
 
+
+/* ============================================================
+   WAY MOTION PACK · Млечный путь (vanilla CSS)
+   ============================================================ */
+
+/* ============================================================
+   19d. МЛЕЧНЫЙ ПУТЬ · космические анимации
+   Кинематик открытия вкладки + «живой» экран: звёзды, туманности,
+   орбиты, кометы, заполнение кольца эпохи, каскад заданий и законов.
+   Только transform/opacity/filter/box-shadow, уважает prefers-reduced-motion.
+   ============================================================ */
+@property --rb-wr{syntax:'<number>';inherits:false;initial-value:0}
+@property --rb-wa{syntax:'<angle>';inherits:false;initial-value:0deg}
+
+/* --- Фон вкладки «Млечный»: звёзды, туманности, кометы --- */
+.way-sky{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;opacity:0;transition:opacity .6s ease}
+body.way-tab .way-sky{opacity:1}
+.way-sky .ws-neb{position:absolute;inset:-18%;will-change:transform;
+  background:
+    radial-gradient(42% 36% at 22% 28%,rgba(139,92,246,.30),transparent 70%),
+    radial-gradient(36% 30% at 78% 62%,rgba(229,184,75,.16),transparent 72%),
+    radial-gradient(30% 26% at 58% 14%,rgba(34,211,238,.12),transparent 70%);
+  animation:rbSkyDrift 18s ease-in-out infinite alternate}
+@keyframes rbSkyDrift{0%{transform:translate3d(-2%,-1%,0) scale(1.02)}50%{transform:translate3d(2%,1.5%,0) scale(1.07)}100%{transform:translate3d(-1%,2%,0) scale(1)}}
+.way-sky .ws-stars{position:absolute;inset:-15%;opacity:.8;
+  background-image:
+    radial-gradient(1.4px 1.4px at 20px 40px,rgba(255,255,255,.75),transparent 60%),
+    radial-gradient(1px 1px at 110px 150px,rgba(196,181,253,.7),transparent 60%),
+    radial-gradient(1.6px 1.6px at 190px 70px,rgba(255,233,174,.8),transparent 60%),
+    radial-gradient(1px 1px at 70px 210px,rgba(255,255,255,.4),transparent 60%),
+    radial-gradient(1.2px 1.2px at 250px 190px,rgba(147,197,253,.5),transparent 60%);
+  background-size:280px 280px;animation:rbSkyStars 90s linear infinite}
+@keyframes rbSkyStars{to{background-position:280px 280px}}
+.way-sky .ws-stars.b{inset:-20%;opacity:.45;background-size:430px 430px;animation:rbSkyStars 150s linear infinite reverse}
+.way-sky .ws-comet{position:absolute;top:12%;left:-30%;width:150px;height:2px;border-radius:2px;opacity:0;
+  background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,233,174,.9));
+  transform:rotate(var(--rot,16deg));animation:rbComet 7.5s ease-in infinite}
+.way-sky .ws-comet.c2{--rot:22deg;top:46%;left:-25%;width:110px;animation-duration:11s;animation-delay:4.2s}
+.way-sky .ws-comet.c3{--rot:12deg;top:24%;left:-20%;width:90px;animation-duration:14s;animation-delay:8.5s}
+@keyframes rbComet{0%{transform:translate3d(0,0,0) rotate(var(--rot,16deg));opacity:0}4%{opacity:.9}16%{transform:translate3d(120vw,34vh,0) rotate(var(--rot,16deg));opacity:0}100%{transform:translate3d(120vw,34vh,0) rotate(var(--rot,16deg));opacity:0}}
+body.mobile .way-sky .ws-stars.b,body.mobile .way-sky .ws-comet.c3{display:none}
+body.mobile .way-sky .ws-neb{animation-duration:24s}
+
+/* --- Индикатор разблокированной вкладки «Млечный» в нижней навигации --- */
+#nav button.rb-unlocked{color:#FFE9AE}
+#nav button.rb-unlocked .ic.icl{filter:drop-shadow(0 0 8px rgba(229,184,75,.85));animation:rbWayNavGlow 1.8s ease-in-out infinite}
+#nav button.rb-unlocked::before{content:"";position:absolute;top:4px;right:calc(50% - 19px);width:6px;height:6px;border-radius:50%;background:#FFE9AE;box-shadow:0 0 8px #E5B84B;animation:rbWayNavDot 1.6s ease-in-out infinite}
+@keyframes rbWayNavGlow{50%{filter:drop-shadow(0 0 14px rgba(255,233,174,1));scale:1.09}}
+@keyframes rbWayNavDot{0%,100%{scale:1;opacity:1}50%{scale:1.55;opacity:.55}}
+
+/* --- Эпоха: космос внутри карточки стабилизации --- */
+.era-stab .era-cosmos{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;border-radius:inherit}
+.era-cosmos::before{content:"";position:absolute;inset:-40%;will-change:transform;
+  background:radial-gradient(38% 45% at 30% 30%,rgba(229,184,75,.22),transparent 70%),radial-gradient(36% 42% at 72% 70%,rgba(139,92,246,.28),transparent 72%);
+  animation:rbNebDrift 12s ease-in-out infinite alternate}
+@keyframes rbNebDrift{0%{transform:translate3d(-3%,-2%,0) rotate(0deg)}100%{transform:translate3d(3%,2%,0) rotate(8deg)}}
+.era-cosmos i{position:absolute;width:3px;height:3px;border-radius:50%;background:#FFE9AE;box-shadow:0 0 9px rgba(255,233,174,.95);opacity:0;animation:rbStarTwinkle 3.4s ease-in-out infinite}
+.era-cosmos i:nth-child(1){left:9%;top:14%;animation-delay:.1s}
+.era-cosmos i:nth-child(2){left:27%;top:74%;animation-delay:1.1s;width:2px;height:2px}
+.era-cosmos i:nth-child(3){left:62%;top:10%;animation-delay:2.2s;width:2px;height:2px}
+.era-cosmos i:nth-child(4){left:84%;top:86%;animation-delay:.7s}
+.era-cosmos i:nth-child(5){left:47%;top:40%;animation-delay:2.8s;width:2px;height:2px;background:#C4B5FD;box-shadow:0 0 9px rgba(139,92,246,.9)}
+@keyframes rbStarTwinkle{0%,100%{opacity:0;transform:scale(.4)}45%{opacity:1;transform:scale(1.15)}60%{opacity:.55;transform:scale(.9)}}
+.era-cosmos::after{content:"";position:absolute;top:5%;left:-34%;width:112px;height:2px;border-radius:2px;opacity:0;
+  background:linear-gradient(90deg,transparent,rgba(255,233,174,.9));transform:rotate(18deg);
+  animation:rbCardComet 6.8s ease-in infinite 1.4s}
+@keyframes rbCardComet{0%{transform:translate3d(0,0,0) rotate(18deg);opacity:0}6%{opacity:1}30%{transform:translate3d(540px,180px,0) rotate(18deg);opacity:0}100%{transform:translate3d(540px,180px,0) rotate(18deg);opacity:0}}
+.era-stab>.stab-state,.era-stab>.btn-wide{position:relative;z-index:1}
+
+/* Кольцо прогресса эпохи: плавное заполнение + орбита */
+.stab-ring{background:conic-gradient(from -90deg,var(--gold) calc(var(--rb-wr,var(--p,0))*1%),rgba(255,255,255,.09) 0);
+  box-shadow:0 0 0 1px rgba(229,184,75,.18),0 0 18px rgba(229,184,75,.16)}
+.stab-ring::after{content:"";position:absolute;inset:-3px;border-radius:50%;border:1px dashed rgba(229,184,75,.32);pointer-events:none;animation:rbOrbit 9s linear infinite}
+body.way-tab #main.pagein .stab-ring{animation:rbRingFill 1.25s cubic-bezier(.22,1,.36,1) .15s both}
+@keyframes rbRingFill{from{--rb-wr:0}to{--rb-wr:var(--p,0)}}
+@keyframes rbOrbit{to{transform:rotate(360deg)}}
+
+/* Иконка эпохи: светящееся ядро и орбита вокруг */
+.era-stab .era-dot{box-shadow:0 0 22px rgba(229,184,75,.35),inset 0 0 12px rgba(229,184,75,.12)}
+.era-stab .era-dot::before{content:"";position:absolute;inset:-7px;border-radius:50%;border:1px dashed rgba(229,184,75,.42);pointer-events:none;animation:rbOrbit 12s linear infinite}
+.era-stab .era-dot::after{content:"";position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;pointer-events:none;
+  background:#FFE9AE;box-shadow:0 0 10px rgba(255,233,174,.95),0 0 18px rgba(229,184,75,.6);animation:rbOrbitDot 5.2s linear infinite}
+@keyframes rbOrbitDot{from{transform:rotate(0deg) translateX(27px) rotate(0deg)}to{transform:rotate(360deg) translateX(27px) rotate(-360deg)}}
+
+/* Карточка эпохи готова к стабилизации: бегущая золотая грань */
+.era-stab.ready{border-color:rgba(255,217,126,.62);box-shadow:0 18px 50px rgba(229,184,75,.2),0 0 0 1px rgba(255,233,174,.14),inset 0 1px 0 rgba(255,255,255,.12)}
+.era-stab.ready::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;pointer-events:none;z-index:2;
+  background:conic-gradient(from var(--rb-wa),transparent 0 46deg,rgba(255,233,174,.95) 86deg,rgba(229,184,75,.6) 118deg,transparent 170deg,transparent 240deg,rgba(139,92,246,.75) 286deg,transparent 330deg);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
+  mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;
+  animation:rbWayBorder 4.6s linear infinite}
+@keyframes rbWayBorder{to{--rb-wa:360deg}}
+.era-stab.ready .stab-top .era-dot{box-shadow:0 0 28px rgba(229,184,75,.65),inset 0 0 14px rgba(255,233,174,.28)}
+
+/* Задания эпохи: каскадное появление, «дыхание» ожидания и праздник галочки */
+.era-stab .task{animation:rbTaskIn .48s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(var(--i,0)*55ms + 120ms)}
+@keyframes rbTaskIn{from{opacity:0;transform:translateY(9px) scale(.97)}to{opacity:1;transform:none}}
+.era-stab .task:not(.done) .check{animation:rbCheckWait 2.4s ease-in-out infinite}
+@keyframes rbCheckWait{50%{border-color:rgba(229,184,75,.6);box-shadow:0 0 0 3px rgba(229,184,75,.07)}}
+.era-stab .task.done{border-color:rgba(16,185,129,.38);background:linear-gradient(120deg,rgba(16,185,129,.14),rgba(16,185,129,.05) 55%,rgba(255,255,255,.02));box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+.era-stab .task.done .check{animation:rbCheckPop .55s cubic-bezier(.2,1.7,.35,1) both,rbCheckGlow 2.8s ease-in-out .6s infinite}
+@keyframes rbCheckPop{0%{transform:scale(.2) rotate(-40deg)}60%{transform:scale(1.28) rotate(6deg)}100%{transform:scale(1) rotate(0)}}
+@keyframes rbCheckGlow{0%,100%{box-shadow:0 0 10px rgba(16,185,129,.5)}50%{box-shadow:0 0 16px rgba(52,211,153,.85),0 0 4px rgba(16,185,129,.9)}}
+
+/* Статус эпохи и кнопка стабилизации */
+.stab-state.ok{text-shadow:0 0 14px rgba(229,184,75,.55);animation:rbStatePulse 2.6s ease-in-out infinite}
+@keyframes rbStatePulse{50%{opacity:.62;letter-spacing:.2em}}
+.era-stab .btn-gold.btn-wide{animation:rbStabIn .55s .2s cubic-bezier(.2,1.4,.35,1) both,rbStabPulse 2.3s 1s ease-in-out infinite}
+@keyframes rbStabIn{from{opacity:0;transform:translateY(8px) scale(.94)}to{opacity:1;transform:none}}
+@keyframes rbStabPulse{0%,100%{box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -2px 0 rgba(90,60,0,.32),0 8px 22px rgba(229,184,75,.32),0 0 0 0 rgba(229,184,75,0)}50%{box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 -2px 0 rgba(90,60,0,.32),0 8px 24px rgba(229,184,75,.42),0 0 22px 4px rgba(229,184,75,.32)}}
+.era-stab .goal-item{animation:rbTaskIn .5s cubic-bezier(.22,1,.36,1) both;animation-delay:.32s}
+.era-stab .goal-item.done b{animation:rbGoalDone 2.4s ease-in-out infinite}
+@keyframes rbGoalDone{50%{text-shadow:0 0 14px rgba(154,240,203,.6)}}
+
+/* Линия времени: бегущий свет и пульс пилюли */
+.timeline::before,.timeline::after{background:linear-gradient(90deg,transparent,rgba(139,92,246,.2) 25%,rgba(196,181,253,.85) 50%,rgba(139,92,246,.2) 75%,transparent);background-size:220% 100%;animation:rbFlowLine 3.2s linear infinite}
+.timeline::after{animation-direction:reverse}
+@keyframes rbFlowLine{from{background-position:180% 0}to{background-position:-80% 0}}
+body.way-tab #main.pagein .timeline span{animation:rbBlurUp .5s .1s cubic-bezier(.22,1,.36,1) both,rbTlPulse 3.6s 1s ease-in-out infinite}
+@keyframes rbTlPulse{0%,100%{box-shadow:0 0 20px rgba(139,92,246,.25)}50%{box-shadow:0 0 30px rgba(139,92,246,.55),0 0 8px rgba(196,181,253,.5)}}
+
+/* Карточка «Множитель реальности»: туманность, звёзды, орбиты и сияние множителя */
+.reality::after{content:"";position:absolute;inset:-25%;pointer-events:none;z-index:0;will-change:transform;
+  background:radial-gradient(34% 40% at 28% 30%,rgba(139,92,246,.34),transparent 70%),radial-gradient(30% 36% at 74% 68%,rgba(229,184,75,.20),transparent 72%),radial-gradient(24% 26% at 62% 12%,rgba(34,211,238,.12),transparent 70%);
+  animation:rbNebDrift 14s ease-in-out infinite alternate}
+.reality .reality-stars{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;border-radius:inherit}
+.reality-stars i{position:absolute;width:3px;height:3px;border-radius:50%;background:#FFE9AE;box-shadow:0 0 9px rgba(255,233,174,.9);opacity:0;animation:rbStarTwinkle 3.8s ease-in-out infinite}
+.reality-stars i:nth-child(1){left:8%;top:18%;animation-delay:.2s}
+.reality-stars i:nth-child(2){left:86%;top:14%;animation-delay:1.4s;width:2px;height:2px}
+.reality-stars i:nth-child(3){left:14%;top:72%;animation-delay:2.5s;width:2px;height:2px;background:#C4B5FD;box-shadow:0 0 9px rgba(139,92,246,.9)}
+.reality-stars i:nth-child(4){left:78%;top:82%;animation-delay:.9s}
+.reality-ico{width:66px;height:66px;margin:2px auto 8px;display:grid;place-items:center}
+.reality-ico svg.ic{position:relative;z-index:1;filter:drop-shadow(0 0 18px rgba(139,92,246,.65));animation:rbGalaxyFloat 5s ease-in-out infinite}
+.reality-ico::before,.reality-ico::after{content:"";position:absolute;left:50%;top:50%;width:94px;height:94px;margin:-47px;border-radius:50%;pointer-events:none}
+.reality-ico::before{border:1px dashed rgba(196,181,253,.36);animation:rbOrbit 16s linear infinite}
+.reality-ico::after{border:1px solid transparent;border-top-color:rgba(255,233,174,.85);border-right-color:rgba(139,92,246,.45);filter:drop-shadow(0 0 6px rgba(255,233,174,.45));animation:rbOrbit 6s linear infinite reverse}
+@keyframes rbGalaxyFloat{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-3px) rotate(7deg)}}
+#main.pagein .reality h2{animation:rbBlurUp .52s cubic-bezier(.22,1,.36,1) both,rbMultGlow 4.8s 1s ease-in-out infinite}
+@keyframes rbMultGlow{0%,100%{text-shadow:0 0 34px rgba(229,184,75,.35)}50%{text-shadow:0 0 26px rgba(229,184,75,.8),0 0 58px rgba(229,184,75,.42)}}
+
+/* Прогресс до следующей ступени и кнопки перерождения */
+.reality .curve-bar{height:6px;margin:6px 0 12px;background:rgba(255,255,255,.08);box-shadow:inset 0 1px 2px rgba(0,0,0,.5)}
+.reality .curve-bar>i{background:linear-gradient(90deg,#6d3df0,#8B5CF6 35%,#E5B84B 75%,#FFE9AE);box-shadow:0 0 12px rgba(139,92,246,.5);animation:rbBarGrow 1s cubic-bezier(.22,1,.36,1) .15s backwards}
+@keyframes rbBarGrow{from{width:0}}
+.reality .prestige-preview{animation:rbTaskIn .5s cubic-bezier(.22,1,.36,1) both;animation-delay:.3s}
+#prestige_btn:not([disabled]){animation:rbPrestigeAura 2.8s ease-in-out infinite}
+#prestige_btn:not([disabled])::before{content:"";position:absolute;top:-20%;bottom:-20%;left:-70%;width:42%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.4),transparent);transform:skewX(-20deg);animation:sheen 4.6s ease-in-out infinite;pointer-events:none}
+@keyframes rbPrestigeAura{0%,100%{box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 8px 22px rgba(139,92,246,.25),0 0 0 0 rgba(139,92,246,0)}50%{box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 8px 24px rgba(139,92,246,.35),0 0 24px 3px rgba(139,92,246,.35)}}
+
+/* Наследие: каскад, блик выбранного и лёгкое покачивание иконки */
+.legacy-row{position:relative;overflow:hidden;animation:rbTaskIn .45s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(var(--i,0)*55ms + 140ms)}
+.legacy-row.chosen{box-shadow:0 0 0 1px rgba(229,184,75,.14),0 6px 20px rgba(229,184,75,.10)}
+.legacy-row.chosen::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(100deg,transparent 30%,rgba(255,233,174,.14) 50%,transparent 70%);transform:translateX(-100%);animation:rbChosenSweep 4.4s ease-in-out infinite}
+@keyframes rbChosenSweep{0%,52%{transform:translateX(-100%)}84%,100%{transform:translateX(100%)}}
+.legacy-row.chosen .legacy-ico{animation:rbLegIco 3s ease-in-out infinite}
+@keyframes rbLegIco{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px) rotate(-4deg)}}
+.legacy-row .bar>i{animation:rbBarGrow .9s cubic-bezier(.22,1,.36,1) .35s backwards}
+
+/* Кодекс Элимума: каскад законов, блик, всплывающие пипсы, парящий замок */
+.law-card{animation:rbLawIn .52s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(var(--i,0)*45ms + 80ms);overflow:hidden}
+@keyframes rbLawIn{from{opacity:0;transform:translateY(12px) scale(.985);filter:blur(4px)}to{opacity:1;transform:none;filter:blur(0)}}
+.law-card .tile{transition:transform .25s var(--ease),box-shadow .25s var(--ease)}
+.law-card .pips i.on{animation:rbPipPop .45s cubic-bezier(.2,1.7,.35,1) both}
+@keyframes rbPipPop{0%{transform:rotate(45deg) scale(.2)}65%{transform:rotate(45deg) scale(1.4)}100%{transform:rotate(45deg) scale(1)}}
+.law-card.unsealed{background:linear-gradient(150deg,rgba(46,38,20,.72),rgba(17,19,27,.94));border-color:rgba(229,184,75,.34);box-shadow:0 8px 24px rgba(229,184,75,.07),inset 0 0 24px rgba(229,184,75,.05)}
+.law-card.unsealed::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(115deg,transparent 38%,rgba(255,233,174,.10) 50%,transparent 62%);background-size:220% 100%;animation:rbLawShine 5.5s linear infinite}
+@keyframes rbLawShine{0%{background-position:150% 0}100%{background-position:-90% 0}}
+.law-card.max{border-color:rgba(229,184,75,.5);box-shadow:0 8px 26px rgba(229,184,75,.12),inset 0 0 26px rgba(229,184,75,.07)}
+.law-card.max::after{background:linear-gradient(115deg,transparent 36%,rgba(255,233,174,.16) 50%,transparent 64%);animation-duration:3.8s}
+.law-card.max .law-eff{text-shadow:0 0 12px rgba(229,184,75,.35)}
+.law-card.sealed .tile{animation:rbLockFloat 4s ease-in-out infinite}
+@keyframes rbLockFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+.law-card .cost-btn:not([disabled]){animation:rbCostPulse 2.4s ease-in-out infinite}
+@keyframes rbCostPulse{50%{box-shadow:0 0 0 3px rgba(229,184,75,.10),0 0 14px rgba(229,184,75,.28)}}
+.codex-pill{animation:rbPopIn .5s .2s cubic-bezier(.2,1.4,.35,1) both}
+@media (hover:hover) and (pointer:fine){
+  .law-card:hover{border-color:rgba(229,184,75,.34);transform:translateY(-2px)}
+  .law-card:hover .law-ico,.law-card:hover .tile{transform:scale(1.06)}
+  .task:hover{border-color:rgba(255,255,255,.16)}
+}
+
+/* Гайд «Как связаны Путь, Мастерская и перерождение» */
+.way-fold[open] .way-step{animation:rbStepIn .45s cubic-bezier(.22,1,.36,1) both}
+.way-fold[open] .way-step:nth-child(1){animation-delay:.04s}
+.way-fold[open] .way-step:nth-child(2){animation-delay:.11s}
+.way-fold[open] .way-step:nth-child(3){animation-delay:.18s}
+.way-fold[open] .way-step:nth-child(4){animation-delay:.25s}
+@keyframes rbStepIn{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
+
+/* ============================================================
+   Кинематик открытия «Млечного пути» (первый вход после разблокировки)
+   ============================================================ */
+.way-ov{position:fixed;inset:0;z-index:130;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+  padding:26px 18px 36px;overflow:hidden;cursor:pointer;user-select:none;touch-action:none;
+  background:radial-gradient(circle at 50% 36%,rgba(34,24,74,.94) 0%,rgba(12,10,26,.985) 48%,rgba(4,5,10,.996) 80%);
+  animation:rbWayOvIn .45s ease both}
+@keyframes rbWayOvIn{from{opacity:0}to{opacity:1}}
+.way-ov-stars{position:absolute;inset:-10%;pointer-events:none;
+  background-image:
+    radial-gradient(1.6px 1.6px at 30px 50px,#fff,transparent 60%),
+    radial-gradient(1.2px 1.2px at 140px 120px,#C4B5FD,transparent 60%),
+    radial-gradient(2px 2px at 220px 40px,#FFE9AE,transparent 60%),
+    radial-gradient(1.2px 1.2px at 80px 210px,rgba(255,255,255,.7),transparent 60%),
+    radial-gradient(1.4px 1.4px at 260px 190px,rgba(147,197,253,.8),transparent 60%),
+    radial-gradient(1px 1px at 190px 150px,rgba(255,255,255,.5),transparent 60%);
+  background-size:300px 300px;
+  animation:rbWayStarsIn 1.2s ease both,rbSkyStars 70s linear infinite}
+@keyframes rbWayStarsIn{from{opacity:0}to{opacity:.85}}
+.way-ov-neb{position:absolute;border-radius:50%;pointer-events:none;will-change:transform;opacity:.75}
+.way-ov-neb.n1{left:50%;top:36%;width:min(560px,130vw);height:min(560px,130vw);margin:calc(min(560px,130vw)*-.5) 0 0 calc(min(560px,130vw)*-.5);
+  background:radial-gradient(closest-side,rgba(139,92,246,.38),rgba(139,92,246,0) 70%);animation:rbWayNebA 9s ease-in-out infinite alternate}
+.way-ov-neb.n2{right:-18%;bottom:-16%;width:min(360px,90vw);height:min(360px,90vw);
+  background:radial-gradient(closest-side,rgba(229,184,75,.22),rgba(229,184,75,0) 70%);animation:rbWayNebB 11s ease-in-out infinite alternate}
+@keyframes rbWayNebA{0%{transform:translate3d(-8%,-4%,0) scale(.86)}100%{transform:translate3d(8%,5%,0) scale(1.16)}}
+@keyframes rbWayNebB{0%{transform:translate3d(6%,6%,0) scale(1)}100%{transform:translate3d(-10%,-8%,0) scale(1.22)}}
+.way-ov-rays{position:absolute;left:50%;top:37%;width:160vmax;height:160vmax;margin:-80vmax 0 0 -80vmax;pointer-events:none;opacity:.45;
+  background:conic-gradient(from 0deg,transparent 0 7%,rgba(196,181,253,.34) 9%,transparent 11% 19%,rgba(229,184,75,.26) 21%,transparent 23% 33%,rgba(196,181,253,.3) 35%,transparent 37% 49%,rgba(229,184,75,.24) 51%,transparent 53% 65%,rgba(196,181,253,.32) 67%,transparent 69% 81%,rgba(229,184,75,.24) 83%,transparent 85% 100%);
+  -webkit-mask:radial-gradient(circle,#000 0 22%,transparent 56%);mask:radial-gradient(circle,#000 0 22%,transparent 56%);
+  animation:rbOrbit 42s linear infinite,rbWayFadeIn .8s .1s both}
+@keyframes rbWayFadeIn{from{opacity:0}to{opacity:.45}}
+.way-ov-comets i{position:absolute;width:130px;height:2px;border-radius:2px;opacity:0;
+  background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,233,174,.95));transform:rotate(var(--rot,20deg));
+  animation:rbWayComet 4.2s ease-in both}
+.way-ov-comets i:nth-child(1){--rot:24deg;top:16%;left:8%;animation-delay:.35s}
+.way-ov-comets i:nth-child(2){--rot:32deg;top:8%;right:14%;width:90px;animation-delay:1.3s;animation-duration:3.4s}
+.way-ov-comets i:nth-child(3){--rot:18deg;bottom:24%;left:14%;width:100px;animation-delay:2.1s;animation-duration:3.8s}
+.way-ov-comets i:nth-child(4){--rot:28deg;bottom:12%;right:10%;width:80px;animation-delay:1.7s;animation-duration:3.2s}
+@keyframes rbWayComet{0%{translate:0 0;opacity:0}12%{opacity:.95}55%{translate:var(--dx,120px) var(--dy,90px);opacity:0}100%{translate:var(--dx,120px) var(--dy,90px);opacity:0}}
+.way-ov-comets i:nth-child(1){--dx:42vw;--dy:22vh}
+.way-ov-comets i:nth-child(2){--dx:-36vw;--dy:26vh}
+.way-ov-comets i:nth-child(3){--dx:46vw;--dy:-18vh}
+.way-ov-comets i:nth-child(4){--dx:-40vw;--dy:-16vh}
+.way-ov-stage{position:relative;width:min(250px,70vw);height:min(250px,70vw);margin-bottom:16px;display:grid;place-items:center;flex:0 0 auto}
+.way-ov-ring{position:absolute;inset:28%;border-radius:50%;border:1.5px solid rgba(196,181,253,.7);pointer-events:none;opacity:0;animation:rbWayRing 1.9s .55s ease-out both}
+.way-ov-ring.r2{animation-delay:.8s;border-color:rgba(229,184,75,.6)}
+.way-ov-ring.r3{animation-delay:1.05s;border-color:rgba(255,255,255,.32)}
+@keyframes rbWayRing{0%{opacity:.95;scale:.3}100%{opacity:0;scale:3.6}}
+.way-ov-disc{position:absolute;inset:0;border-radius:50%;pointer-events:none;opacity:0;
+  background:conic-gradient(from 0deg,transparent 0 8%,rgba(139,92,246,.6) 15%,rgba(196,181,253,.24) 24%,transparent 32% 44%,rgba(229,184,75,.46) 53%,rgba(139,92,246,.32) 65%,transparent 74% 86%,rgba(196,181,253,.44) 93%,transparent 100%);
+  -webkit-mask:radial-gradient(circle,transparent 0 13%,#000 33%,#000 60%,transparent 82%);
+  mask:radial-gradient(circle,transparent 0 13%,#000 33%,#000 60%,transparent 82%);
+  animation:rbWayDiscIn 1.1s .15s ease both,rbWaySpin 15s .15s linear infinite}
+.way-ov-disc.d2{inset:13%;opacity:0;
+  background:conic-gradient(from 140deg,transparent 0 10%,rgba(255,233,174,.55) 20%,transparent 30% 52%,rgba(139,92,246,.55) 64%,transparent 74% 100%);
+  animation:rbWayDiscIn2 1.1s .3s ease both,rbWaySpin 10s .3s linear infinite reverse}
+@keyframes rbWayDiscIn{from{opacity:0;scale:.25}to{opacity:.95;scale:1}}
+@keyframes rbWayDiscIn2{from{opacity:0;scale:.25}to{opacity:.8;scale:1}}
+@keyframes rbWaySpin{to{transform:rotate(360deg)}}
+.way-ov-orbit{position:absolute;border-radius:50%;pointer-events:none;
+  background:conic-gradient(from 40deg,rgba(196,181,253,.42),transparent 28%,transparent 72%,rgba(196,181,253,.42));
+  -webkit-mask:radial-gradient(circle,transparent calc(50% - 1px),#000 calc(50% - .5px),#000 50%,transparent calc(50% + .5px));
+  mask:radial-gradient(circle,transparent calc(50% - 1px),#000 calc(50% - .5px),#000 50%,transparent calc(50% + .5px))}
+
+/* --- Ядро, орбиты и искры оверлея --- */
+.way-ov-orbit.o1{inset:3%;animation:rbWayOrbit 9s linear infinite}
+.way-ov-orbit.o2{inset:16%;opacity:.82;animation:rbWayOrbit 6.4s linear infinite reverse}
+.way-ov-orbit.o3{inset:-7%;opacity:.42;animation:rbWayOrbit 15s linear infinite}
+@keyframes rbWayOrbit{to{transform:rotate(360deg)}}
+.way-ov-core{position:relative;z-index:3;width:96px;height:96px;border-radius:50%;display:grid;place-items:center;
+  background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.35),rgba(255,233,174,.16) 38%,rgba(139,92,246,.28) 72%,rgba(15,12,32,.82));
+  border:1.5px solid rgba(255,233,174,.78);
+  box-shadow:0 0 44px rgba(229,184,75,.55),0 0 96px rgba(139,92,246,.5),inset 0 0 26px rgba(255,233,174,.25);
+  animation:rbWayCoreIn .9s .15s cubic-bezier(.2,1.5,.35,1) both,rbWayCorePulse 3.2s 1.25s ease-in-out infinite}
+.way-ov-core svg.ic{width:52px;height:52px;filter:drop-shadow(0 0 12px rgba(255,233,174,.85))}
+@keyframes rbWayCoreIn{0%{opacity:0;transform:scale(.2) rotate(-40deg)}60%{opacity:1}100%{opacity:1;transform:scale(1) rotate(0)}}
+@keyframes rbWayCorePulse{0%,100%{box-shadow:0 0 44px rgba(229,184,75,.5),0 0 96px rgba(139,92,246,.45),inset 0 0 26px rgba(255,233,174,.22)}50%{box-shadow:0 0 60px rgba(255,233,174,.75),0 0 130px rgba(139,92,246,.62),inset 0 0 34px rgba(255,233,174,.4)}}
+.way-ov-sparks{position:absolute;inset:0;z-index:2;pointer-events:none}
+.way-ov-sparks i{position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px;border-radius:50%;background:#FFE9AE;
+  box-shadow:0 0 10px #E5B84B,0 0 18px rgba(139,92,246,.6);opacity:0;transform-origin:center;
+  animation:rbWaySpark 1.9s var(--d,0s) cubic-bezier(.2,.7,.3,1) both}
+.way-ov-sparks i:nth-child(3n){width:3px;height:3px;background:#C4B5FD;box-shadow:0 0 10px #8B5CF6}
+@keyframes rbWaySpark{0%{opacity:0;transform:rotate(var(--a,0deg)) translateX(0) scale(.4)}12%{opacity:1}70%{opacity:.9}100%{opacity:0;transform:rotate(var(--a,0deg)) translateX(var(--r,120px)) scale(1)}}
+
+/* --- Текст оверлея --- */
+.way-ov-inner{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;max-width:360px}
+.way-ov-kicker{font-size:9px;font-weight:800;letter-spacing:.22em;text-transform:uppercase;color:#C4B5FD;
+  animation:rbWayRise .5s .32s cubic-bezier(.22,1,.36,1) both}
+.way-ov-title{font-family:'Unbounded',sans-serif;font-weight:800;font-size:clamp(28px,9vw,42px);line-height:1.05;letter-spacing:-.01em;margin-top:8px;
+  background:linear-gradient(100deg,#fff 8%,#FFE9AE 28%,#C4B5FD 48%,#FFE9AE 66%,#fff 86%);background-size:220% 100%;
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 8px 30px rgba(229,184,75,.38));
+  animation:rbWayRise .65s .48s cubic-bezier(.2,1,.32,1.15) both,rbWayShine 4.2s 1.1s linear infinite}
+@keyframes rbWayShine{0%{background-position:120% 0}100%{background-position:-120% 0}}
+@keyframes rbWayRise{from{opacity:0;transform:translateY(18px) scale(.94)}to{opacity:1;transform:none}}
+.way-ov-sub{font-size:12.5px;line-height:1.5;color:#cfd0e6;max-width:330px;margin-top:9px;
+  animation:rbWayRise .55s .68s cubic-bezier(.22,1,.36,1) both}
+.way-ov-hint{display:inline-flex;align-items:center;gap:6px;margin-top:13px;padding:7px 13px;border-radius:99px;font-size:10.5px;font-weight:700;color:#FFE9AE;
+  border:1px solid rgba(229,184,75,.42);background:rgba(229,184,75,.10);
+  box-shadow:0 0 22px rgba(229,184,75,.16),inset 0 1px 0 rgba(255,255,255,.08);
+  animation:rbWayRise .5s .84s cubic-bezier(.22,1,.36,1) both}
+.way-ov-hint svg.ic{width:15px;height:15px}
+.way-ov-tap{position:relative;z-index:2;display:inline-flex;align-items:center;gap:6px;margin-top:20px;font-size:9.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#9a9db3;
+  animation:rbWayRise .45s 1.02s both,rbWayTap 1.8s 1.55s ease-in-out infinite}
+.way-ov-tap svg.ic{width:13px;height:13px}
+@keyframes rbWayTap{50%{opacity:.4}}
+.way-ov-bar{position:absolute;left:0;right:0;bottom:0;height:2px;z-index:3;background:rgba(255,255,255,.06);pointer-events:none}
+.way-ov-bar i{display:block;height:100%;transform-origin:left;background:linear-gradient(90deg,#8B5CF6,#FFE9AE);box-shadow:0 0 12px rgba(229,184,75,.75);
+  animation:rbWayBar 4s linear forwards}
+@keyframes rbWayBar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+
+/* --- Мобильная оптимизация: меньше самых тяжёлых слоёв --- */
+@media (max-width:540px){
+  .way-ov-stage{width:min(224px,64vw);height:min(224px,64vw);margin-bottom:10px}
+  .way-ov-title{letter-spacing:0}
+}
+@media (max-height:640px){
+  .way-ov{padding-top:16px;padding-bottom:24px}
+  .way-ov-stage{width:min(176px,50vw);height:min(176px,50vw);margin-bottom:6px}
+  .way-ov-title{font-size:clamp(24px,7.6vw,32px)}
+  .way-ov-sub{font-size:11.5px;margin-top:6px}
+  .way-ov-hint{margin-top:9px}
+  .way-ov-tap{margin-top:12px}
+}
+body.mobile .way-sky .ws-stars.b,body.mobile .way-sky .ws-comet.c3,
+body.mobile .way-ov-comets i:nth-child(4),body.mobile .way-ov-neb.n2{display:none}
+body.mobile .era-stab .era-cosmos::after{display:none}
+
+/* --- prefers-reduced-motion: всё статично и читаемо --- */
+@media (prefers-reduced-motion:reduce){
+  .way-sky{display:none!important}
+  .way-ov,.way-ov *,
+  .era-stab *,.era-stab *::before,.era-stab *::after,
+  .timeline *,.timeline::before,.timeline::after,
+  .reality *,.reality *::before,.reality *::after,
+  .law-card,.law-card *,.legacy-row,.legacy-row *,
+  #nav button.rb-unlocked,#nav button.rb-unlocked *,#nav button.rb-unlocked::before{animation:none!important}
+  .way-ov-comets,.way-ov-sparks,.way-ov-bar,.way-ov-ring,.way-ov-disc{display:none}
+  .era-cosmos i,.reality-stars i{opacity:.5}
+  .era-stab.ready::after{animation:none!important}
+  .law-card{opacity:1;transform:none;filter:none}
+}
+
 </style>
 </head>
 <body>
@@ -8010,7 +8342,7 @@ function lawCard(i){
   const l=LAWS[i], lvl=S.law[i], cost=lawCost(i,lvl), max=lvl>=l[3];
   const keyed=i>=7, hasKey=!keyed||!!S.keys[i-7];
   if(keyed&&!hasKey){
-    return `<div class="law-card sealed">
+    return `<div class="law-card sealed" style="--i:${i}">
       <div class="law-row">
         <div class="tile slate" style="width:42px;height:42px;flex-basis:42px;border-radius:13px">${ico('lock','slate')}</div>
         <div class="grow">
@@ -8022,7 +8354,7 @@ function lawCard(i){
     </div>`;
   }
   const can=S.elim>=cost&&!max;
-  return `<div class="law-card ${max?'max':''} ${keyed?'unsealed':''}">
+  return `<div class="law-card ${max?'max':''} ${keyed?'unsealed':''}" style="--i:${i}">
     <div class="law-row">
       <div class="tile ${l[5]}" style="width:42px;height:42px;flex-basis:42px;border-radius:13px">${ico(l[4],l[5])}</div>
       <div class="grow">
@@ -8242,7 +8574,8 @@ function viewWay(){
     <div><div class="stab-kicker">ВЕЧНЫЕ ЗАКОНЫ</div><h1>Млечный путь</h1></div>
     <span class="chip vio">${ico('galaxy','vio')} Эпоха ${S.era+1}/${ERAS.length}</span>
   </div>
-  <div class="era-stab">
+  <div class="era-stab ${ready?'ready':''}">
+    <div class="era-cosmos" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
     <div class="stab-top">
       <div class="stab-ring" style="--p:${p}"><b>${p}%</b></div>
       <div class="grow">
@@ -8252,7 +8585,7 @@ function viewWay(){
       <div class="era-dot" style="width:40px;height:40px;flex:0 0 40px;border-color:rgba(229,184,75,.4)">${ico(em.ico,em.pal)}</div>
     </div>
     <div class="tasks">
-      ${t.map(([txt,ok,extra])=>`<div class="task ${ok?'done':''}"><div class="check">${ico('check','em')}</div><div class="grow"><span>${txt}</span>${extra?`<small>${extra}</small>`:''}</div></div>`).join('')}
+      ${t.map(([txt,ok,extra],ti)=>`<div class="task ${ok?'done':''}" style="--i:${ti}"><div class="check">${ico('check','em')}</div><div class="grow"><span>${txt}</span>${extra?`<small>${extra}</small>`:''}</div></div>`).join('')}
     </div>
     <div class="stab-state ${ready?'ok':''}">${ready?(S.era<ERAS.length-1?'ЭПОХА СТАБИЛЬНА':'ВСЕ ЭПОХИ ОТКРЫТЫ'):'ЭПОХА НЕ СТАБИЛЬНА'}</div>
     ${goalForecastHTML()}
@@ -8260,6 +8593,7 @@ function viewWay(){
   </div>
   <div class="timeline"><span>ЛИНИЯ ВРЕМЕНИ</span></div>
   <div class="reality">
+    <div class="reality-stars" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
     <div class="reality-ico">${ico('galaxy','vio')}</div>
     <small>МНОЖИТЕЛЬ РЕАЛЬНОСТИ</small>
     <h2>×${prestigeMult().toFixed(2)}</h2>
@@ -8290,7 +8624,7 @@ function viewWay(){
         <div class="legacy-head">${ico('crown','gold')}<b>Наследие</b><small>каждое перерождение — +1 уровень выбранному</small></div>
         <div class="legacy-list">${LEGACIES.map((l,i)=>{
           const lv=lgLv(i), maxed=lv>=l.max;
-          return `<div class="legacy-row ${i===curLp?'chosen':''} ${maxed?'maxed':''}">
+          return `<div class="legacy-row ${i===curLp?'chosen':''} ${maxed?'maxed':''}" style="--i:${i}">
             <span class="legacy-ico">${ico(l.ico,l.pal)}</span>
             <div class="grow">
               <div class="legacy-name"><b>${l.n}</b><span class="legacy-lv">ур. ${lv}/${l.max}</span>${maxed?'<span class="chip gold mini-chip">максимум</span>':''}</div>
@@ -8775,7 +9109,7 @@ function hatchOverlay(){
 const NAV=[['game','Игра'],['tree','Будущее'],['craft','Созвездие'],['shop','Мастерская'],['way','Млечный'],['book','Книга']];
 function renderNav(){
   const navIco={game:'game',trip:'tent',tree:'tree',craft:'craft',shop:'shop',way:'way',book:'book'};
-  return NAV.map(([k,t])=>`<button id="n_${k}" data-a="tab" data-i="${k}" class="${tab===k?'on':''}">${ic(navIco[k]||k)}<span>${t}</span></button>`).join('');
+  return NAV.map(([k,t])=>`<button id="n_${k}" data-a="tab" data-i="${k}" class="${tab===k?'on':''}${k==='way'&&S.tut>=4&&!S.set.wayOv?' rb-unlocked':''}">${ic(navIco[k]||k)}<span>${t}</span></button>`).join('');
 }
 function moneyTier(){
   const v=S.money+S.total;
@@ -8827,6 +9161,8 @@ function render(soft){
   }
   if(!liteMode&&(matchMedia('(max-width:540px)').matches||(matchMedia('(pointer:coarse)').matches&&innerWidth<=900))) syncMobileFlag();
   document.body.dataset.tier=moneyTier();
+  document.body.classList.toggle('way-tab',tab==='way');
+  rbWayTick();
   document.body.style.setProperty('--glow',LOCS[S.loc][3]);
   put($('#hud'),renderHUD());
   if(window.rbBalanceTick) rbBalanceTick();
@@ -8843,7 +9179,8 @@ function render(soft){
   }
   syncSkHold();
   /* Навигация зависит только от активной вкладки — кэшируем по сигнатуре */
-  if(navTabCache!==tab){ navTabCache=tab; put($('#nav'),renderNav()); }
+  const navKey=tab+'|'+(S.tut>=4&&!S.set.wayOv?'u':'');
+  if(navTabCache!==navKey){ navTabCache=navKey; put($('#nav'),renderNav()); }
   /* Пока открыта модалка, на мягких тиках не пересобираем оверлей: контент обновится
      при действии (render без аргумента) или закрытии окна. */
   if(!(soft&&modal)){
@@ -8851,8 +9188,9 @@ function render(soft){
       +(skFinale?skFinaleHTML():'')
       +((meteor&&tab==='game')?`<button class="meteor" data-a="meteor" style="left:${meteor.x}%;top:${meteor.y}%" aria-label="Золотой метеорит">${ico('meteor','gold')}</button>`:'')
       +hatchOverlay()
-      +tutorialHTML()
-      +eraOverlay();
+      +(wayOvOpen()?'':tutorialHTML())
+      +eraOverlay()
+      +wayOverlay();
     put($('#over'),over);
   }
   updateDbg();
@@ -9420,6 +9758,100 @@ addEventListener('pointerdown',e=>{
   addEventListener('blur', ()=>{ clearMag(); clearTilt(); resetDock(); });
   addEventListener('scroll', ()=>{ if(ptrRaf){ cancelAnimationFrame(ptrRaf); ptrRaf = 0; } clearTilt(); resetDock(); }, {passive:true, capture:true});
 })();
+
+/* ============================================================
+   WAY MOTION PACK: rbWayTick / wayOverlay / waySkip
+   ============================================================ */
+
+/* ============================================================
+   19d. МЛЕЧНЫЙ ПУТЬ: космос, кинематик разблокировки и «живой» экран
+   Идеи: StarBorder / Galaxy / CountUp-подобные приёмы React Bits,
+   переписаны на vanilla CSS/JS без React и тяжёлых canvas-слоёв.
+   ============================================================ */
+let wayOvActive = false, wayOvT = 0;
+
+/* Слой звёздного неба для вкладки «Млечный» (создаётся один раз) */
+function waySkyInit(){
+  if(document.querySelector('.way-sky')) return;
+  const d = document.createElement('div');
+  d.className = 'way-sky';
+  d.setAttribute('aria-hidden', 'true');
+  d.innerHTML = '<div class="ws-neb"></div><div class="ws-stars"></div><div class="ws-stars b"></div>'
+    + '<div class="ws-comet"></div><div class="ws-comet c2"></div><div class="ws-comet c3"></div>';
+  const app = document.getElementById('app');
+  if(app && app.parentNode) app.parentNode.insertBefore(d, app);
+  else document.body.appendChild(d);
+}
+
+/* Открыт ли сейчас кинематик разблокировки (используется в render) */
+function wayOvOpen(){ return wayOvActive; }
+
+/* Запуск оверлея: один раз, когда вкладка «Млечный» становится доступна (S.tut>=4) */
+function wayOvStart(){
+  if(wayOvActive) return;
+  wayOvActive = true;
+  try{ snd.whoosh(); vib([12,28,12]); }catch(e){}
+  setTimeout(()=>{ try{ snd.law(); }catch(e){} }, 380);
+  try{ setTimeout(()=>{ try{ snd.jackpot(); }catch(e){} }, 900); }catch(e){}
+  clearTimeout(wayOvT);
+  wayOvT = setTimeout(wayOvClose, 4000);
+}
+
+/* Закрытие: сохраняем флаг, возвращаем «Млечный путь» с входной анимацией */
+function wayOvClose(){
+  if(!wayOvActive) return;
+  wayOvActive = false;
+  clearTimeout(wayOvT); wayOvT = 0;
+  S.set.wayOv = 1;
+  navTabCache = '';
+  try{ save(); }catch(e){}
+  try{ snd.click(); vib(8); }catch(e){}
+  const m = $('#main');
+  if(m){ m.scrollTop = 0; m.classList.remove('pagein'); void m.offsetWidth; m.classList.add('pagein'); }
+  render();
+}
+A.waySkip = function(){ wayOvClose(); };
+
+/* Разметка кинематичного открытия «Млечного пути» */
+function wayOverlay(){
+  if(!wayOvActive) return '';
+  let sparks = '';
+  for(let i = 0; i < 14; i++){
+    const a = Math.round(i / 14 * 360 + (i % 2 ? 9 : -7));
+    const r = i % 3 === 0 ? 152 : i % 3 === 1 ? 122 : 98;
+    const dl = (0.28 + (i % 5) * 0.17).toFixed(2);
+    sparks += `<i style="--a:${a}deg;--r:${r}px;--d:${dl}s"></i>`;
+  }
+  return `<div class="way-ov" data-a="waySkip" role="button" aria-label="Войти в Млечный путь">
+    <div class="way-ov-stars"></div>
+    <div class="way-ov-neb n1"></div><div class="way-ov-neb n2"></div>
+    <div class="way-ov-rays"></div>
+    <div class="way-ov-comets"><i></i><i></i><i></i><i></i></div>
+    <div class="way-ov-stage">
+      <div class="way-ov-ring"></div><div class="way-ov-ring r2"></div><div class="way-ov-ring r3"></div>
+      <div class="way-ov-disc"></div><div class="way-ov-disc d2"></div>
+      <div class="way-ov-orbit o3"></div><div class="way-ov-orbit o1"></div><div class="way-ov-orbit o2"></div>
+      <div class="way-ov-sparks">${sparks}</div>
+      <div class="way-ov-core">${ico('galaxy','gold')}</div>
+    </div>
+    <div class="way-ov-inner">
+      <div class="way-ov-kicker">ВЕЧНЫЕ ЗАКОНЫ · ВКЛАДКА ОТКРЫТА</div>
+      <div class="way-ov-title">Млечный путь</div>
+      <div class="way-ov-sub">Эпохи, Элимум и перерождение. Стабилизируй механизм, собирай законы и умножай реальность навсегда.</div>
+      <div class="way-ov-hint">${ico('galaxy','gold')} Эпоха ${S.era+1} из ${ERAS.length} · Элимум ${fmt(S.elim)}</div>
+    </div>
+    <div class="way-ov-tap">${ico('play','gold')} Нажми, чтобы войти</div>
+    <div class="way-ov-bar"><i></i></div>
+  </div>`;
+}
+
+/* Вызывается из render(): следит за фоном и запускает оверлей при первом входе */
+function rbWayTick(){
+  waySkyInit();
+  if(tab === 'way' && !wayOvActive && S.tut >= 4 && !S.set.wayOv && !modal && !eraFx) wayOvStart();
+  if(!wayOvActive && wayOvT){ clearTimeout(wayOvT); wayOvT = 0; }
+}
+waySkyInit();
 
 
 /* ============================================================
