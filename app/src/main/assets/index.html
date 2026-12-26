@@ -3569,6 +3569,259 @@ body.mobile .era-stab .era-cosmos::after{display:none}
   .law-card{opacity:1;transform:none;filter:none}
 }
 
+
+/* ============================================================
+   DEV & BOOK MOTION PACK · Книга, секретная панель и модалки (vanilla CSS)
+   ============================================================ */
+
+/* ============================================================
+   BOOK & DEV MOTION PACK · «Книга», секретная панель и микроживость
+   Идеи: AnimatedContent / BlurText / ShinyText-приёмы React Bits,
+   переписаны на vanilla CSS без React. Всё уважает reduced-motion.
+   ============================================================ */
+
+/* --- Навигация: отклик на секретные нажатия по «Книге» --- */
+#nav button.dev-hot::before{content:"";position:absolute;inset:2px 5px;border-radius:14px;pointer-events:none;
+  border:1px solid rgba(255,233,174,.55);
+  box-shadow:inset 0 0 16px rgba(229,184,75,.22),0 0 14px rgba(229,184,75,.28);
+  animation:rbDevHold 3.6s linear forwards}
+@keyframes rbDevHold{0%{opacity:.95}70%{opacity:.55}100%{opacity:0}}
+#nav button.dev-hot .ic.icl{color:#FFE9AE;animation:rbDevTap .34s cubic-bezier(.2,1.5,.35,1)}
+@keyframes rbDevTap{0%{scale:.8;rotate:-12deg}55%{scale:1.24;rotate:7deg;filter:drop-shadow(0 0 14px rgba(255,233,174,.95))}100%{scale:1;rotate:0deg}}
+.dev-rail{position:fixed;z-index:60;display:flex;gap:6px;align-items:center;padding:7px 11px;border-radius:99px;
+  background:rgba(9,12,20,.92);border:1px solid rgba(229,184,75,.3);
+  box-shadow:0 10px 26px rgba(0,0,0,.5),0 0 22px rgba(229,184,75,.16),inset 0 1px 0 rgba(255,255,255,.06);
+  pointer-events:none;opacity:0;transform:translate(-50%,8px) scale(.9);
+  transition:opacity .22s ease,transform .3s cubic-bezier(.2,1.35,.35,1);white-space:nowrap}
+.dev-rail.on{opacity:1;transform:translate(-50%,0) scale(1)}
+.dev-rail i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.14);
+  transition:background .2s,box-shadow .2s,transform .25s cubic-bezier(.2,1.6,.35,1)}
+.dev-rail i.on{background:#FFE9AE;box-shadow:0 0 9px #E5B84B,0 0 2px #fff;transform:scale(1.22)}
+.dev-rail i.pop{animation:rbDevPip .4s cubic-bezier(.2,1.6,.35,1) backwards}
+@keyframes rbDevPip{0%{transform:scale(.3)}60%{transform:scale(1.75)}100%{transform:scale(1.22)}}
+.dev-rail b{font-size:9.5px;font-weight:800;letter-spacing:.04em;color:#FFE9AE;margin-left:2px;font-variant-numeric:tabular-nums}
+.dev-rail.done{border-color:rgba(255,233,174,.9);box-shadow:0 10px 26px rgba(0,0,0,.5),0 0 32px rgba(229,184,75,.65);animation:rbDevRailDone .6s cubic-bezier(.2,1.4,.35,1)}
+@keyframes rbDevRailDone{0%{transform:translate(-50%,0) scale(1)}40%{transform:translate(-50%,-5px) scale(1.14)}100%{transform:translate(-50%,0) scale(1)}}
+
+/* --- Книга: статистика, доходы, достижения, коллекция --- */
+.book-view{position:relative}
+#main.pagein .book-view .stat{position:relative;overflow:hidden;
+  animation:rbStatIn .52s cubic-bezier(.22,1,.36,1) backwards;animation-delay:calc(var(--i,0)*36ms);
+  transition:transform .25s var(--ease),border-color .25s,box-shadow .25s}
+@keyframes rbStatIn{from{opacity:0;translate:0 13px;scale:.95}}
+.book-view .stat::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(110deg,transparent 34%,rgba(255,233,174,.11) 50%,transparent 66%);
+  transform:translateX(-120%);animation:rbStatSheen 5.4s ease-in-out infinite;animation-delay:calc(var(--i,0)*.22s + .6s)}
+@keyframes rbStatSheen{0%,62%{transform:translateX(-120%)}86%,100%{transform:translateX(120%)}}
+@keyframes rbNumShine{to{background-position:-200% 0}}
+#main.pagein .book-view .stat b{background:linear-gradient(100deg,#FFE9AE 15%,#fff 42%,#FFE9AE 68%);background-size:220% 100%;
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;
+  animation:rbNumShine 6.5s linear infinite;animation-delay:calc(var(--i,0)*.35s)}
+#main.pagein .book-view .inc-row{animation:rbIncIn .5s cubic-bezier(.22,1,.36,1) backwards;animation-delay:calc(var(--i,0)*42ms + 90ms)}
+@keyframes rbIncIn{from{opacity:0;translate:-9px 0}}
+#main.pagein .book-view .inc-row .bar>i{animation:rbIncFill 1.15s cubic-bezier(.22,1,.36,1) backwards;animation-delay:calc(var(--i,0)*55ms + 180ms)}
+@keyframes rbIncFill{from{width:0}}
+#main.pagein .book-view .ach-summary{position:relative;overflow:hidden;animation:rbSoftIn .55s cubic-bezier(.22,1,.36,1) backwards}
+@keyframes rbSoftIn{from{opacity:0;translate:0 10px;scale:.985}}
+.book-view .ach-summary::after{content:"";position:absolute;top:0;bottom:0;left:-45%;width:36%;pointer-events:none;
+  background:linear-gradient(100deg,transparent,rgba(255,233,174,.13),transparent);transform:skewX(-18deg);
+  animation:rbSumSweep 5.8s ease-in-out infinite;animation-delay:1.1s}
+@keyframes rbSumSweep{0%,64%{left:-45%}88%,100%{left:125%}}
+.book-view .ach-sum-main svg.ic{animation:rbTrophyBob 3s ease-in-out infinite}
+@keyframes rbTrophyBob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-3px) rotate(-7deg)}}
+.book-view .ach-next-chip{animation:rbSoftIn .45s cubic-bezier(.22,1,.36,1) backwards;animation-delay:.18s}
+.book-view .ach-next-chip:nth-child(3){animation-delay:.25s}
+.book-view .ach-next-chip:nth-child(4){animation-delay:.32s}
+#main.pagein .book-view .ach{position:relative;overflow:hidden;animation:rbAchIn .5s cubic-bezier(.22,1,.36,1) backwards;animation-delay:calc(var(--i,0)*36ms + 70ms)}
+@keyframes rbAchIn{from{opacity:0;translate:0 14px;scale:.97}}
+.book-view .ach::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;
+  background:linear-gradient(100deg,transparent 35%,rgba(255,233,174,.15) 50%,transparent 65%);transform:translateX(-115%)}
+.book-view .ach.on::after{animation:rbAchSweep 6.6s ease-in-out infinite;animation-delay:calc(var(--i,0)*.45s + 1s)}
+@keyframes rbAchSweep{0%,72%{transform:translateX(-115%);opacity:0}78%{opacity:.95}93%,100%{transform:translateX(115%);opacity:0}}
+.book-view .ach.on .medal{animation:rbAchMedal 3.4s ease-in-out infinite;animation-delay:calc(var(--i,0)*.14s)}
+@keyframes rbAchMedal{0%,100%{box-shadow:0 0 14px rgba(229,184,75,.3);transform:translateY(0)}50%{box-shadow:0 0 22px rgba(229,184,75,.62),0 0 6px rgba(255,233,174,.55);transform:translateY(-2px)}}
+.book-view .ach.on .medal svg.ic{animation:rbMedalTilt 4.4s ease-in-out infinite;animation-delay:calc(var(--i,0)*.17s)}
+@keyframes rbMedalTilt{0%,100%{transform:rotate(0)}28%{transform:rotate(-8deg)}58%{transform:rotate(6deg)}}
+#main.pagein .book-view .ach .ach-prog .bar>i{animation:rbIncFill 1.05s cubic-bezier(.22,1,.36,1) backwards;animation-delay:calc(var(--i,0)*36ms + 220ms)}
+.book-view .ach.on .ach-reward .chip{animation:rbChipGlow 3s ease-in-out infinite;animation-delay:calc(var(--i,0)*.12s)}
+@keyframes rbChipGlow{0%,100%{box-shadow:0 0 0 rgba(229,184,75,0)}50%{box-shadow:0 0 14px rgba(229,184,75,.32)}}
+#main.pagein .book-view .coll{position:relative;overflow:hidden;animation:rbCollIn .5s cubic-bezier(.22,1,.36,1) backwards;animation-delay:calc(var(--i,0)*34ms + 90ms);
+  transition:transform .25s var(--ease),border-color .25s,box-shadow .25s}
+@keyframes rbCollIn{from{opacity:0;translate:0 12px;scale:.94}}
+.book-view .coll::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;
+  background:linear-gradient(115deg,transparent 36%,rgba(255,233,174,.16) 50%,transparent 64%);transform:translateX(-115%)}
+.book-view .coll.on::after{animation:rbAchSweep 6.2s ease-in-out infinite;animation-delay:calc(var(--i,0)*.5s + 1.3s)}
+.book-view .coll.on .ico{animation:rbCollFloat 3.6s ease-in-out infinite;animation-delay:calc(var(--i,0)*.2s)}
+@keyframes rbCollFloat{0%,100%{transform:translateY(0);filter:drop-shadow(0 0 0 rgba(229,184,75,0))}50%{transform:translateY(-3px);filter:drop-shadow(0 0 8px rgba(229,184,75,.55))}}
+@media (hover:hover) and (pointer:fine){
+  .book-view .stat:hover{transform:translateY(-2px);border-color:rgba(229,184,75,.36);box-shadow:0 10px 22px rgba(0,0,0,.3),0 0 18px rgba(229,184,75,.1)}
+  .book-view .coll:hover{transform:translateY(-3px);border-color:rgba(229,184,75,.34);box-shadow:0 10px 24px rgba(0,0,0,.32),0 0 18px rgba(229,184,75,.1)}
+  .book-view .ach:hover{border-color:rgba(229,184,75,.3);background:rgba(255,255,255,.038)}
+}
+
+/* --- Модальные окна: каскад содержимого и микродвижение --- */
+.sheet-head h2{animation:rbSheetTitle .5s cubic-bezier(.22,1,.36,1) backwards}
+@keyframes rbSheetTitle{from{opacity:0;filter:blur(6px);translate:0 6px}}
+.sheet-body>*{animation:rbSheetItem .44s cubic-bezier(.22,1,.36,1) backwards}
+.sheet-body>*:nth-child(2){animation-delay:.035s}
+.sheet-body>*:nth-child(3){animation-delay:.07s}
+.sheet-body>*:nth-child(4){animation-delay:.105s}
+.sheet-body>*:nth-child(5){animation-delay:.14s}
+.sheet-body>*:nth-child(6){animation-delay:.175s}
+.sheet-body>*:nth-child(7){animation-delay:.21s}
+.sheet-body>*:nth-child(8){animation-delay:.245s}
+@keyframes rbSheetItem{from{opacity:0;translate:0 10px;scale:.985}}
+.sheet .x-btn{transition:transform .25s var(--ease),rotate .3s var(--ease),border-color .2s,color .2s,background .2s}
+.sheet .style-pick,.sheet .diff-pill,.sheet .cur-pill button,.sheet .legacy-card,.sheet .art-card,.sheet .mech-row{
+  transition:transform .22s var(--ease),border-color .22s,box-shadow .22s,background .22s}
+@media (hover:hover) and (pointer:fine){
+  .sheet .x-btn:hover{rotate:90deg;border-color:rgba(229,184,75,.45);color:#FFE9AE;background:rgba(229,184,75,.1)}
+  .sheet .set-row:hover{background:rgba(255,255,255,.032)}
+  .sheet .diff-pill:hover,.sheet .style-pick:hover,.sheet .legacy-card:hover{border-color:rgba(229,184,75,.36)}
+  .sheet .style-pick:hover,.sheet .cur-pill button:hover,.sheet .legacy-card:hover{transform:translateY(-2px)}
+  .sheet .set-row:hover .tile{transform:translateY(-1px) rotate(-3deg)}
+}
+.sheet .tg:active,.sheet .style-pick:active,.sheet .diff-pill:active,.sheet .cur-pill button:active,.sheet .legacy-card:active{transform:scale(.95)}
+.sheet .set-row .tile{transition:transform .25s var(--ease)}
+.sheet .backup-block{transition:border-color .25s,box-shadow .25s}
+.sheet .backup-block:focus-within{border-color:rgba(229,184,75,.34);box-shadow:0 0 0 3px rgba(229,184,75,.07)}
+
+/* --- Секретная панель: терминал, замок и консоль --- */
+#over .dev-bg{background:rgba(3,5,10,.8)}
+.dev-sheet{background:linear-gradient(180deg,#0d1220 0%,#080b14 42%,#05070d 100%)!important;border-color:rgba(229,184,75,.26)!important}
+.dev-sheet .sheet-handle{background:rgba(255,233,174,.28)}
+.dev-sheet .sheet-head{background:linear-gradient(180deg,#0d1220 68%,rgba(13,18,32,0))!important;margin-top:0!important}
+.dev-sheet .sheet-head h2{display:flex;align-items:center;gap:7px;font-size:15.5px!important;color:#FFE9AE}
+.dev-h-ico{width:28px;height:28px;flex:0 0 28px;border-radius:9px;display:grid;place-items:center;color:#FFE9AE;
+  border:1px solid rgba(229,184,75,.4);background:linear-gradient(160deg,rgba(229,184,75,.2),rgba(139,92,246,.14));box-shadow:0 0 16px rgba(229,184,75,.2)}
+.dev-h-ico svg.ic{width:15px;height:15px}
+.dev-beta{margin-left:auto;padding:3px 7px;border-radius:99px;font:800 8px/1 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.14em;text-transform:uppercase;
+  color:#C4B5FD;border:1px solid rgba(139,92,246,.4);background:rgba(139,92,246,.14);animation:rbDevBeta 2.6s ease-in-out infinite}
+@keyframes rbDevBeta{50%{box-shadow:0 0 14px rgba(139,92,246,.5)}}
+.dev-card{position:relative;overflow:hidden;padding:16px 13px 14px!important;border-radius:21px!important;margin:0!important;
+  border:1px solid rgba(229,184,75,.2)!important;
+  background:radial-gradient(120% 90% at 50% 0%,rgba(139,92,246,.17),transparent 56%),linear-gradient(180deg,#0c111e,#070a12)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 18px 50px rgba(0,0,0,.5),0 0 38px rgba(139,92,246,.13)!important}
+.dev-card::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.6;
+  background-image:linear-gradient(rgba(139,92,246,.075) 1px,transparent 1px),linear-gradient(90deg,rgba(139,92,246,.075) 1px,transparent 1px);
+  background-size:26px 26px;-webkit-mask:radial-gradient(circle at 50% 18%,#000 28%,transparent 78%);mask:radial-gradient(circle at 50% 18%,#000 28%,transparent 78%);
+  animation:rbDevGrid 8s linear infinite}
+@keyframes rbDevGrid{to{background-position:0 26px,26px 0}}
+.dev-scan{position:absolute;left:0;right:0;top:-45%;height:42%;pointer-events:none;z-index:1;
+  background:linear-gradient(180deg,transparent,rgba(196,181,253,.07),transparent);animation:rbDevScan 5.6s linear infinite}
+@keyframes rbDevScan{0%{translate:0 0}100%{translate:0 380%}}
+.dev-lock,.dev-console{position:relative;z-index:2}
+.dev-lock{display:flex;flex-direction:column;align-items:center;text-align:center;padding:4px 2px 2px;animation:rbDevStageIn .45s cubic-bezier(.22,1,.36,1) backwards}
+.dev-console{display:flex;flex-direction:column;gap:10px;animation:rbDevStageIn .48s cubic-bezier(.22,1,.36,1) backwards}
+@keyframes rbDevStageIn{from{opacity:0;translate:0 10px;scale:.97}}
+.dev-lock-rings{position:relative;width:112px;height:112px;display:grid;place-items:center;margin:2px 0 8px}
+.dev-lock-rings>i{position:absolute;inset:0;border-radius:50%;border:1px solid rgba(229,184,75,.22);border-top-color:rgba(255,233,174,.92);border-right-color:rgba(139,92,246,.7);animation:rbDevSpin 4.8s linear infinite}
+.dev-lock-rings>i:nth-child(2){inset:13px;border-color:rgba(139,92,246,.18);border-bottom-color:rgba(196,181,253,.85);animation-duration:3.4s;animation-direction:reverse}
+.dev-lock-rings>i:nth-child(3){inset:27px;border-color:rgba(229,184,75,.16);border-left-color:rgba(255,233,174,.78);animation-duration:6.4s}
+@keyframes rbDevSpin{to{transform:rotate(360deg)}}
+.dev-lock-ico{position:relative;z-index:1;width:54px;height:54px;border-radius:50%;display:grid;place-items:center;
+  background:radial-gradient(circle at 35% 30%,rgba(255,233,174,.24),rgba(139,92,246,.24) 60%,rgba(8,10,18,.92));
+  border:1px solid rgba(229,184,75,.52);animation:rbDevLockPulse 2.8s ease-in-out infinite}
+.dev-lock-ico svg.ic{width:26px;height:26px}
+@keyframes rbDevLockPulse{0%,100%{box-shadow:0 0 24px rgba(229,184,75,.3),inset 0 0 16px rgba(139,92,246,.26)}50%{box-shadow:0 0 40px rgba(229,184,75,.58),inset 0 0 22px rgba(139,92,246,.44)}}
+.dev-lock-title{font-family:'Unbounded',sans-serif;font-weight:800;font-size:18px;line-height:1.15;letter-spacing:-.01em;
+  background:linear-gradient(100deg,#fff 10%,#FFE9AE 35%,#C4B5FD 60%,#FFE9AE 85%);background-size:200% 100%;
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;
+  animation:rbWayShine 5s linear infinite}
+.dev-lock-sub{font-size:11px;line-height:1.45;color:#9aa1b8;max-width:270px;margin-top:6px}
+.dev-field{display:flex;align-items:center;gap:8px;width:100%;margin-top:15px;padding:0 12px;border-radius:14px;
+  border:1px solid rgba(255,255,255,.12);background:rgba(4,6,12,.78);box-shadow:inset 0 2px 8px rgba(0,0,0,.5);
+  transition:border-color .25s,box-shadow .25s}
+.dev-field:focus-within{border-color:rgba(229,184,75,.68);box-shadow:inset 0 2px 8px rgba(0,0,0,.5),0 0 0 3px rgba(229,184,75,.12),0 0 24px rgba(229,184,75,.16)}
+.dev-etico{display:grid;place-items:center;color:#8c93a8;flex:0 0 auto}
+.dev-etico svg.ic{width:16px;height:16px}
+.dev-field:focus-within .dev-etico{color:#FFE9AE}
+.dev-input{flex:1;min-width:0;height:46px;background:none;border:0;outline:none;color:#FFE9AE;
+  font:700 14px/1.2 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.04em;caret-color:#FFE9AE}
+.dev-input::placeholder{color:#5e667c;letter-spacing:0;font-weight:600}
+#dev_code{letter-spacing:.2em}
+.dev-err{min-height:16px;margin-top:7px;font-size:10.5px;font-weight:700;color:#ff8ba3;opacity:0}
+.dev-err.dev-err-on{opacity:1;animation:rbDevErr .55s ease backwards}
+@keyframes rbDevErr{0%{opacity:0;translate:0 3px}18%{opacity:1;translate:0 0}40%{transform:translateX(-4px)}60%{transform:translateX(4px)}100%{opacity:1;transform:none}}
+.dev-enter{margin-top:2px;animation:rbDevEnter .5s cubic-bezier(.22,1,.36,1) .12s backwards}
+@keyframes rbDevEnter{from{opacity:0;translate:0 8px;scale:.97}}
+.dev-lock.dev-shake{animation:rbDevShake .44s cubic-bezier(.36,.07,.19,.97)}
+@keyframes rbDevShake{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(4px)}30%,50%,70%{transform:translateX(-7px)}40%,60%{transform:translateX(7px)}}
+.dev-unlock{position:absolute;left:50%;top:64px;width:12px;height:12px;margin:-6px;pointer-events:none;z-index:3}
+.dev-unlock i{position:absolute;inset:0;border-radius:50%;border:2px solid rgba(255,233,174,.9);box-shadow:0 0 18px rgba(229,184,75,.7);animation:rbDevBurst 1.05s cubic-bezier(.2,.7,.3,1) forwards}
+.dev-unlock i:nth-child(2){animation-delay:.15s;border-color:rgba(139,92,246,.9);box-shadow:0 0 18px rgba(139,92,246,.7)}
+@keyframes rbDevBurst{0%{opacity:.95;transform:scale(1)}100%{opacity:0;transform:scale(36)}}
+.dev-status{display:flex;align-items:center;gap:7px;font:800 9.5px/1 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.16em;color:#9af0cb;text-transform:uppercase}
+.dev-status .dev-dot{width:7px;height:7px;border-radius:50%;background:#34d399;box-shadow:0 0 10px #34d399;animation:rbDevBlink 1.6s ease-in-out infinite}
+@keyframes rbDevBlink{50%{opacity:.35}}
+.dev-badge{margin-left:auto;padding:3px 8px;border-radius:99px;border:1px solid rgba(229,184,75,.35);background:rgba(229,184,75,.1);color:#FFE9AE;letter-spacing:.06em;text-transform:none;font-size:9px}
+.dev-hint{display:flex;gap:6px;align-items:flex-start;font-size:10.5px;line-height:1.5;color:#9aa1b8}
+.dev-hint svg.ic{flex:0 0 auto;width:14px;height:14px;margin-top:1px;color:#C4B5FD}
+.dev-hint b{color:#FFE9AE;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-weight:700}
+.dev-chips{display:flex;flex-wrap:wrap;gap:6px}
+.dev-chip{position:relative;padding:7px 10px;border-radius:11px;border:1px solid rgba(255,255,255,.1);
+  background:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.02));color:#d7dcec;
+  font-size:10.5px;font-weight:800;box-shadow:inset 0 1px 0 rgba(255,255,255,.07);
+  transition:transform .15s var(--ease),border-color .2s,box-shadow .2s,color .2s;
+  animation:rbDevChipIn .42s cubic-bezier(.22,1.35,.36,1) backwards;animation-delay:calc(var(--i,0)*45ms + .14s)}
+@keyframes rbDevChipIn{from{opacity:0;translate:0 9px;scale:.88}}
+.dev-chip:hover{border-color:rgba(229,184,75,.48);color:#FFE9AE;box-shadow:0 0 16px rgba(229,184,75,.18),inset 0 1px 0 rgba(255,255,255,.1)}
+.dev-chip:active{transform:scale(.94)}
+.dev-log{display:flex;flex-direction:column;gap:4px;min-height:74px;max-height:min(190px,26dvh);overflow:auto;padding:10px;border-radius:13px;
+  border:1px solid rgba(255,255,255,.08);background:rgba(3,5,10,.74);box-shadow:inset 0 2px 10px rgba(0,0,0,.55);
+  scrollbar-width:none;font:600 10.5px/1.48 ui-monospace,SFMono-Regular,Consolas,monospace}
+.dev-log::-webkit-scrollbar{display:none}
+.dev-log-line{word-break:break-word;animation:rbDevLogIn .32s cubic-bezier(.22,1,.36,1) backwards}
+@keyframes rbDevLogIn{from{opacity:0;translate:-7px 0}}
+.dev-log-line.cmd{color:#C4B5FD}
+.dev-log-line.ok{color:#9af0cb}
+.dev-log-line.err{color:#ff8ba3}
+.dev-log-line.info{color:#8f97ad}
+.dev-log-empty{color:#5e667c;font-style:italic}
+.dev-prompt{display:flex;align-items:center;gap:7px;padding:0 6px 0 11px;border-radius:14px;
+  border:1px solid rgba(229,184,75,.32);background:rgba(4,6,12,.82);transition:border-color .25s,box-shadow .25s}
+.dev-prompt:focus-within{border-color:rgba(255,233,174,.72);box-shadow:0 0 0 3px rgba(229,184,75,.1),0 0 22px rgba(229,184,75,.18)}
+.dev-prompt-sig{font:800 15px/1 ui-monospace,SFMono-Regular,Consolas,monospace;color:#FFE9AE}
+.dev-prompt .dev-input{height:42px;font-size:12.5px;letter-spacing:0;color:#f4f6ff}
+.dev-prompt .dev-run{flex:0 0 auto;padding:8px 11px}
+.dev-prompt .dev-run svg.ic{width:14px;height:14px}
+@media (max-width:540px){
+  .dev-card{padding:14px 11px 12px!important}
+  .dev-lock-rings{width:100px;height:100px}
+  .dev-lock-title{font-size:16.5px}
+  .dev-log{max-height:min(168px,24dvh)}
+  .book-view .inc-row{grid-template-columns:92px 1fr auto}
+  .book-view .inc-row small{display:none}
+}
+
+/* --- Мобильная оптимизация --- */
+body.mobile .dev-card::before,body.mobile .dev-scan{animation:none}
+body.mobile .dev-scan{display:none}
+body.mobile .book-view .stat::after,body.mobile .book-view .ach-summary::after,
+body.mobile .book-view .ach.on::after,body.mobile .book-view .coll.on::after{display:none}
+body.mobile #main.pagein .book-view .stat b,body.mobile .book-view .stat b{animation:none;background-position:0 0}
+body.mobile .book-view .ach.on .medal,body.mobile .book-view .ach.on .medal svg.ic,
+body.mobile .book-view .ach.on .ach-reward .chip{animation:none}
+body.mobile .dev-lock-ico,body.mobile .dev-beta,body.mobile .dev-status .dev-dot{animation:none}
+
+/* --- prefers-reduced-motion --- */
+@media (prefers-reduced-motion:reduce){
+  .dev-rail,.dev-rail i,.dev-rail.done{animation:none!important;transition:none!important}
+  .dev-card::before,.dev-card::after,.dev-scan,.dev-unlock{display:none!important}
+  .dev-lock-rings>i,.dev-lock-ico,.dev-beta,.dev-status .dev-dot{animation:none!important}
+  .dev-chip,.dev-log-line,.dev-lock,.dev-console,.dev-enter,.dev-sheet .sheet-head h2,
+  .book-view .stat,.book-view .stat b,.book-view .inc-row,.book-view .inc-row .bar>i,
+  .book-view .ach-summary,.book-view .ach-sum-main svg.ic,.book-view .ach,.book-view .ach.on .medal,
+  .book-view .ach.on .medal svg.ic,.book-view .ach .ach-prog .bar>i,.book-view .ach.on .ach-reward .chip,
+  .book-view .coll,.book-view .coll.on .ico,.book-view .ach-next-chip,
+  .sheet-body>*,#nav button.dev-hot .ic.icl{animation:none!important}
+  .book-view .stat::after,.book-view .ach-summary::after,.book-view .ach::after,.book-view .coll::after{display:none!important}
+  .book-view .stat b{background:none;-webkit-text-fill-color:#ffe4a3;color:#ffe4a3}
+  .book-view .stat:hover,.book-view .coll:hover,.sheet .set-row:hover .tile,.sheet .style-pick:hover,
+  .sheet .cur-pill button:hover,.sheet .legacy-card:hover{transform:none!important}
+  .dev-lock.dev-shake{animation:none!important}
+}
+
 </style>
 </head>
 <body>
@@ -8689,17 +8942,17 @@ function viewBook(){
   ];
   const gotList=ACH.filter(a=>S.ach[a[0]]), leftList=ACH.filter(a=>!S.ach[a[0]]);
   const nextUp=leftList.map(a=>{const [c,g]=achProgress(a);return {a,c,g,p:g>0?c/g:0};}).sort((x,y)=>y.p-x.p).slice(0,3);
-  return `<div class="tree-head">
+  return `<div class="book-view"><div class="tree-head">
     <div><div class="stab-kicker">АРХИВ СУДЬБЫ</div><h1>Книга</h1></div>
     <span class="chip gold">${ico('book','gold')} ${gotList.length}/${ACH.length}</span>
   </div>
   <h2>Статистика</h2>
-  <div class="stats-grid">${stat.map(([k,v])=>`<div class="stat"><small>${k}</small><b>${v}</b></div>`).join('')}</div>
+  <div class="stats-grid">${stat.map(([k,v],i)=>`<div class="stat" style="--i:${Math.min(i,11)}"><small>${k}</small><b>${v}</b></div>`).join('')}</div>
   <div class="card tight inc-card">
     <div class="card-h">${tile('money','gold')}<div class="grow"><div class="card-t">Доход по источникам</div><div class="card-s">Всего заработано: ${$fmt(S.total)}</div></div></div>
-    <div class="inc-list">${incRows.map(([k,n])=>{
+    <div class="inc-list">${incRows.map(([k,n],i)=>{
       const v=+inc[k]||0, p=Math.max(0,Math.min(100,v/incSum*100));
-      return `<div class="inc-row"><span class="inc-name">${n}</span><div class="bar"><i style="width:${p.toFixed(1)}%"></i></div><b>${$fmt(v)}</b><small>${v>0?(p<0.1?'<0.1':p.toFixed(1))+'%':'0%'}</small></div>`;
+      return `<div class="inc-row" style="--i:${i}"><span class="inc-name">${n}</span><div class="bar"><i style="width:${p.toFixed(1)}%"></i></div><b>${$fmt(v)}</b><small>${v>0?(p<0.1?'<0.1':p.toFixed(1))+'%':'0%'}</small></div>`;
     }).join('')}</div>
   </div>
   <h2>Достижения</h2>
@@ -8707,9 +8960,9 @@ function viewBook(){
     <div class="ach-sum-main">${ico('trophy','gold')}<b>${gotList.length} / ${ACH.length}</b><span>${leftList.length?('осталось открыть: '+leftList.length):'все достижения открыты!'}</span></div>
     ${leftList.length?`<div class="ach-next"><small>Ближе всего:</small>${nextUp.map(x=>`<span class="ach-next-chip">${ico(x.a[4],'slate')} ${x.a[1]} <b>${fmt(x.c)}/${fmt(x.g)}</b></span>`).join('')}</div>`:''}
   </div>
-  ${ACH.map(a=>{
+  ${ACH.map((a,i)=>{
     const on=!!S.ach[a[0]], [c,g]=achProgress(a), pct=g>0?clamp(c/g*100,0,100):0, rw=achRewardText(a[5]);
-    return `<div class="ach ${on?'on':''}">
+    return `<div class="ach ${on?'on':''}" style="--i:${Math.min(i,10)}">
       <div class="medal">${ico(a[4],on?'gold':'slate')}</div>
       <div class="grow">
         <b>${a[1]}</b><small>${a[2]}</small>
@@ -8720,18 +8973,18 @@ function viewBook(){
   }).join('')}
   <h2>Коллекция артефактов</h2>
   <div class="coll-grid">
-    ${ARTS.map(a=>`<div class="coll ${S.art[a[0]]?'on':''}">
+    ${ARTS.map((a,i)=>`<div class="coll ${S.art[a[0]]?'on':''}" style="--i:${Math.min(i,10)}">
       <div class="ico">${S.art[a[0]]?ico(a[8],RPAL[a[3]]):ico('question','slate')}</div>
       <b>${S.art[a[0]]?a[1]:'???'}</b>
       <small>${RAR[a[3]]}</small>
     </div>`).join('')}
   </div>
   <h2>История эпох</h2>
-  ${ERAS.map((e,i)=>`<div class="ach ${i<=S.era?'on':''}">
+  ${ERAS.map((e,i)=>`<div class="ach ${i<=S.era?'on':''}" style="--i:${Math.min(i,10)}">
     <div class="medal">${i<=S.era?ico(MECH[i].ico,MECH[i].pal):ico('lock','slate')}</div>
     <div class="grow"><b>${i<=S.era?e[0]:'???'}</b><small>Эпоха ${i+1}${i<S.era?' · стабилизирована':i===S.era?' · активна':''}</small></div>
   </div>`).join('')}
-  <div class="card tight" style="margin-top:12px;text-align:center"><div class="tiny muted">«The Architect’s Future» · путь от монеты до законов вселенной</div></div>`;
+  <div class="card tight" style="margin-top:12px;text-align:center"><div class="tiny muted">«The Architect’s Future» · путь от монеты до законов вселенной</div></div></div>`;
 }
 
 /* ============================================================
@@ -8761,6 +9014,7 @@ function mechChooserHTML(){
 }
 function modalHTML(){
   if(!modal) return '';
+  if(modal==='dev') return devModalHTML();
   let title='',content='';
   if(modal==='set'){
     title='Настройки';
@@ -9109,7 +9363,7 @@ function hatchOverlay(){
 const NAV=[['game','Игра'],['tree','Будущее'],['craft','Созвездие'],['shop','Мастерская'],['way','Млечный'],['book','Книга']];
 function renderNav(){
   const navIco={game:'game',trip:'tent',tree:'tree',craft:'craft',shop:'shop',way:'way',book:'book'};
-  return NAV.map(([k,t])=>`<button id="n_${k}" data-a="tab" data-i="${k}" class="${tab===k?'on':''}${k==='way'&&S.tut>=4&&!S.set.wayOv?' rb-unlocked':''}">${ic(navIco[k]||k)}<span>${t}</span></button>`).join('');
+  return NAV.map(([k,t])=>`<button id="n_${k}" data-a="${k==='book'?'bookTap':'tab'}" data-i="${k}" class="${tab===k?'on':''}${k==='way'&&S.tut>=4&&!S.set.wayOv?' rb-unlocked':''}">${ic(navIco[k]||k)}<span>${t}</span></button>`).join('');
 }
 function moneyTier(){
   const v=S.money+S.total;
@@ -9852,6 +10106,323 @@ function rbWayTick(){
   if(!wayOvActive && wayOvT){ clearTimeout(wayOvT); wayOvT = 0; }
 }
 waySkyInit();
+
+/* ============================================================
+   DEV PANEL: bookTap / devModalHTML / devLogin / devCmd
+   ============================================================ */
+
+/* ============================================================
+   19e. СЕКРЕТНАЯ ПАНЕЛЬ: 7 нажатий по «Книге» → код dero89 → команды
+   Плюс мелкие помощники для живого экрана «Книги».
+   ============================================================ */
+let devBookTap=0, devBookTapT=0, devUnlocked=false, devStage=0, devRailEl=null;
+let devErr='';
+let devLog=[];
+
+function devEsc(s){
+  return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function devRail(){
+  if(devRailEl&&devRailEl.isConnected) return devRailEl;
+  const d=document.createElement('div');
+  d.className='dev-rail'; d.setAttribute('aria-hidden','true');
+  d.innerHTML='<i></i><i></i><i></i><i></i><i></i><i></i><i></i><b></b>';
+  document.body.appendChild(d);
+  devRailEl=d;
+  return d;
+}
+function devResetTaps(){
+  devBookTap=0;
+  if(devBookTapT){ clearTimeout(devBookTapT); devBookTapT=0; }
+  if(devRailEl){
+    devRailEl.classList.remove('on','done');
+    Array.from(devRailEl.querySelectorAll('i')).forEach(i=>i.classList.remove('on','pop'));
+  }
+  const b=document.getElementById('n_book');
+  if(b){ b.classList.remove('dev-hot'); b.style.removeProperty('--dev-p'); }
+}
+/* Визуальный «храповик» нажатий: полоска из 7 точек над кнопкой «Книга» */
+function rbDevTapFx(n, el){
+  const rail=devRail();
+  const pips=rail.querySelectorAll('i');
+  pips.forEach((p,i)=>{
+    const on=i<n;
+    p.classList.toggle('on',on);
+    if(i===n-1){ p.classList.remove('pop'); void p.offsetWidth; p.classList.add('pop'); }
+    else p.classList.remove('pop');
+  });
+  rail.classList.remove('done');
+  rail.classList.add('on');
+  rail.querySelector('b').textContent=n+' / 7';
+  const btn=(el&&el.closest&&el.closest('#n_book'))||document.getElementById('n_book');
+  const r=btn?btn.getBoundingClientRect():null;
+  if(r){
+    const left=Math.max(56,Math.min(innerWidth-56,r.left+r.width/2));
+    const top=Math.max(10,r.top-42);
+    rail.style.left=left+'px';
+    rail.style.top=top+'px';
+  }
+  if(n>=7) rail.classList.add('done');
+  /* Класс на кнопке ставим после синхронного render(), чтобы diff-DOM его не снял */
+  setTimeout(()=>{
+    const b=document.getElementById('n_book');
+    if(!b||n<1) return;
+    b.classList.remove('dev-hot'); void b.offsetWidth; b.classList.add('dev-hot');
+    b.style.setProperty('--dev-p',(n/7).toFixed(2));
+  },0);
+}
+function devOpenPanel(el){
+  A.open('dev');
+  devUnlocked=false; devStage=0; devLog=[]; devErr='';
+  try{ snd.jackpot(); }catch(e){}
+  try{ vib([14,28,14,28,32]); }catch(e){}
+  const r=el&&el.getBoundingClientRect?el.getBoundingClientRect():null;
+  try{ burst(r?r.left+r.width/2:innerWidth/2, r?r.top:innerHeight-80, 28); }catch(e){}
+  setTimeout(()=>{ if(modal==='dev') devResetTaps(); }, 420);
+  if(typeof RB_FINE!=='undefined'&&RB_FINE) setTimeout(()=>{
+    if(modal==='dev'&&!devUnlocked){ const i=document.getElementById('dev_code'); if(i) i.focus(); }
+  },140);
+}
+/* Нажатие по вкладке «Книга» в нижней навигации */
+A.bookTap=function(_, ev){
+  const btn=(ev&&ev.target&&ev.target.closest)?ev.target.closest('#n_book'):null;
+  const wasBook=(tab==='book');
+  if(!wasBook) devBookTap=0;
+  devBookTap++;
+  clearTimeout(devBookTapT);
+  const n=devBookTap;
+  if(n>=7){
+    devBookTap=0;
+    devBookTapT=setTimeout(devResetTaps,1200);
+    rbDevTapFx(7, btn);
+    devOpenPanel(btn);
+    return;
+  }
+  devBookTapT=setTimeout(devResetTaps,3600);
+  if(!wasBook) A.tab('book');
+  else { try{ snd.click(); }catch(e){} try{ vib(6); }catch(e){} }
+  rbDevTapFx(n, btn);
+};
+
+/* --- Команды консоли --- */
+const DEV_HELP=[
+  ['money <сумма>','добавить деньги (можно 1e9, 1b, 1м, 1к)'],
+  ['elim <n>','добавить Элимум (растёт и множитель реальности)'],
+  ['dust <n>','добавить звёздную пыль'],
+  ['era <n>','перейти к эпохе n (1–'+ERAS.length+') или era +1'],
+  ['tut <n>','поставить шаг обучения 0–5 (tut 5 — завершить)'],
+  ['max','выдать всё сразу и завершить обучение'],
+  ['clear','очистить консоль']
+];
+function devLogPush(t, s){
+  devLog.push({t:t, s:String(s)});
+  if(devLog.length>40) devLog=devLog.slice(-40);
+}
+function devNum(s){
+  if(s===undefined||s===null) return NaN;
+  const t=String(s).trim().toLowerCase().replace(',','.').replace(/\s+/g,'');
+  if(!t) return NaN;
+  const m=t.match(/^([+-]?(?:\d+(?:\.\d+)?|\.\d+))(?:e([+-]?\d+))?([kmbtaкмбт])?$/);
+  if(!m) return NaN;
+  const mul={k:1e3,'к':1e3,m:1e6,'м':1e6,b:1e9,'б':1e9,t:1e12,'т':1e12,a:1e15};
+  const v=parseFloat(m[1])*(m[2]?Math.pow(10,parseInt(m[2],10)):1)*(mul[m[3]]||1);
+  return isFinite(v)?v:NaN;
+}
+A.devCmd=function(cmd){
+  if(!devUnlocked) return;
+  cmd=String(cmd==null?'':cmd).trim();
+  if(!cmd) return;
+  const parts=cmd.split(/\s+/), name=parts[0].toLowerCase(), arg=parts[1];
+  devLogPush('cmd','› '+cmd);
+  const fail=m=>{
+    devLogPush('err',m);
+    try{ snd.error(); }catch(e){}
+    try{ vib([12,26,12]); }catch(e){}
+  };
+  if(name==='help'||name==='помощь'||name==='команды'||name==='?'){
+    devLogPush('info','Доступные команды:');
+    DEV_HELP.forEach(([c,d])=>devLogPush('info','  '+c+' — '+d));
+  }
+  else if(name==='clear'||name==='очистить'||name==='cls'){
+    devLog=[];
+    devLogPush('info','Консоль очищена. Введи help, чтобы увидеть команды.');
+  }
+  else if(name==='money'||name==='деньги'||name==='cash'||name==='бабки'){
+    const n=devNum(arg);
+    if(!(n>0)) return fail('Укажи сумму: money 1e9');
+    earn(n,'other');
+    try{ checkAch(); }catch(e){}
+    save();
+    try{ snd.cash(); }catch(e){}
+    try{ vib(12); }catch(e){}
+    devLogPush('ok','+'+$fmt(n)+' → баланс '+$fmt(S.money));
+  }
+  else if(name==='elim'||name==='элимум'||name==='элимума'){
+    const n=devNum(arg);
+    if(!(n>0)) return fail('Укажи количество: elim 100');
+    S.elim=(+S.elim||0)+n; S.got=(+S.got||0)+n;
+    try{ checkAch(); }catch(e){}
+    save();
+    try{ snd.law(); }catch(e){}
+    try{ vib(14); }catch(e){}
+    devLogPush('ok','+'+fmt(n)+' Элимума → всего '+fmt(S.elim)+' · множитель ×'+prestigeMult().toFixed(2));
+  }
+  else if(name==='dust'||name==='пыль'||name==='res'){
+    const n=devNum(arg);
+    if(!(n>0)) return fail('Укажи количество: dust 100');
+    S.res[0]=(+S.res[0]||0)+n;
+    try{ checkAch(); }catch(e){}
+    save();
+    try{ snd.craft(); }catch(e){}
+    try{ vib(10); }catch(e){}
+    devLogPush('ok','+'+fmt(n)+' звёздной пыли → всего '+fmt(S.res[0]));
+  }
+  else if(name==='era'||name==='эпоха'||name==='epoch'){
+    let target;
+    if(arg===undefined||arg==='+1'||arg==='+') target=S.era+1;
+    else if(arg==='-1') target=S.era-1;
+    else{
+      const v=devNum(arg);
+      if(!isFinite(v)) return fail('Укажи эпоху: era 3 (1–'+ERAS.length+') или era +1');
+      target=Math.floor(v)-1;
+    }
+    target=Math.max(0,Math.min(ERAS.length-1,target));
+    S.era=target; S.cur=target; S.best=0;
+    if(S.boss) delete S.boss;
+    camReady=false; lastOut=null; toss=null; msg=MECH[S.cur].hint;
+    try{ eraFx=null; clearTimeout(eraFxT); }catch(e){}
+    save();
+    try{ snd.whoosh(); toast('Эпоха '+(S.era+1)+' — '+ERAS[S.era][0],'bolt'); }catch(e){}
+    try{ vib([14,26,14]); }catch(e){}
+    devLogPush('ok','Эпоха '+(S.era+1)+'/'+ERAS.length+' — «'+ERAS[S.era][0]+'»');
+  }
+  else if(name==='tut'||name==='туториал'||name==='обучение'){
+    const v=arg===undefined?5:devNum(arg);
+    S.tut=Math.max(0,Math.min(5,isFinite(v)?Math.floor(v):5));
+    save();
+    try{ snd.click(); }catch(e){}
+    try{ vib(8); }catch(e){}
+    devLogPush('ok','Шаг обучения: '+S.tut+(S.tut>=5?' (обучение завершено)':''));
+  }
+  else if(name==='max'||name==='всё'||name==='все'||name==='god'){
+    const m=1e12;
+    earn(m,'other');
+    S.elim=(+S.elim||0)+1000; S.got=(+S.got||0)+1000;
+    S.res[0]=(+S.res[0]||0)+500;
+    S.tut=5;
+    try{ checkAch(); }catch(e){}
+    save();
+    try{ snd.jackpot(); }catch(e){}
+    try{ vib([16,30,16]); burst(innerWidth/2,innerHeight*.35,30); fly('+'+$fmt(m),innerWidth/2,innerHeight*.42,'crit'); }catch(e){}
+    devLogPush('ok','Выдано: +'+$fmt(m)+', +1000 Элимума, +500 пыли · обучение завершено');
+  }
+  else fail('Неизвестная команда «'+name+'». Введи help');
+};
+A.devRun=function(){
+  const inp=document.getElementById('dev_cmd');
+  A.devCmd(inp?inp.value:'');
+  if(inp) inp.value='';
+};
+A.devLogin=function(){
+  const inp=document.getElementById('dev_code');
+  const val=(inp?inp.value:'').trim().toLowerCase();
+  if(val==='dero89'){
+    devUnlocked=true; devStage=1; devLog=[]; devErr='';
+    devLogPush('ok','Доступ разрешён. Добро пожаловать, Архитектор.');
+    devLogPush('info','Введи help или выбери быструю команду ниже.');
+    try{ snd.craft(); setTimeout(()=>{ try{ snd.jackpot(); }catch(e){} },130); }catch(e){}
+    try{ vib([12,26,16]); burst(innerWidth/2,innerHeight*.45,26); }catch(e){}
+    if(typeof RB_FINE!=='undefined'&&RB_FINE) setTimeout(()=>{
+      if(modal==='dev'&&devUnlocked){ const i=document.getElementById('dev_cmd'); if(i) i.focus(); }
+    },160);
+    return;
+  }
+  try{ snd.error(); }catch(e){}
+  try{ vib([20,40,20]); }catch(e){}
+  devErr=val?'Неверный код доступа':'Введи код доступа';
+  const err=document.getElementById('dev_err');
+  if(err){
+    err.textContent=devErr;
+    err.classList.remove('dev-err-on'); void err.offsetWidth; err.classList.add('dev-err-on');
+  }
+  if(inp){ inp.value=''; inp.focus(); }
+  /* Тряску вешаем после синхронного render() из обработчика клика, иначе diff-DOM снимет класс */
+  setTimeout(()=>{
+    const lock=document.querySelector('.dev-lock');
+    if(lock&&modal==='dev'&&!devUnlocked){
+      lock.classList.remove('dev-shake'); void lock.offsetWidth; lock.classList.add('dev-shake');
+    }
+  },0);
+};
+function devModalHTML(){
+  const head=`<div class="sheet-head"><h2><span class="dev-h-ico">${ic('chip')}</span> Панель Архитектора <span class="dev-beta">secret</span></h2><button class="x-btn" data-a="close" aria-label="Закрыть">${ic('close')}</button></div>`;
+  if(!devUnlocked){
+    return `<div class="sheet-bg dev-bg" data-a="close"><div class="sheet dev-sheet">
+      <div class="sheet-handle"></div>
+      ${head}
+      <div class="sheet-body"><div class="card dev-card">
+        <i class="dev-scan" aria-hidden="true"></i>
+        <div class="dev-lock">
+          <div class="dev-lock-rings" aria-hidden="true"><i></i><i></i><i></i><span class="dev-lock-ico">${ico('lock','gold')}</span></div>
+          <div class="dev-lock-title">Секретное меню</div>
+          <div class="dev-lock-sub">Введи код доступа, чтобы открыть консоль команд</div>
+          <div class="dev-field">
+            <span class="dev-etico">${ic('key')}</span>
+            <input id="dev_code" class="dev-input" type="password" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="24" placeholder="Код доступа" aria-label="Код доступа">
+          </div>
+          <div class="dev-err${devErr?' dev-err-on':''}" id="dev_err" role="alert">${devErr?devEsc(devErr):''}</div>
+          ${btn('devLogin',0, ic('shield2')+' Войти','btn-gold btn-wide dev-enter')}
+        </div>
+      </div></div>
+    </div></div>`;
+  }
+  const CHIPS=[
+    ['money 1000000','+1 млн'],
+    ['money 1000000000','+1 млрд'],
+    ['money 1000000000000','+1 трлн'],
+    ['elim 100','+100 Элимума'],
+    ['dust 100','+100 пыли'],
+    ['max','Всё сразу']
+  ];
+  const logHTML=devLog.length
+    ? devLog.map((l,i)=>`<div class="dev-log-line ${l.t}" style="--i:${Math.min(i,14)}">${devEsc(l.s)}</div>`).join('')
+    : '<div class="dev-log-empty">Консоль готова. Введи команду…</div>';
+  setTimeout(()=>{ const l=document.getElementById('dev_log'); if(l) l.scrollTop=l.scrollHeight; },0);
+  return `<div class="sheet-bg dev-bg" data-a="close"><div class="sheet dev-sheet">
+    <div class="sheet-handle"></div>
+    ${head}
+    <div class="sheet-body"><div class="card dev-card">
+      <i class="dev-scan" aria-hidden="true"></i>
+      <section class="dev-console">
+        <div class="dev-status"><span class="dev-dot"></span> Доступ разрешён <span class="dev-badge">dero89</span></div>
+        <div class="dev-hint"><span>${ic('bolt')}</span><div>Команды: <b>money</b> · <b>elim</b> · <b>dust</b> · <b>era</b> · <b>tut</b> · <b>help</b>. Деньги, Элимум и пыль начисляются сразу и сохраняются.</div></div>
+        <div class="dev-chips">${CHIPS.map(([c,l],i)=>`<button class="dev-chip" data-a="devCmd" data-i="${c}" style="--i:${i}">${l}</button>`).join('')}</div>
+        <div class="dev-log" id="dev_log">${logHTML}</div>
+        <div class="dev-prompt">
+          <span class="dev-prompt-sig">›</span>
+          <input id="dev_cmd" class="dev-input" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="80" placeholder="Введи команду…" aria-label="Команда">
+          <button class="btn btn-gold btn-sm dev-run" data-a="devRun">${ic('check')} Ок</button>
+        </div>
+      </section>
+      <div class="dev-unlock" aria-hidden="true"><i></i><i></i></div>
+    </div></div>
+  </div></div>`;
+}
+addEventListener('keydown',e=>{
+  if(e.key!=='Enter'&&e.keyCode!==13) return;
+  const t=e.target;
+  if(!t||!t.id) return;
+  if(t.id==='dev_code'){
+    e.preventDefault();
+    A.devLogin();
+    render();
+  }else if(t.id==='dev_cmd'){
+    e.preventDefault();
+    A.devRun();
+    render();
+    setTimeout(()=>{ const i=document.getElementById('dev_cmd'); if(i&&modal==='dev'&&devUnlocked) i.focus(); },0);
+  }
+});
 
 
 /* ============================================================
