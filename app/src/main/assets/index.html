@@ -4003,6 +4003,359 @@ body.mobile .skf-node.lit .skf-node-disc{filter:none}
   .sk-detail .sk-bar i,.sk-spoke.open{animation:none!important}
 }
 
+
+/* ============================================================
+   20. v1.1.5: казино (кости, монета), стили «Закат»/«Аметист»,
+   «Млечный» ready-анимация, сворачиваемые гайды, наследие,
+   инвентарь/питомцы, языки, «эффект картошки», плавный БРОСОК
+   ============================================================ */
+
+/* --- Кости Судьбы --- */
+.dice-cab{border-color:rgba(34,211,238,.24);background:linear-gradient(165deg,rgba(14,42,58,.55),rgba(10,14,22,.96))}
+.dice-table{display:flex;align-items:center;justify-content:center;gap:16px;padding:12px;margin:10px 0 4px;border-radius:18px;min-height:88px;
+  background:radial-gradient(100% 130% at 50% 0%,rgba(34,211,238,.15),rgba(8,12,19,.92));border:1px solid rgba(34,211,238,.2);box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+.dice-tray{display:flex;gap:11px}
+.die{position:relative;width:46px;height:46px;border-radius:11px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:5px;gap:1px;
+  background:radial-gradient(circle at 30% 22%,#ffffff,#eef1f8 46%,#c4cbdc 100%);border:1px solid rgba(255,255,255,.85);
+  box-shadow:0 8px 16px rgba(0,0,0,.5),inset 0 -4px 7px rgba(70,85,120,.32),inset 0 3px 5px rgba(255,255,255,.9)}
+.die i{display:block;border-radius:50%;width:100%;height:100%;transform:scale(.34);transition:transform .16s var(--ease),background .16s,box-shadow .16s}
+.die i.on{transform:scale(1);background:radial-gradient(circle at 35% 30%,#4a5570,#111827 72%);box-shadow:inset 0 1px 1px rgba(255,255,255,.35),0 1px 2px rgba(0,0,0,.3)}
+.die.roll{animation:dieRoll .82s cubic-bezier(.3,.7,.3,1) both}
+.die.roll:nth-child(2){animation-delay:.06s}
+@keyframes dieRoll{0%{transform:translate(0,0) rotate(0) scale(1)}
+  22%{transform:translate(-22px,-30px) rotate(-120deg) scale(1.1)}
+  46%{transform:translate(16px,-14px) rotate(140deg) scale(.95)}
+  68%{transform:translate(-8px,4px) rotate(310deg) scale(1.04)}
+  86%{transform:translate(3px,-2px) rotate(356deg) scale(.99)}
+  100%{transform:translate(0,0) rotate(360deg) scale(1)}}
+.dice-sum{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:58px;padding:6px 9px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.04);
+  font-family:'Unbounded',sans-serif;font-size:22px;font-weight:700;color:#d9f7ff;line-height:1.05;transition:border-color .25s,background .25s,color .25s}
+.dice-sum small{font-family:inherit;font-size:8px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--mut2);margin-top:2px}
+.dice-sum.win{border-color:rgba(16,185,129,.5);background:rgba(16,185,129,.12);color:#7ee7bd}
+.dice-sum.lose{border-color:rgba(244,63,94,.4);background:rgba(244,63,94,.09);color:#ffa3b3}
+.dice-bets{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:9px}
+.dice-cab .seg{margin-top:2px}
+
+/* --- Монетный дуэль --- */
+.coin-cab{border-color:rgba(229,184,75,.26);background:linear-gradient(165deg,rgba(48,36,16,.58),rgba(11,13,20,.96))}
+.coin-duel{display:grid;grid-template-columns:100px 1fr;gap:10px;align-items:center;margin-top:9px}
+.coin3d{position:relative;width:80px;height:80px;margin:6px auto;transform-style:preserve-3d;will-change:transform}
+.coin3d .cf{position:absolute;inset:0;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;overflow:hidden;
+  backface-visibility:hidden;-webkit-backface-visibility:hidden;color:#3a2704;
+  background:radial-gradient(circle at 34% 26%,#fff7d6,#f2ca62 42%,#bd8a22 80%,#7c5a12);
+  border:2px solid #ffe9a8;box-shadow:inset 0 0 0 4px rgba(110,76,10,.32),inset 0 5px 10px rgba(255,255,255,.55),0 8px 18px rgba(0,0,0,.5)}
+.coin3d .cf b{font-size:8px;letter-spacing:.09em;font-weight:800}
+.coin3d .cf svg.ic{width:27px;height:27px}
+.coin3d .cf.tail{transform:rotateY(180deg);color:#1c0f3d;border-color:#ead9ff;
+  background:radial-gradient(circle at 34% 26%,#fbf5ff,#c9b6ff 42%,#7c5cd6 80%,#482d92);
+  box-shadow:inset 0 0 0 4px rgba(60,32,130,.32),inset 0 5px 10px rgba(255,255,255,.5),0 8px 18px rgba(0,0,0,.5)}
+.coin3d.show-tail{transform:perspective(520px) rotateY(180deg)}
+.coin3d.show-head{transform:perspective(520px) rotateY(0deg)}
+.coin3d.edge{transform:perspective(520px) rotateX(74deg) rotateZ(-12deg) scale(1.06)}
+.coin3d.spin{animation:coinDuelSpin .76s cubic-bezier(.3,.62,.34,1) both}
+@keyframes coinDuelSpin{0%{transform:perspective(520px) rotateY(0deg) translateY(0) scale(1)}
+  46%{transform:perspective(520px) rotateY(900deg) translateY(-44px) scale(1.08)}
+  100%{transform:perspective(520px) rotateY(1800deg) translateY(0) scale(1)}}
+.coin3d.win .cf{box-shadow:0 0 16px rgba(255,233,174,.8),inset 0 0 0 4px rgba(110,76,10,.32),inset 0 5px 10px rgba(255,255,255,.55)}
+.coin3d.lose .cf{filter:saturate(.55) brightness(.82)}
+.coin3d.spin .cf{box-shadow:0 14px 24px rgba(0,0,0,.55),inset 0 0 0 4px rgba(110,76,10,.32),inset 0 5px 10px rgba(255,255,255,.55)}
+.coin-side{min-width:0;display:flex;flex-direction:column;gap:7px}
+.coin-bets{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:9px}
+.coin-cab .btn-wide{margin-top:9px}
+.roul-bet.on{border-color:rgba(229,184,75,.75)!important;background:linear-gradient(165deg,rgba(229,184,75,.24),rgba(255,255,255,.03))!important;
+  color:#FFE9AE!important;box-shadow:0 0 18px rgba(229,184,75,.24),inset 0 1px 0 rgba(255,255,255,.12)}
+.roul-bet.low.on,.roul-bet.high.on{border-color:rgba(34,211,238,.7)!important;background:linear-gradient(165deg,rgba(34,211,238,.2),rgba(255,255,255,.03))!important;color:#c9f6ff!important;box-shadow:0 0 18px rgba(34,211,238,.22)}
+.roul-bet.seven.on{border-color:rgba(229,184,75,.75)!important;color:#FFE9AE!important}
+.roul-bet.coin-e.on{border-color:rgba(139,92,246,.75)!important;background:linear-gradient(165deg,rgba(139,92,246,.24),rgba(255,255,255,.03))!important;color:#e5d9ff!important}
+
+/* --- Язык --- */
+.lang-head{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;margin:10px 2px 7px;color:#e4e7f2}
+.lang-head small{margin-left:auto;color:var(--gold);font-weight:700;font-size:10px}
+.lang-head svg.ic{width:16px;height:16px}
+.lang-picker{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;padding:0 0 12px}
+.lang-pill{display:flex;flex-direction:column;align-items:center;gap:1px;padding:8px 4px;border-radius:13px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--txt);transition:border-color .2s,background .2s,transform .15s var(--ease);min-width:0}
+.lang-pill b{font-size:10.5px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lang-pill small{font-size:8px;font-weight:800;letter-spacing:.08em;color:var(--mut2)}
+.lang-pill:active{transform:scale(.96)}
+.lang-pill.on{border-color:color-mix(in srgb,var(--gold) 66%,transparent);background:linear-gradient(170deg,color-mix(in srgb,var(--gold) 18%,transparent),rgba(255,255,255,.02));box-shadow:0 6px 16px color-mix(in srgb,var(--gold) 20%,transparent)}
+.lang-pill.on small{color:var(--gold)}
+
+/* --- Инвентарь: продажа --- */
+.inv-sell-toggle{display:inline-flex;align-items:center;gap:5px;padding:0 11px;border-radius:13px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:#c3c8da;font-size:10px;font-weight:800;white-space:nowrap;transition:.2s var(--ease);flex:0 0 auto}
+.inv-sell-toggle svg.ic{width:14px;height:14px}
+.inv-sell-toggle.on{border-color:rgba(244,63,94,.5);background:linear-gradient(180deg,rgba(122,35,56,.85),rgba(61,16,32,.9));color:#ffdbe3;box-shadow:0 4px 14px rgba(244,63,94,.25)}
+.inv-sell-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:9px;padding:8px 10px;border-radius:13px;border:1px solid rgba(229,184,75,.28);background:rgba(229,184,75,.07);font-size:9.5px;line-height:1.3;color:#e8dfc6}
+.inv-sell-bar span{display:flex;align-items:center;gap:5px;flex:1 1 140px;min-width:0}
+.inv-sell-bar svg.ic{width:14px;height:14px;flex:0 0 14px}
+.inv-card.selling .inv-item.sell{border-color:rgba(229,184,75,.32)}
+.inv-card.selling .inv-item.sell .inv-act{color:#FFE9AE}
+.inv-empty{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;gap:6px;padding:18px 10px;color:var(--mut);font-size:11px;border-radius:14px;border:1px dashed var(--line)}
+.inv-empty svg.ic{width:22px;height:22px}
+
+/* --- Питомцы: боковой фильтр --- */
+.pet-layout{display:grid;grid-template-columns:72px minmax(0,1fr);gap:8px;align-items:start}
+.pet-side{display:flex;flex-direction:column;gap:5px;position:sticky;top:8px}
+.pet-fbtn{display:flex;flex-direction:column;align-items:center;gap:1px;padding:7px 2px 6px;border-radius:13px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--mut);transition:.2s var(--ease)}
+.pet-fbtn svg.ic{width:17px;height:17px}
+.pet-fbtn b{font-size:8.5px;line-height:1.1;text-align:center}
+.pet-fbtn small{font-size:7.5px;font-weight:800;color:var(--mut2);padding:0 4px;border-radius:99px;background:rgba(255,255,255,.05)}
+.pet-fbtn.on{border-color:color-mix(in srgb,var(--gold) 62%,transparent);background:linear-gradient(170deg,color-mix(in srgb,var(--gold) 16%,transparent),rgba(255,255,255,.02));color:#FFE9AE;box-shadow:0 4px 14px color-mix(in srgb,var(--gold) 18%,transparent)}
+.pet-fbtn.on small{color:var(--gold);background:rgba(229,184,75,.14)}
+.pet-layout .pet-grid{gap:8px}
+.pet-layout .pet-card{padding:11px 6px 9px}
+.pet-layout .pet-desc{font-size:9px}
+@media (max-width:380px){
+  .pet-layout{grid-template-columns:64px minmax(0,1fr);gap:6px}
+  .pet-fbtn b{font-size:8px}
+}
+
+/* --- «Млечный»: эпоха готова к стабилизации --- */
+.stab-ready-banner{position:relative;z-index:1;display:flex;align-items:center;gap:8px;margin-top:11px;padding:9px 11px;border-radius:14px;overflow:hidden;
+  border:1px solid rgba(255,217,126,.55);background:linear-gradient(100deg,rgba(229,184,75,.24),rgba(139,92,246,.18));color:#FFF2CC;
+  font-size:10.5px;letter-spacing:.05em;font-weight:800;line-height:1.2;
+  box-shadow:0 0 22px rgba(229,184,75,.22),inset 0 1px 0 rgba(255,255,255,.14);animation:rbReadyBanner 2.4s ease-in-out infinite}
+.stab-ready-banner .srb-glow{position:absolute;inset:-40% -60%;pointer-events:none;background:linear-gradient(100deg,transparent 32%,rgba(255,241,196,.36) 50%,transparent 68%);animation:rbReadySweep 2.8s ease-in-out infinite}
+@keyframes rbReadySweep{0%{transform:translateX(-72%)}58%,100%{transform:translateX(72%)}}
+.srb-rays{position:absolute;left:19px;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;pointer-events:none;animation:rbOrbit 9s linear infinite}
+.srb-rays i{position:absolute;left:50%;top:50%;width:2px;height:18px;margin:-29px -1px 0;border-radius:2px;transform-origin:50% 29px;
+  background:linear-gradient(180deg,rgba(255,233,174,0),rgba(255,233,174,.9))}
+.srb-rays i:nth-child(1){transform:rotate(0deg)}
+.srb-rays i:nth-child(2){transform:rotate(90deg)}
+.srb-rays i:nth-child(3){transform:rotate(180deg)}
+.srb-rays i:nth-child(4){transform:rotate(270deg)}
+.srb-ico{position:relative;z-index:1;display:grid;place-items:center;width:22px;height:22px;flex:0 0 22px;color:#FFE9AE;animation:rbReadySpark 1.4s ease-in-out infinite}
+.stab-ready-banner b{position:relative;z-index:1}
+.srb-sparks{position:absolute;inset:0;pointer-events:none}
+.srb-sparks i{position:absolute;bottom:4px;width:3px;height:3px;border-radius:50%;background:#FFE9AE;box-shadow:0 0 8px rgba(255,233,174,.95);opacity:0;animation:rbReadySparkUp 2.6s linear infinite}
+.srb-sparks i:nth-child(1){left:10%;animation-delay:0s}
+.srb-sparks i:nth-child(2){left:26%;animation-delay:.8s}
+.srb-sparks i:nth-child(3){left:44%;animation-delay:1.5s}
+.srb-sparks i:nth-child(4){left:62%;animation-delay:.4s}
+.srb-sparks i:nth-child(5){left:79%;animation-delay:1.9s}
+.srb-sparks i:nth-child(6){left:91%;animation-delay:1.1s}
+@keyframes rbReadySparkUp{0%{transform:translateY(0) scale(.4);opacity:0}18%{opacity:1}100%{transform:translateY(-30px) scale(1);opacity:0}}
+@keyframes rbReadyBanner{0%,100%{box-shadow:0 0 18px rgba(229,184,75,.2),inset 0 1px 0 rgba(255,255,255,.14)}
+  50%{box-shadow:0 0 34px rgba(229,184,75,.5),0 0 0 1px rgba(255,233,174,.32),inset 0 1px 0 rgba(255,255,255,.2)}}
+@keyframes rbReadySpark{0%,100%{transform:scale(1) rotate(-8deg)}50%{transform:scale(1.28) rotate(10deg)}}
+.era-stab.ready .era-cosmos::before{background:radial-gradient(38% 45% at 30% 30%,rgba(255,217,126,.34),transparent 70%),radial-gradient(36% 42% at 72% 70%,rgba(139,92,246,.32),transparent 72%)}
+.era-stab.ready .era-cosmos i{animation-duration:1.9s}
+body.way-ready #nav button.on{box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 0 18px rgba(229,184,75,.3)}
+
+/* --- Сворачиваемые подсказки --- */
+details.luck-guide summary{font-size:11.5px}
+details.luck-guide summary .mini-chip{margin-left:4px}
+.guide-card summary{font-size:12px}
+.guide-card summary .mini-chip{margin-left:4px}
+.guide-card .guide-rows{margin-top:9px;display:flex;flex-direction:column}
+.guide-card .set-row{padding:7px 0;border-bottom:1px solid rgba(255,255,255,.05)}
+.guide-card .set-row:last-child{border-bottom:0}
+
+/* --- Перерождение и наследие: проще и крупнее --- */
+.reality-lead{font-size:12.5px!important;color:#e2dccb!important;margin:0 auto 10px!important;line-height:1.45!important;max-width:330px}
+.reality-lead b{color:#FFE9AE}
+.reality-steps{list-style:none;text-align:left;max-width:330px;margin:0 auto 12px;padding:10px 12px;border-radius:15px;border:1px solid var(--line);background:rgba(255,255,255,.03);display:flex;flex-direction:column;gap:6px}
+.reality-steps li{font-size:11.5px;line-height:1.42;color:#cfc9b9;padding-left:14px;position:relative}
+.reality-steps li::before{content:"";position:absolute;left:2px;top:6px;width:5px;height:5px;border-radius:50%;background:var(--gold);box-shadow:0 0 7px rgba(229,184,75,.7)}
+.reality-steps li b{color:#FFE9AE}
+.reality-hint{display:flex;align-items:flex-start;gap:6px;text-align:left;font-size:11px;line-height:1.42;color:#d2cce0;margin-top:10px;padding:9px 11px;border-radius:13px;border:1px solid var(--line);background:rgba(139,92,246,.08)}
+.reality-hint svg.ic{flex:0 0 15px;width:15px;height:15px;margin-top:1px}
+.confirm-clear{display:flex;flex-direction:column;gap:6px;margin:0 0 10px;text-align:left}
+.cc-reset,.cc-keep{display:flex;flex-direction:column;gap:2px;padding:9px 11px;border-radius:13px;font-size:11px;line-height:1.38}
+.cc-reset{border:1px solid rgba(244,63,94,.32);background:rgba(244,63,94,.08);color:#ffc2cd}
+.cc-keep{border:1px solid rgba(16,185,129,.32);background:rgba(16,185,129,.08);color:#b8f5df}
+.cc-reset b,.cc-keep b{display:flex;align-items:center;gap:5px;font-size:11.5px}
+.cc-reset b svg.ic,.cc-keep b svg.ic{width:15px;height:15px}
+.confirm-note{display:flex;align-items:center;gap:6px;font-size:11px;color:#d8d2c2;margin:8px 0 12px}
+.confirm-note svg.ic{width:15px;height:15px;flex:0 0 15px}
+.legacy-block .legacy-head small{font-size:9.5px}
+.legacy-block .legacy-note{font-size:10px;line-height:1.4;margin-top:8px}
+.legacy-row .legacy-row small,.legacy-block .legacy-row>div>small{font-size:10px;line-height:1.35}
+
+/* --- Плавная кнопка БРОСОК (без дёрганья под курсором/пальцем) --- */
+.toss-btn{transition:transform .18s cubic-bezier(.22,1,.36,1),filter .25s,box-shadow .25s,border-color .25s;will-change:auto}
+.toss-btn:hover{transform:none;filter:brightness(1.04)}
+.toss-btn:active{transform:scale(.985);filter:brightness(.98)}
+.toss-btn.waiting:hover,.toss-btn.waiting:active{transform:none}
+
+/* --- Стиль 5: «Закат» — жёлтый, оранжевый, красный --- */
+body[data-style="sunset"]{
+  --bg:#170B05;--bg2:#0B0503;--card:#27150C;--card2:#321A0E;
+  --line:rgba(255,196,120,.11);--line2:rgba(255,196,120,.2);
+  --gold:#FF8A3D;--gold-l:#FFD9A8;--gold-d:#B8430F;
+  --vio:#FF4D4D;--em:#FFB020;--red:#FF5252;--cyan:#FFC36B;
+  --txt:#FFF3E8;--mut:#C9A692;--mut2:#8E6A57;
+}
+body[data-style="sunset"]::before{
+  background:
+    radial-gradient(65% 42% at 12% -8%,rgba(255,208,64,.24),transparent 68%),
+    radial-gradient(48% 32% at 92% 4%,rgba(255,77,77,.2),transparent 70%),
+    radial-gradient(75% 55% at 50% 112%,rgba(255,122,26,.24),transparent 72%),
+    linear-gradient(180deg,#231006 0%,#170b05 55%,#0b0503 100%);
+}
+body[data-style="sunset"] .card{background:linear-gradient(158deg,rgba(52,28,14,.9),rgba(23,11,5,.95));border-color:rgba(255,196,120,.12)}
+body[data-style="sunset"] .card.glow-gold{border-color:rgba(255,138,61,.4);box-shadow:0 12px 40px rgba(255,122,26,.18),inset 0 1px 0 rgba(255,255,255,.07)}
+body[data-style="sunset"] .card.glow-vio{border-color:rgba(255,77,77,.36);box-shadow:0 12px 40px rgba(255,77,77,.16),inset 0 1px 0 rgba(255,255,255,.07)}
+body[data-style="sunset"] .pill{background:linear-gradient(180deg,rgba(54,29,14,.95),rgba(25,12,6,.96));border-color:rgba(255,196,120,.18)}
+body[data-style="sunset"] .ring::before{background:linear-gradient(180deg,#3a1f0e,#1c0d05)}
+body[data-style="sunset"] .bal-val{color:var(--gold-l);text-shadow:0 0 18px rgba(255,138,61,.45)}
+body[data-style="sunset"] .bal-pill::after{background:radial-gradient(80% 120% at 50% -30%,rgba(255,138,61,.2),transparent 60%)}
+body[data-style="sunset"] .ib{background:linear-gradient(180deg,rgba(56,30,15,.94),rgba(25,12,6,.96));border-color:rgba(255,196,120,.18);color:#FFE0C4}
+body[data-style="sunset"] .ib.bolt{color:var(--gold)}
+body[data-style="sunset"] .seg{background:rgba(16,8,4,.86);border-color:rgba(255,196,120,.14)}
+body[data-style="sunset"] .seg button.on{color:#2a1000;background:linear-gradient(180deg,#FFD25A,#FF7A1A);box-shadow:0 6px 18px rgba(255,122,26,.34),inset 0 1px 0 rgba(255,255,255,.5)}
+body[data-style="sunset"] .btn{background:linear-gradient(180deg,#361b0d,#1e0d06);border-color:rgba(255,196,120,.2);color:#FFE9D6}
+body[data-style="sunset"] .btn-gold{border-color:#FFE2A8;color:#2b0e00;text-shadow:0 1px 0 rgba(255,255,255,.4);
+  background:linear-gradient(180deg,#FFE066 0%,#FFB02E 34%,#FF7A1A 70%,#D9480F 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.68),inset 0 -2px 0 rgba(90,30,0,.36),0 8px 22px rgba(255,122,26,.32)}
+body[data-style="sunset"] .btn-gold small{color:#5a2100}
+body[data-style="sunset"] .btn-vio{border-color:rgba(255,77,77,.55);color:#ffe1e1;background:linear-gradient(180deg,#9a1f1f,#4a0c0c);box-shadow:inset 0 1px 0 rgba(255,255,255,.15),0 8px 22px rgba(255,77,77,.26)}
+body[data-style="sunset"] .btn-em{border-color:rgba(255,176,32,.45);color:#3a2000;background:linear-gradient(180deg,#ffd166,#e08a00);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 8px 22px rgba(255,176,32,.22)}
+body[data-style="sunset"] .btn-red{border-color:rgba(255,82,82,.5);color:#ffe0e0;background:linear-gradient(180deg,#a32020,#4d0d0d);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 8px 22px rgba(255,82,82,.24)}
+body[data-style="sunset"] .btn-ghost{background:rgba(255,170,90,.06);color:#f2d2bb}
+body[data-style="sunset"] #nav{background:linear-gradient(180deg,rgba(44,22,11,.95),rgba(14,7,3,.98));border-color:rgba(255,196,120,.15);box-shadow:0 -12px 40px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,196,120,.12)}
+body[data-style="sunset"] #nav button{color:#9a7460}
+body[data-style="sunset"] #nav button.on{background:linear-gradient(180deg,rgba(255,138,61,.2),rgba(255,77,77,.06));box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 0 18px rgba(255,122,26,.16)}
+body[data-style="sunset"] #nav button.on .i{color:var(--gold);filter:drop-shadow(0 0 7px rgba(255,138,61,.7))}
+body[data-style="sunset"] .sheet{background:linear-gradient(180deg,#2e170c 0%,#1e0e06 38%,#0c0503 100%);border-color:rgba(255,196,120,.18)}
+body[data-style="sunset"] .sheet-head{background:linear-gradient(180deg,#2e170c 68%,rgba(46,23,12,0))}
+body[data-style="sunset"] .toast{color:#ffe9d6;border-color:rgba(255,138,61,.4);box-shadow:0 10px 30px rgba(0,0,0,.55),0 0 20px rgba(255,122,26,.14)}
+body[data-style="sunset"] .set-section::after{background:linear-gradient(90deg,rgba(255,138,61,.34),transparent)}
+body[data-style="sunset"] .goal-item b,body[data-style="sunset"] .goal-inline span b,body[data-style="sunset"] .ach-sum-main b,body[data-style="sunset"] .inc-row b,body[data-style="sunset"] .prestige-preview b,body[data-style="sunset"] .set-row b{color:#FFD9A8}
+body[data-style="sunset"] .tg.on{background:linear-gradient(180deg,#FFB02E,#FF7A1A)}
+body[data-style="sunset"] .fab,body[data-style="sunset"] #skip{background:#2a140a;border-color:rgba(255,196,120,.2);color:#ffe9d6}
+body[data-style="sunset"] .fold-card{background:linear-gradient(155deg,rgba(46,24,12,.8),rgba(20,10,4,.94))}
+body[data-style="sunset"] .biz-card,body[data-style="sunset"] .travel,body[data-style="sunset"] .shop-card{background:linear-gradient(155deg,rgba(46,24,12,.84),rgba(20,10,4,.95))}
+body[data-style="sunset"] .prestige-preview{background:rgba(255,170,90,.06);border-color:rgba(255,196,120,.18);color:#f2d2bb}
+body[data-style="sunset"] .travel,body[data-style="sunset"] .stat,body[data-style="sunset"] .era-card,body[data-style="sunset"] .leg-strip,body[data-style="sunset"] .goal-item,body[data-style="sunset"] .goal-inline span,body[data-style="sunset"] .art-card.unknown{background:linear-gradient(155deg,color-mix(in srgb,var(--card) 92%,var(--gold) 4%),color-mix(in srgb,var(--bg) 86%,#000))}
+body[data-style="sunset"] .era-stab,body[data-style="sunset"] .ability{background:linear-gradient(160deg,color-mix(in srgb,var(--gold) 12%,var(--card)),color-mix(in srgb,var(--bg) 90%,#000));border-color:color-mix(in srgb,var(--gold) 30%,transparent)}
+body[data-style="sunset"] .travel.current{background:linear-gradient(150deg,color-mix(in srgb,var(--gold) 14%,var(--card)),color-mix(in srgb,var(--bg) 88%,#000));border-color:color-mix(in srgb,var(--gold) 34%,transparent)}
+body[data-style="sunset"] .goal-item.done{border-color:rgba(255,176,32,.36);background:linear-gradient(155deg,rgba(255,176,32,.13),color-mix(in srgb,var(--bg) 88%,#000))}
+body[data-style="sunset"] .goal-item.done b{color:#FFE066}
+body.mobile[data-style="sunset"] #nav{background:rgba(14,7,3,.97)}
+body.mobile[data-style="sunset"] .toast,body.mobile[data-style="sunset"] #skip,body.mobile[data-style="sunset"] .fab{background:#2a140a}
+body.mobile[data-style="sunset"] .sk-map{background:rgba(12,6,3,.94)}
+
+/* --- Стиль 6: «Аметист» — фиолетовый, красный, белый --- */
+body[data-style="royal"]{
+  --bg:#10081A;--bg2:#080410;--card:#1D1130;--card2:#261640;
+  --line:rgba(216,190,255,.11);--line2:rgba(216,190,255,.2);
+  --gold:#B07CFF;--gold-l:#F3E8FF;--gold-d:#6D28D9;
+  --vio:#FF4D6D;--em:#E879F9;--red:#FF5C7A;--cyan:#E9D5FF;
+  --txt:#FAF5FF;--mut:#B8A6D9;--mut2:#7E6BA3;
+}
+body[data-style="royal"]::before{
+  background:
+    radial-gradient(65% 42% at 12% -8%,rgba(176,124,255,.26),transparent 68%),
+    radial-gradient(48% 32% at 92% 4%,rgba(255,77,109,.2),transparent 70%),
+    radial-gradient(75% 55% at 50% 112%,rgba(109,40,217,.26),transparent 72%),
+    linear-gradient(180deg,#170c28 0%,#10081a 55%,#080410 100%);
+}
+body[data-style="royal"] .card{background:linear-gradient(158deg,rgba(38,22,64,.9),rgba(16,8,26,.96));border-color:rgba(216,190,255,.12)}
+body[data-style="royal"] .card.glow-gold{border-color:rgba(192,132,252,.42);box-shadow:0 12px 40px rgba(139,92,246,.2),inset 0 1px 0 rgba(255,255,255,.08)}
+body[data-style="royal"] .card.glow-vio{border-color:rgba(255,77,109,.4);box-shadow:0 12px 40px rgba(255,77,109,.18),inset 0 1px 0 rgba(255,255,255,.08)}
+body[data-style="royal"] .pill{background:linear-gradient(180deg,rgba(42,25,72,.95),rgba(13,7,22,.96));border-color:rgba(216,190,255,.18)}
+body[data-style="royal"] .ring::before{background:linear-gradient(180deg,#2a1948,#160b26)}
+body[data-style="royal"] .bal-val{color:#FFFFFF;text-shadow:0 0 18px rgba(192,132,252,.55)}
+body[data-style="royal"] .bal-pill::after{background:radial-gradient(80% 120% at 50% -30%,rgba(192,132,252,.22),transparent 60%)}
+body[data-style="royal"] .ib{background:linear-gradient(180deg,rgba(44,26,74,.94),rgba(14,7,24,.96));border-color:rgba(216,190,255,.18);color:#EDE3FF}
+body[data-style="royal"] .ib.bolt{color:var(--gold)}
+body[data-style="royal"] .seg{background:rgba(11,5,20,.88);border-color:rgba(216,190,255,.15)}
+body[data-style="royal"] .seg button.on{color:#1a0a33;background:linear-gradient(180deg,#ffffff,#d9c2ff);box-shadow:0 6px 18px rgba(176,124,255,.34),inset 0 1px 0 rgba(255,255,255,.7)}
+body[data-style="royal"] .btn{background:linear-gradient(180deg,#2c1a4c,#170c28);border-color:rgba(216,190,255,.2);color:#F3EAFF}
+body[data-style="royal"] .btn-gold{border-color:#F5ECFF;color:#1d0a33;text-shadow:0 1px 0 rgba(255,255,255,.5);
+  background:linear-gradient(180deg,#FFFFFF 0%,#EFE4FF 36%,#C7A6FF 72%,#8B5CF6 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.85),inset 0 -2px 0 rgba(60,20,120,.34),0 8px 22px rgba(139,92,246,.34)}
+body[data-style="royal"] .btn-gold small{color:#3d1d6b}
+body[data-style="royal"] .btn-vio{border-color:rgba(255,77,109,.55);color:#ffe0e6;background:linear-gradient(180deg,#a02546,#4d0c20);box-shadow:inset 0 1px 0 rgba(255,255,255,.15),0 8px 22px rgba(255,77,109,.28)}
+body[data-style="royal"] .btn-em{border-color:rgba(232,121,249,.45);color:#fbe6ff;background:linear-gradient(180deg,#7a2e9c,#3a1250);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 8px 22px rgba(232,121,249,.22)}
+body[data-style="royal"] .btn-red{border-color:rgba(255,92,122,.5);color:#ffe0e6;background:linear-gradient(180deg,#a32243,#4f0c21);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 8px 22px rgba(255,92,122,.24)}
+body[data-style="royal"] .btn-ghost{background:rgba(216,190,255,.06);color:#e4d6ff}
+body[data-style="royal"] #nav{background:linear-gradient(180deg,rgba(34,19,60,.95),rgba(9,5,18,.98));border-color:rgba(216,190,255,.15);box-shadow:0 -12px 40px rgba(0,0,0,.6),inset 0 1px 0 rgba(216,190,255,.12)}
+body[data-style="royal"] #nav button{color:#8e79b3}
+body[data-style="royal"] #nav button.on{background:linear-gradient(180deg,rgba(176,124,255,.2),rgba(255,77,109,.07));box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 0 18px rgba(176,124,255,.16)}
+body[data-style="royal"] #nav button.on .i{color:#fff;filter:drop-shadow(0 0 7px rgba(192,132,252,.8))}
+body[data-style="royal"] .sheet{background:linear-gradient(180deg,#22123c 0%,#150a28 38%,#080412 100%);border-color:rgba(216,190,255,.18)}
+body[data-style="royal"] .sheet-head{background:linear-gradient(180deg,#22123c 68%,rgba(34,18,60,0))}
+body[data-style="royal"] .toast{color:#f3e8ff;border-color:rgba(192,132,252,.42);box-shadow:0 10px 30px rgba(0,0,0,.55),0 0 20px rgba(176,124,255,.16)}
+body[data-style="royal"] .set-section::after{background:linear-gradient(90deg,rgba(192,132,252,.36),transparent)}
+body[data-style="royal"] .goal-item b,body[data-style="royal"] .goal-inline span b,body[data-style="royal"] .ach-sum-main b,body[data-style="royal"] .inc-row b,body[data-style="royal"] .prestige-preview b,body[data-style="royal"] .set-row b{color:#F3E8FF}
+body[data-style="royal"] .tg.on{background:linear-gradient(180deg,#d9c2ff,#8B5CF6)}
+body[data-style="royal"] .fab,body[data-style="royal"] #skip{background:#1c0f33;border-color:rgba(216,190,255,.2);color:#f3e8ff}
+body[data-style="royal"] .fold-card{background:linear-gradient(155deg,rgba(36,21,62,.8),rgba(13,7,23,.94))}
+body[data-style="royal"] .biz-card,body[data-style="royal"] .travel,body[data-style="royal"] .shop-card{background:linear-gradient(155deg,rgba(36,21,62,.84),rgba(13,7,23,.95))}
+body[data-style="royal"] .prestige-preview{background:rgba(216,190,255,.06);border-color:rgba(216,190,255,.2);color:#e4d6ff}
+body[data-style="royal"] .travel,body[data-style="royal"] .stat,body[data-style="royal"] .era-card,body[data-style="royal"] .leg-strip,body[data-style="royal"] .goal-item,body[data-style="royal"] .goal-inline span,body[data-style="royal"] .art-card.unknown{background:linear-gradient(155deg,color-mix(in srgb,var(--card) 92%,var(--gold) 4%),color-mix(in srgb,var(--bg) 86%,#000))}
+body[data-style="royal"] .era-stab,body[data-style="royal"] .ability{background:linear-gradient(160deg,color-mix(in srgb,var(--gold) 13%,var(--card)),color-mix(in srgb,var(--bg) 90%,#000));border-color:color-mix(in srgb,var(--gold) 32%,transparent)}
+body[data-style="royal"] .travel.current{background:linear-gradient(150deg,color-mix(in srgb,var(--gold) 15%,var(--card)),color-mix(in srgb,var(--bg) 88%,#000));border-color:color-mix(in srgb,var(--gold) 36%,transparent)}
+body[data-style="royal"] .goal-item.done{border-color:rgba(232,121,249,.36);background:linear-gradient(155deg,rgba(232,121,249,.13),color-mix(in srgb,var(--bg) 88%,#000))}
+body[data-style="royal"] .goal-item.done b{color:#FFFFFF}
+body.mobile[data-style="royal"] #nav{background:rgba(9,5,18,.97)}
+body.mobile[data-style="royal"] .toast,body.mobile[data-style="royal"] #skip,body.mobile[data-style="royal"] .fab{background:#1c0f33}
+body.mobile[data-style="royal"] .sk-map{background:rgba(8,4,15,.94)}
+
+/* --- «Эффект картошки»: половина моделей и анимаций упрощается, FPS выше --- */
+body.potato *,body.potato *::before,body.potato *::after{
+  animation:none!important;transition:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+  text-shadow:none!important}
+body.potato .card,body.potato .cabinet,body.potato .btn,body.potato .sheet,body.potato .toast,body.potato .biz-card,body.potato .era-stab,body.potato .reality,body.potato #nav,body.potato .pill,body.potato .seg{box-shadow:none!important}
+body.potato .stars-l,body.potato .aurora,body.potato .grain,body.potato body::after,
+body.potato .rb-sparks,body.potato .era-cosmos,body.potato .reality-stars,body.potato .orbit,body.potato .stage-halo,
+body.potato .sk-star,body.potato .sk-nebula,body.potato .sk-core-glow,body.potato .sk-hub-glow,body.potato .sk-hub-spark,body.potato .sk-burst,
+body.potato .srb-sparks,body.potato .srb-rays,body.potato .srb-glow,body.potato .shots,body.potato #stage .trail,body.potato .toss-btn::before,body.potato .btn-gold::before,
+body.potato .era-stab.ready::after,body.potato .medal-btn.on::before{display:none!important}
+body.potato .model,body.potato #stage .model,body.potato .coin,body.potato .pet-ava,body.potato .sk-node .sk-disc,body.potato .era-dot,body.potato .tile,body.potato .mech-badge svg.ic{filter:none!important;box-shadow:none!important}
+body.potato .coin{background:radial-gradient(circle at 38% 30%,#ffe596,#f0c75c 46%,#b9871f 100%)!important;border:2px solid #d6a63a!important}
+body.potato .toss-btn::before{display:none!important}
+body.potato .toss-bar,body.potato .toss-count i{animation:tossBar var(--tdur,640ms) linear forwards!important}
+body.potato .stab-ready-banner,body.potato .era-stab.ready{border-color:rgba(255,217,126,.8);background:linear-gradient(100deg,rgba(229,184,75,.26),rgba(139,92,246,.18))}
+body.potato .sk-node.st-ready .sk-ready-dot{opacity:1}
+body.potato .die.roll{animation:dieRoll .5s ease-out both!important}
+body.potato .coin3d.spin{animation:coinDuelSpin .5s ease-out both!important}
+body.potato .ruby,body.potato .coin.flipping{animation:none!important}
+body.potato #main.pagein{animation:none!important}
+body.potato .card{animation:none!important}
+body.potato .fly{text-shadow:0 2px 6px rgba(0,0,0,.8)!important}
+body.potato.rb-tree-enter #tree .sk-node{opacity:1!important;transform:none!important}
+
+@media (prefers-reduced-motion:reduce){
+  .stab-ready-banner,.stab-ready-banner .srb-glow,.srb-rays,.srb-ico,.srb-sparks i{animation:none!important}
+  .srb-sparks{display:none}
+}
+body.mobile .coin3d{width:72px;height:72px}
+body.mobile .die{width:42px;height:42px}
+
+/* --- Секретные мини-катсцены (v1.1.5): дождь монет, находка предмета --- */
+#cine{position:fixed;inset:0;z-index:58;pointer-events:none;overflow:hidden}
+.cine-layer{position:absolute;inset:0;animation:cineFade .25s ease both}
+#cine.out .cine-layer{animation:cineOut .28s ease both}
+.cine-coin{position:absolute;top:-14%;width:44px;height:44px;color:#FFD76A;filter:drop-shadow(0 0 10px rgba(255,215,106,.75));animation:cineCoinFall var(--dur,1.3s) cubic-bezier(.35,.45,.55,1) var(--dl,0s) both}
+.cine-coin svg.ic{width:100%;height:100%;stroke-width:1.6}
+.cine-coin:nth-child(3n){width:34px;height:34px;color:#ffe9ae}
+.cine-coin:nth-child(4n){width:56px;height:56px;color:#F59E0B}
+.cine-card{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);text-align:center;padding:16px 28px 15px;border-radius:22px;min-width:210px;background:radial-gradient(circle at 50% 0,rgba(229,184,75,.34),rgba(13,15,22,.94) 70%);border:1.5px solid rgba(255,224,140,.7);box-shadow:0 0 70px rgba(229,184,75,.5),0 18px 40px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.22);animation:cineCardIn .5s cubic-bezier(.2,1.35,.4,1) both}
+.cine-card.red{background:radial-gradient(circle at 50% 0,rgba(244,63,94,.36),rgba(18,8,14,.95) 70%);border-color:rgba(255,150,170,.7);box-shadow:0 0 70px rgba(244,63,94,.5),0 18px 40px rgba(0,0,0,.55)}
+.cine-kicker{display:flex;align-items:center;justify-content:center;gap:6px;font-size:11px;letter-spacing:.16em;font-weight:800;color:#FFE9AE;text-transform:uppercase}
+.cine-kicker svg.ic{width:15px;height:15px}
+.cine-amt{font-size:38px;line-height:1.08;font-weight:900;letter-spacing:-.02em;color:#fff;text-shadow:0 0 22px rgba(255,214,106,.75),0 3px 0 rgba(110,70,0,.55);margin-top:4px}
+.cine-sub{font-size:12px;font-weight:700;color:rgba(255,255,255,.78);margin-top:3px}
+.cine-item{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:7px;padding:20px 28px 16px;border-radius:24px;min-width:200px;background:radial-gradient(circle at 50% 18%,var(--cc,rgba(192,132,252,.42)),rgba(12,12,20,.95) 72%);border:1.5px solid var(--cb,rgba(192,132,252,.75));box-shadow:0 0 70px var(--cc,rgba(192,132,252,.45)),0 18px 40px rgba(0,0,0,.6);animation:cineItemIn .55s cubic-bezier(.2,1.4,.4,1) both}
+.cine-item .ci-ico{width:74px;height:74px;border-radius:20px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.07);border:1.5px solid var(--cb,rgba(192,132,252,.75));box-shadow:inset 0 1px 0 rgba(255,255,255,.22)}
+.cine-item .ci-ico svg.ic{width:46px;height:46px}
+.cine-item b{font-size:20px;font-weight:900;color:#fff;letter-spacing:-.01em;text-align:center}
+.cine-item small{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--ct,#e9d5ff)}
+.cine-item .ci-ray{position:absolute;inset:-30px;border-radius:50%;border:1.5px solid var(--cb,rgba(192,132,252,.6));opacity:0;animation:cineRay 1.1s ease-out .12s both;pointer-events:none}
+.cine-wave{position:absolute;left:50%;top:40%;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;border:2px solid rgba(255,224,140,.8);animation:cineWave .85s ease-out both;pointer-events:none}
+.cine-wave.w2{border-color:rgba(244,63,94,.7);animation-delay:.12s}
+@keyframes cineFade{from{opacity:0}to{opacity:1}}
+@keyframes cineOut{to{opacity:0}}
+@keyframes cineCoinFall{0%{transform:translateY(0) rotate(0deg) scale(var(--sc,1));opacity:0}8%{opacity:1}78%{opacity:1}100%{transform:translateY(120vh) rotate(var(--rot,540deg)) scale(var(--sc,1));opacity:0}}
+@keyframes cineCardIn{0%{opacity:0;transform:translate(-50%,-50%) scale(.55) rotate(-4deg)}60%{opacity:1;transform:translate(-50%,-50%) scale(1.08) rotate(1deg)}100%{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(0)}}
+@keyframes cineItemIn{0%{opacity:0;transform:translate(-50%,-50%) translateY(34px) scale(.6)}60%{opacity:1;transform:translate(-50%,-50%) translateY(-6px) scale(1.06)}100%{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+@keyframes cineRay{0%{opacity:.85;transform:scale(.5)}100%{opacity:0;transform:scale(1.7)}}
+@keyframes cineWave{0%{opacity:.9;transform:scale(.4)}100%{opacity:0;transform:scale(9)}}
+body.potato #cine{display:none!important}
+@media (prefers-reduced-motion:reduce){#cine{display:none!important}}
+
 </style>
 </head>
 <body>
@@ -4106,7 +4459,18 @@ const STYLES=[
   {k:'arch',   n:'Архитектор', d:'Графит · золото · индиго', c:'#E5B84B', blocks:['coin|gold','tree|em','crown|gold'], tc:'#0B0D12'},
   {k:'neon',   n:'Неон',       d:'Полночь · циан · маджента', c:'#3FE7FF', blocks:['coin|cyan','orb|vio','diamond|indigo'], tc:'#050912'},
   {k:'emerald',n:'Изумруд',    d:'Лес · изумруд · янтарь',  c:'#49E3A8', blocks:['coin|em','tree|em','crown|gold'], tc:'#06110D'},
+  {k:'sunset', n:'Закат',      d:'Жёлтый · оранжевый · красный', c:'#FF7A1A', blocks:['coin|orange','fire|red','crown|gold'], tc:'#170A05'},
+  {k:'royal',  n:'Аметист',    d:'Фиолетовый · красный · белый', c:'#C084FC', blocks:['orb|vio','diamond|red','crown|gold'], tc:'#0F0718'},
   {k:'mono',   n:'Монохром',   d:'Графит · сталь · белый',   c:'#E8EAED', blocks:['coin|slate','tree|slate','crown|slate'], tc:'#0E0F11'}
+];
+/* Языки интерфейса: ru/en/de/zh + два особых режима («мелстройность» и «67») */
+const LANGS=[
+  {k:'ru', n:'Русский', s:'RU'},
+  {k:'en', n:'English', s:'EN'},
+  {k:'de', n:'Deutsch', s:'DE'},
+  {k:'zh', n:'中文', s:'ZH'},
+  {k:'mel', n:'Мелстройность', s:'МЕЛ'},
+  {k:'67', n:'67', s:'67'}
 ];
 const SHARED=['disc','cycle','city','off','casino','meteor','recipe'];
 /* Автокликеры: [название, базовая цена, бросков/с за уровень, иконка, описание].
@@ -4174,7 +4538,7 @@ const LOCS=[
 ];
 /* Шаблон узлов «Будущего»: [id, название, эффект, x, y, родитель, цена, макс, иконка, ветка] */
 const TREE_TPL=[
-  ['heads','Подкрутка','+8% к шансу выигрыша',0,0,'',1,10,'target','mech'],
+  ['heads','Подкрутка','+4% к шансу выигрыша',0,0,'',1,10,'target','mech'],
   ['tails','Утешительный приз','Неудача платит 15% базы',-150,-95,'heads',20,5,'coin','mech'],
   ['crit','Крит-исход','+4% шанс крита ×5',-300,-160,'tails',120,10,'boom','mech'],
   ['power','Сильный клик','Сила клика +50%',-150,95,'heads',12,15,'flex','mech'],
@@ -4353,10 +4717,37 @@ const ITEMS=[
   ['charm0','Оловянный оберег','orb',0,'talisman',40,'Талисман алтаря I ступени'],
   ['charm1','Серебряный оберег','mirror',1,'talisman',120,'Талисман алтаря II ступени'],
   ['charm2','Золотой оберег','star',2,'talisman',320,'Талисман алтаря III ступени'],
-  ['charm3','Астральный оберег','galaxy',3,'talisman',900,'Талисман алтаря IV ступени']
+  ['charm3','Астральный оберег','galaxy',3,'talisman',900,'Талисман алтаря IV ступени'],
+  ['bentNail','Кривой гвоздь','bolt',0,'junk',5,'Мелкий хлам для алтаря'],
+  ['wetCard','Размокшая карта','scroll',0,'junk',9,'Мелкий хлам для алтаря'],
+  ['sock','Потерянный носок','tag',0,'junk',4,'Мелкий хлам для алтаря'],
+  ['pebble','Обычный булыжник','shield',0,'junk',6,'Мелкий хлам для алтаря'],
+  ['candyWrap','Фантик от конфеты','gift',0,'junk',5,'Мелкий хлам для алтаря'],
+  ['brokenCup','Щербатая чашка','drink',0,'junk',11,'Мелкий хлам для алтаря'],
+  ['rustKey','Ржавый ключ без замка','key',0,'junk',13,'Мелкий хлам для алтаря'],
+  ['crackedCoin','Погнутая монета','money',0,'junk',15,'Мелкий хлам для алтаря'],
+  ['dustBall','Комок пыли','sparkles',0,'junk',4,'Мелкий хлам для алтаря'],
+  ['oldScrew','Старый шуруп','gear',0,'junk',7,'Мелкий хлам для алтаря'],
+  ['copperRing','Медное кольцо','orb',1,'junk',55,'Редкий хлам для алтаря'],
+  ['tornMap','Клочок карты','scroll',1,'junk',65,'Редкий хлам для алтаря'],
+  ['iceShard','Ледяной осколок','crystal',1,'junk',80,'Редкий хлам для алтаря'],
+  ['catBell','Колокольчик кота','paw',1,'junk',72,'Редкий хлам для алтаря'],
+  ['clockGear','Шестерня часов','hourglass',1,'junk',90,'Редкий хлам для алтаря'],
+  ['moonTear','Слеза луны','gem',2,'junk',230,'Мифический хлам для алтаря'],
+  ['dragonScale','Чешуйка дракона','shield',2,'mat',280,'Мифический материал для алтаря'],
+  ['ghostDust','Прах призрака','sparkles',2,'mat',250,'Мифический материал для алтаря'],
+  ['runeStone','Камень рун','key',2,'junk',310,'Мифический хлам для алтаря'],
+  ['solarGlass','Солнечное стекло','fire',2,'junk',260,'Мифический хлам для алтаря'],
+  ['timeAmber','Янтарь времени','hourglass',3,'mat',560,'Астральный материал для алтаря'],
+  ['blackPearl','Чёрный жемчуг','orb',3,'junk',600,'Астральный хлам для алтаря'],
+  ['riftCrystal','Кристалл разлома','crystal',3,'mat',680,'Астральный материал для алтаря'],
+  ['cometCore','Ядро кометы','star',3,'mat',750,'Астральный материал для алтаря'],
+  ['honey','Медовые соты','clover',1,'food',50,'Корм питомцу: +110 опыта'],
+  ['cake','Кусочек торта','gift',2,'food',110,'Корм питомцу: +320 опыта'],
+  ['elixir','Эликсир роста','flask',3,'food',200,'Корм питомцу: +900 опыта']
 ];
 const ITEM_BY=id=>ITEMS.find(x=>x[0]===id);
-const ITEM_FOOD_XP={berry:30,fish:80,feast:220,starFruit:600};
+const ITEM_FOOD_XP={berry:30,fish:80,feast:220,starFruit:600,honey:110,cake:320,elixir:900};
 const ITEM_KIND={junk:'Мусор',mat:'Материал',food:'Корм',talisman:'Талисман'};
 /* Пул предметов-хлама и материалов по редкости (для находок и алтаря) */
 const ITEM_POOL=[[],[],[],[]];
@@ -4606,7 +4997,10 @@ const ico=(k,p='',cls='')=>{
 const PALS=[
   PAL,
   [['#22D3EE','#0E3A6E'],['#F472B6','#7A1E5A'],['#34D399','#065F46'],['#FB7185','#7F1D3A'],['#60A5FA','#1E3A8A'],['#38BDF8','#0C4A6E'],['#E879F9','#6B1D82'],['#94A3B8','#1E293B'],['#FBBF24','#92400E'],['#A78BFA','#3B1E8F']],
-  [['#34D399','#065F46'],['#FBBF24','#92400E'],['#4ADE80','#14532D'],['#F87171','#7F1D1D'],['#38BDF8','#0C4A6E'],['#2DD4BF','#115E59'],['#F472B6','#831843'],['#86EFAC','#166534'],['#FB923C','#9A3412'],['#FDE047','#854D0E']]
+  [['#34D399','#065F46'],['#FBBF24','#92400E'],['#4ADE80','#14532D'],['#F87171','#7F1D1D'],['#38BDF8','#0C4A6E'],['#2DD4BF','#115E59'],['#F472B6','#831843'],['#86EFAC','#166534'],['#FB923C','#9A3412'],['#FDE047','#854D0E']],
+  [['#FDE047','#854D0E'],['#FB923C','#9A3412'],['#F97316','#7C2D12'],['#EF4444','#7F1D1D'],['#FBBF24','#92400E'],['#F59E0B','#78350F'],['#FACC15','#713F12'],['#FB7185','#9F1239'],['#FDBA74','#9A3412'],['#F87171','#991B1B']],
+  [['#C084FC','#581C87'],['#F87171','#7F1D1D'],['#E879F9','#701A75'],['#FCA5A5','#991B1B'],['#A78BFA','#4C1D95'],['#DDD6FE','#5B21B6'],['#FB7185','#9F1239'],['#F5F3FF','#6D28D9'],['#C4B5FD','#4C1D95'],['#FECACA','#7F1D1D']],
+  [['#E8EAED','#6B7280'],['#CBD5E1','#475569'],['#F1F5F9','#64748B'],['#94A3B8','#334155'],['#E2E8F0','#4B5563'],['#D1D5DB','#374151'],['#F8FAFC','#6B7280'],['#9CA3AF','#374151'],['#E5E7EB','#4B5563'],['#CBD5E1','#374151']]
 ];
 /* Текущая палитра блоков (зависит от S.set.style; до старта игры — первая) */
 const palArr=()=>{ try{ return PALS[Math.max(0,Math.min(PALS.length-1,S.set.style|0))]||PAL; }catch(e){ return PAL; } };
@@ -4659,7 +5053,7 @@ const fresh=()=>({
   bp:{},hints:{},keys:[0,0,0],clock:0,wiz:{week:'',buys:[0,0,0,0],curios:0,luck:0,pass:'',clocksUsed:0},
   sk:{},mup:MECH.map(()=>0),mega:0,legacy:[0,0,0],ab:{rain:0,deal:0},fin:{},
   inv:{},ws:1,petXp:{},altar:[],tal:'',saves:{},
-  set:{fps60:1,focus:1,best:0,lefty:0,sci:0,snd:1,mus:1,vib:1,diff:1,cur:'RUB',richTheme:1,fxShake:1,autoBiz:0,autoPrestige:0,style:0,legacy:0,musVol:.6,sndVol:.8}
+  set:{fps60:1,focus:1,best:0,lefty:0,sci:0,snd:1,mus:1,vib:1,diff:1,cur:'RUB',richTheme:1,fxShake:1,autoBiz:0,autoPrestige:0,style:0,legacy:0,musVol:.6,sndVol:.8,potato:0,lang:'ru'}
 });
 /* Приведение сохранения к актуальной схеме. Не использует функции, объявленные ниже
    (clamp и т.п.), чтобы не ловить TDZ внутри try/catch при загрузке. */
@@ -4715,6 +5109,8 @@ function normalizeState(d){
   s.wiz.luck=+s.wiz.luck||0; s.wiz.curios=+s.wiz.curios||0;
   s.set.diff=mmax(+s.set.diff||0,0,DIFFS.length-1);
   s.set.style=mmax(+s.set.style||0,0,STYLES.length-1);
+  s.set.potato=+s.set.potato?1:0;
+  if(!LANGS.some(l=>l.k===s.set.lang)) s.set.lang='ru';
   s.set.musVol=mmax(isFinite(+s.set.musVol)?+s.set.musVol:.6,0,1);
   s.set.sndVol=mmax(isFinite(+s.set.sndVol)?+s.set.sndVol:.8,0,1);
   s.set.mus=+s.set.mus?1:0; s.set.snd=+s.set.snd?1:0;
@@ -4779,15 +5175,15 @@ function diffProgress(i){
 let tab='game', sub='flip', mode=1, modal='', modalArg='', legacyPick=0;
 let combo=0, auAcc=0, msg='Судьба ждёт броска';
 let cam={x:0,y:0,z:.8}, camReady=false, dragMoved=0;
-let crash=null, bet=.1, reels=['sparkles','diamond','seven'], spinning=false, spinUntil=0, profGen=0;
+let crash=null, betRoul=.1, betCrash=.1, reels=['sparkles','diamond','seven'], spinning=false, spinUntil=0, profGen=0, cdice=null, ccoin=null;
 let meteor=null, saveOff=false;
-let toss=null, lastOut=null, shots=[], shotSeq=0, autoAcc=0, autoNext=0, autoT=AUTOS.map(()=>0), autoTap=AUTOS.map(()=>0);
+let toss=null, lastOut=null, shots=[], shotSeq=0, autoAcc=0, autoNext=0, autoT=AUTOS.map(()=>0), autoTap=AUTOS.map(()=>0), autoAnim=AUTOS.map(()=>0), autoPayQ=AUTOS.map(()=>0);
 let exploreNext=0, exploreFlash=0, bossHitAt=0, hatchReveal=null, expReveal=null, justBought={};
 let eggAnim=null, craftFx=null, bossIntro=0, expStep=null;
 let eraFx=null, eraFxT=0;
 let shownMoney=S.money, shownIps=0;
 let selSk={m:-1,idx:0}, roul=null, skFx=null, skHold=null, skHoldFired=false, skSuppressClick=false, wizFx=null, skFinale=null, skFinaleT=0;
-let invFilter='all', invMenuOpen=false, ladder=null, altarFx=null;
+let invFilter='all', invMenuOpen=false, ladder=null, altarFx=null, petFilter='all', sellMode=false, dicePick=1, coinPick=0, cdiceAnim=null, ccoinAnim=null, casinoAnimT=0;
 
 /* ============================================================
    3. ФОРМУЛЫ БАЛАНСА
@@ -5095,7 +5491,17 @@ const invN=id=>S.inv[id]||0;
 function gainItem(id,q=1){
   if(!id||!ITEM_BY(id)||q<=0) return 0;
   S.inv[id]=(S.inv[id]||0)+q;
+  const _it=ITEM_BY(id);
+  if(typeof cine==='function'&&_it&&(_it[3]|0)>=2) cine('item',{it:_it});
   return q;
+}
+/* Цена продажи предмета: зависит от редкости и ценности для алтаря.
+   Талисманы не продаются (их надевают и используют в алтаре). */
+const SELL_K=[.55,.7,.95,1.3];
+function sellPrice(it){
+  if(!it) return 0;
+  const r=clamp(it[3]|0,0,3);
+  return Math.max(1,Math.floor(it[5]*SELL_K[r]*(1+.04*Math.max(0,(S.ws||1)-1))));
 }
 function rollItem(era=0){
   const w=[Math.max(.2,.56-.045*era),.25+.022*era,.13+.016*era,.06+.01*era];
@@ -5156,7 +5562,7 @@ const mult=()=>{
   m*=talMult();
   return m;
 };
-const chanceFor=i=>.5+.08*nl(PREF[i]+'heads')+art('luck')+.05*L(5)+.04*L(9)+(S.wiz.luck||0)+diffCfg().ch+skPct('luck',i)+.02*(S.mega||0)+.01*lgLv(0)+talLuck()+mupChK(i);
+const chanceFor=i=>.5+.04*nl(PREF[i]+'heads')+art('luck')+.05*L(5)+.04*L(9)+(S.wiz.luck||0)+diffCfg().ch+skPct('luck',i)+.02*(S.mega||0)+.01*lgLv(0)+talLuck()+mupChK(i);
 const chance=()=>chanceFor(S.cur)+petBonus('luck');
 const tailsOf=i=>.15*nl(PREF[i]+'tails');
 const critOf=i=>Math.min(1,.04*nl(PREF[i]+'crit')+skPct('crit',i));
@@ -5167,49 +5573,57 @@ const mechEV=i=>{
 };
 const flipEV=e=>mechEV(e);
 const clickPow=()=>(1+.5*n('power'))*(1+art('click'))*(1+petBonus('click'))*(1+skPct('click',S.cur))*abInc();
-/* Помощники: у каждого своя задержка броска и собственный таймер.
-   Каждый уровень добавляет ещё одного помощника этого типа; цена растёт на 16%
-   за уровень и масштабируется эпохой. Выплата — 35% от броска механизма и
-   слабеет с ростом эпохи, чтобы дешёвые помощники не ломали позднюю экономику.
-   Ветка «Помощники» в «Будущем» ускоряет их не более чем на 25%; законы,
-   Токио и питомцы могут поднять общий темп максимум в 1.6 раза. */
+/* Помощники (v1.1.5): один помощник = один бросок с анимацией, во время анимации
+   он не может нажимать, затем «думает» 3–5 секунд. Чем лучше помощник (тип и
+   уровень), тем быстрее он думает и тем выше его выплата. Выплата привязана к
+   реальному броску механизма (без множителя 420), поэтому помощники больше не
+   печатают миллионы за секунды. Ветка «Помощники» ускоряет «раздумья» до 25%. */
 const autoUnlocked=i=>(i>>1)<=S.era;
 const autoEraFactor=()=>ERAS[S.era][1]/10/(1+.28*S.era);
 const autoCost=i=>Math.ceil(AUTOS[i][1]*Math.pow(1.16,S.au[i])*autoEraFactor());
 const autoSkillK=()=>clamp(skPct('auto',S.cur)/2,0,1);
 const autoHaste=()=>clamp((1+.25*autoSkillK())*(1+.03*L(1))*(1+locB(2,.2))*(1+petBonus('auto')),1,1.6);
-const autoDelay=i=>1/Math.max(.01,AUTOS[i][2]*autoHaste());
+const AUTO_ANIM_S=.56;
+/* Базовая пауза «раздумий»: 4.6 с у первых помощников и ~3.1 с у лучших;
+   бонусы и уровень сокращают её, но не меньше 2.4 с. */
+const autoThink=i=>{
+  const lv=S.au[i]|0, base=4.6-i*.08;
+  const sp=autoHaste()*(1+Math.min(.35,.02*lv));
+  return clamp(base/sp,2.4,4.8);
+};
+const autoDelay=i=>autoThink(i)+AUTO_ANIM_S;
 const fmtDelay=s=>s>=1?s.toFixed(2)+' с':Math.round(s*1000)+' мс';
-const autoRate=()=>autoHaste()*AUTOS.reduce((s,a,i)=>s+a[2]*(S.au[i]||0),0);
-const autoTypeRate=i=>(AUTOS[i][2]||0)*(S.au[i]||0)*autoHaste();
-/* Множитель выплаты помощника: доля от броска механизма × коэффициент масштаба,
-   чтобы первый помощник за 10 000 окупался примерно за пару минут, как бизнес. */
-const AUTO_PAY_K=420;
-const autoPay=()=>mechEV(S.cur)*.35*AUTO_PAY_K/(1+.28*S.era)*abInc();
+const autoRate=()=>AUTOS.reduce((s,a,i)=>s+((S.au[i]|0)>0?1/autoDelay(i):0),0);
+const autoTypeRate=i=>(S.au[i]|0)>0?1/autoDelay(i):0;
+/* Выплата за один бросок помощника: ~1.5 ожидаемого броска механизма × бонус
+   уровня (линейно, чтобы прокачка была полезна, но не взрывная). */
+const autoPay=()=>mechEV(S.cur)*1.5*abInc();
+const autoPayLv=i=>autoPay()*(.85+.15*Math.max(1,S.au[i]|0));
+const autoTypeIncome=i=>(S.au[i]|0)>0?autoPayLv(i)/autoDelay(i):0;
 const cycle=i=>BIZ[i][3]/(1+.1*n('cycle'))/Math.pow(2,Math.floor(S.biz[i].l/50));
+const BIZ_PROFIT_K=.14;
 const profit=i=>{
   const b=S.biz[i];
-  return BIZ[i][2]*b.l*Math.pow(2,Math.floor(b.l/BIZ_DIV))*mult()*(1+locB(1,.15))*(1+art('idle'))*(1+petBonus('idle'))*(1+skPct('biz',S.cur))*abInc();
+  return BIZ[i][2]*BIZ_PROFIT_K*b.l*Math.pow(2,Math.floor(b.l/BIZ_DIV))*mult()*(1+locB(1,.15))*(1+art('idle'))*(1+petBonus('idle'))*(1+skPct('biz',S.cur))*abInc();
 };
 const bizTotal=()=>BIZ.reduce((a,b,i)=>a+(S.biz[i].m?profit(i)/cycle(i):0),0);
 /* Пассивный доход = только видимые источники: бизнесы с менеджером + помощники.
    Никаких скрытых выплат за прошлые эпохи: если обоих источников нет, доход равен нулю. */
 const bizIncome=()=>(Date.now()<S.rain?rainMult():1)*bizTotal();
-const autoIncome=()=>(Date.now()<S.rain?rainMult():1)*autoRate()*autoPay();
+const autoIncome=()=>AUTOS.reduce((s,a,i)=>s+autoTypeIncome(i),0);
 const ips=()=>bizIncome()+autoIncome();
 const ipsBreakdown=()=>{
   const rainy=Date.now()<S.rain, biz=bizIncome(), auto=autoIncome();
   return {biz,auto,total:biz+auto,rainy,rm:rainy?rainMult():1,inc:abInc()};
 };
-/* Рост бизнеса: цена ×1.13 за уровень, прибыль ×2 каждые 18 уровней.
-   Темп рассчитан так, чтобы за 1–2 дня спокойной игры дойти до 10Qa/T/Sx,
-   а перерождения ускоряли путь, но не заменяли его полностью. */
-const BIZ_G=1.13, BIZ_DIV=18;
+/* Рост бизнеса (v1.1.5): прибыль умножена на 0.14, цена ×1.14 за уровень,
+   прибыль ×2 каждые 20 уровней. Так первый киоск окупается ~2–3 минуты, а не
+   за секунды; менеджер стоит 6 базовых цен и тоже требует времени на окупаемость. */
+const BIZ_G=1.14, BIZ_DIV=20;
 const price=(base,g,l,q)=>base*Math.pow(g,l)*(Math.pow(g,q)-1)/(g-1);
-/* Бизнесы подешевели на 55%, чтобы волна цен не обгоняла доход; менеджер — 10 базовых цен */
-const BIZ_PK=.42;
+const BIZ_PK=.62;
 const bizBase=i=>BIZ[i][1]*(1-.05*n('disc'))*BIZ_PK;
-const mgrCost=i=>Math.ceil(BIZ[i][1]*12*BIZ_PK);
+const mgrCost=i=>Math.ceil(BIZ[i][1]*6*BIZ_PK);
 const bizQty=i=>{
   const l=S.biz[i].l, base=bizBase(i);
   if(mode) return [mode,Math.ceil(price(base,BIZ_G,l,mode))];
@@ -5521,9 +5935,170 @@ addEventListener('keydown',audioUnlock);
 addEventListener('touchend',audioUnlock,{passive:true});
 
 /* ============================================================
+   4b. ЯЗЫКИ ИНТЕРФЕЙСА: ru / en / de / zh / «мелстройность» / «67»
+   Перевод делается на слое вывода (put/toast/fly/winBanner): слова
+   и фразы заменяются по словарю, незнакомые слова — транслитом.
+   ============================================================ */
+const TR_RAW={
+'и':'and|und|和','в':'in|in|在','во':'in|in|在','на':'on|auf|上','с':'with|mit|与','со':'with|mit|与','к':'to|zu|向','ко':'to|zu|向','о':'about|über|关于','об':'about|über|关于','у':'at|bei|在','не':'not|nicht|不','ни':'no|kein|无','по':'by|nach|按','за':'for|für|为','до':'to|bis|到','от':'from|von|从','из':'from|aus|由','для':'for|für|为',
+'что':'that|dass|什么','как':'as|wie|如同','это':'this|das|这是','этот':'this|dieser|这个','эта':'this|diese|这个','эти':'these|diese|这些','тот':'that|jener|那个','все':'all|alle|全部','всё':'all|alles|一切','вся':'all|ganze|整个','уже':'already|schon|已经','или':'or|oder|或','но':'but|aber|但','а':'and|und|而','же':'same|doch|就','бы':'would|würde|会','ли':'whether|ob|是否','его':'his|sein|他的','ее':'her|ihr|她的','их':'their|ihre|他们的','мы':'we|wir|我们','ты':'you|du|你','вы':'you|Sie|您','я':'I|ich|我','он':'he|er|他','она':'she|sie|她','они':'they|sie|他们','оно':'it|es|它',
+'мой':'my|mein|我的','твой':'your|dein|你的','свой':'own|eigen|自己的','наш':'our|unser|我们的','ваш':'your|Ihr|您的','там':'there|dort|那里','тут':'here|hier|这里','где':'where|wo|哪里','когда':'when|wann|何时','пока':'while|solange|直到','еще':'more|noch|还','тоже':'also|auch|也','только':'only|nur|只','даже':'even|sogar|甚至','очень':'very|sehr|非常','можно':'can|kann|可以','нужно':'need|muss|需要','нет':'no|nein|否','да':'yes|ja|是','есть':'is|ist|有','был':'was|war|曾是','была':'was|war|曾是','было':'was|war|曾是','были':'were|waren|曾是','будет':'will|wird|将会','будут':'will|werden|将会','может':'can|kann|可能','могут':'can|können|能够','чтобы':'to|um|为了','если':'if|wenn|如果','чем':'than|als|比','тем':'the|desto|越','без':'without|ohne|无','при':'at|bei|在','под':'under|unter|下','над':'over|über|上','между':'between|zwischen|之间','через':'in|durch|经过','после':'after|nach|之后','перед':'before|vor|之前','около':'about|etwa|约','также':'also|auch|也','так':'so|so|如此','вот':'here|hier|这就是','себя':'self|sich|自己','сам':'self|selbst|自己',
+'один':'one|eins|一','одна':'one|eine|一','одно':'one|ein|一','два':'two|zwei|二','две':'two|zwei|二','три':'three|drei|三','четыре':'four|vier|四','пять':'five|fünf|五','шесть':'six|sechs|六','семь':'seven|sieben|七','восемь':'eight|acht|八','девять':'nine|neun|九','десять':'ten|zehn|十','сто':'hundred|hundert|百','тысяча':'thousand|tausend|千','миллион':'million|Million|百万','миллиард':'billion|Milliarde|十亿',
+'игра':'game|Spiel|游戏','игры':'games|Spiele|游戏','империя':'empire|Imperium|帝国','удача':'luck|Glück|运气','удачи':'luck|Glück|运气','бизнес':'business|Geschäft|商业','бизнесы':'businesses|Geschäfte|商业','бизнеса':'business|Geschäft|商业','казино':'casino|Casino|赌场','монета':'coin|Münze|硬币','монеты':'coins|Münzen|硬币','монету':'coin|Münze|硬币','монет':'coins|Münzen|硬币','монетах':'coins|Münzen|硬币','монетный':'coin|Münz|硬币','кости':'dice|Würfel|骰子','костей':'dice|Würfel|骰子','колода':'deck|Deck|牌组','колоды':'deck|Deck|牌组','колесо':'wheel|Rad|转盘','падение':'fall|Fall|坠落','квантовый':'quantum|Quanten|量子','ток':'current|Strom|电流','зеркала':'mirrors|Spiegel|镜子','зеркало':'mirror|Spiegel|镜子','кристалл':'crystal|Kristall|水晶','компас':'compass|Kompass|指南针','пески':'sands|Sand|沙漏','времени':'time|Zeit|时间','время':'time|Zeit|时间',
+'эпоха':'era|Epoche|时代','эпохи':'eras|Epochen|时代','эпоху':'era|Epoche|时代','эпохе':'era|Epoche|时代','эпох':'eras|Epochen|时代','механизм':'mechanism|Mechanismus|机关','механизмы':'mechanisms|Mechanismen|机关','механизма':'mechanism|Mechanismus|机关','бросок':'toss|Wurf|投掷','броска':'toss|Wurf|投掷','броски':'tosses|Würfe|投掷','бросков':'tosses|Würfe|投掷','бросить':'toss|werfen|投掷','бросает':'tosses|wirft|投掷','бросай':'toss|wirf|投掷','бросать':'toss|werfen|投掷','бросают':'toss|werfen|投掷',
+'выигрыш':'win|Gewinn|胜利','выигрыша':'win|Gewinn|胜利','выигрыши':'wins|Gewinne|胜利','выигрышей':'wins|Gewinne|胜利','проигрыш':'loss|Verlust|失败','шанс':'chance|Chance|几率','шанса':'chance|Chance|几率','шансы':'chances|Chancen|几率','выплата':'payout|Auszahlung|赔付','выплаты':'payouts|Auszahlungen|赔付','выплат':'payouts|Auszahlungen|赔付','выплату':'payout|Auszahlung|赔付','выплатой':'payout|Auszahlung|赔付','доход':'income|Einkommen|收入','дохода':'income|Einkommen|收入','доходы':'income|Einkommen|收入','деньги':'money|Geld|金钱','денег':'money|Geld|金钱','деньгам':'money|Geld|金钱','капитал':'capital|Kapital|资本','цена':'price|Preis|价格','цену':'price|Preis|价格','цены':'prices|Preise|价格','стоимость':'cost|Kosten|费用','купить':'buy|kaufen|购买','купи':'buy|kaufe|购买','покупка':'buy|Kauf|购买',
+'уровень':'level|Stufe|等级','уровня':'level|Stufe|等级','уровней':'levels|Stufen|等级','уровни':'levels|Stufen|等级','уровне':'level|Stufe|等级','прокачка':'upgrade|Ausbau|升级','улучшение':'upgrade|Verbesserung|升级','улучшить':'upgrade|verbessern|升级','улучшения':'upgrades|Verbesserungen|升级','максимум':'max|Maximum|最大','максимальный':'maximum|maximal|最大','открыть':'open|öffnen|打开','открыто':'unlocked|freigeschaltet|已解锁','открыт':'unlocked|freigeschaltet|已解锁','закрыто':'locked|gesperrt|未解锁','закрыт':'locked|gesperrt|未解锁','доступно':'available|verfügbar|可用','недоступно':'locked|gesperrt|不可用','откроется':'unlocks|öffnet|解锁','нужен':'needs|braucht|需要','нужна':'needs|braucht|需要','нужны':'need|brauchen|需要','навсегда':'forever|für immer|永久',
+'сейчас':'now|jetzt|现在','сегодня':'today|heute|今天','завтра':'tomorrow|morgen|明天','день':'day|Tag|天','дня':'day|Tag|天','дней':'days|Tage|天','дни':'days|Tage|天','секунда':'second|Sekunde|秒','секунды':'seconds|Sekunden|秒','секунд':'seconds|Sekunden|秒','минута':'minute|Minute|分钟','минуты':'minutes|Minuten|分钟','минут':'minutes|Minuten|分钟','час':'hour|Stunde|小时','часа':'hour|Stunde|小时','часов':'hours|Stunden|小时','часы':'hours|Stunden|时钟','раз':'times|Mal|次','раза':'times|Mal|次',
+'слот':'slot|Slot|槽位','слота':'slot|Slot|槽位','слоты':'slots|Slots|老虎机','слотов':'slots|Slots|槽位','артефакт':'artifact|Artefakt|神器','артефакты':'artifacts|Artefakte|神器','артефактов':'artifacts|Artefakte|神器','артефакта':'artifact|Artefakt|神器','талисман':'talisman|Talisman|护符','талисманы':'talismans|Talismane|护符','талисманов':'talismans|Talismane|护符','предмет':'item|Gegenstand|物品','предметы':'items|Gegenstände|物品','предметов':'items|Gegenstände|物品','предмета':'item|Gegenstand|物品','инвентарь':'inventory|Inventar|背包','инвентаря':'inventory|Inventar|背包','созвездие':'constellation|Sternbild|星座','созвездия':'constellation|Sternbild|星座','мастерская':'workshop|Werkstatt|工坊','мастерской':'workshop|Werkstatt|工坊','алтарь':'altar|Altar|祭坛','алтаря':'altar|Altar|祭坛','питомец':'pet|Begleiter|宠物','питомцы':'pets|Begleiter|宠物','питомцев':'pets|Begleiter|宠物','питомца':'pet|Begleiter|宠物','инкубатор':'incubator|Inkubator|孵化器','инкубаторы':'incubators|Inkubatoren|孵化器','инкубаторов':'incubators|Inkubatoren|孵化器','яйцо':'egg|Ei|蛋','яйца':'eggs|Eier|蛋','яиц':'eggs|Eier|蛋',
+'чертеж':'blueprint|Bauplan|图纸','чертежи':'blueprints|Baupläne|图纸','чертежей':'blueprints|Baupläne|图纸','экспедиция':'expedition|Expedition|远征','экспедиции':'expedition|Expedition|远征','маршрут':'route|Route|路线','маршруты':'routes|Routen|路线','маршрута':'route|Route|路线','поиск':'search|Suche|搜索','искать':'search|suchen|搜索','находка':'find|Fund|发现','находки':'finds|Funde|发现','босс':'boss|Boss|首领','боссы':'bosses|Bosse|首领','боссов':'bosses|Bosse|首领','босса':'boss|Boss|首领','помощник':'helper|Helfer|助手','помощники':'helpers|Helfer|助手','помощников':'helpers|Helfer|助手','помощника':'helper|Helfer|助手','помощнику':'helper|Helfer|助手','менеджер':'manager|Manager|经理','менеджера':'manager|Manager|经理','автоматизация':'automation|Automatisierung|自动化','автопокупка':'autobuy|Autokauf|自动购买','автоперерождение':'autoprestige|Auto-Wiedergeburt|自动重生',
+'перерождение':'prestige|Wiedergeburt|重生','перерождения':'prestige|Wiedergeburt|重生','перерождений':'prestiges|Wiedergeburten|重生','перерождению':'prestige|Wiedergeburt|重生','переродиться':'prestige|wiedergeboren|重生','возрождение':'rebirth|Wiedergeburt|转生','элимум':'elimum|Elimum|能量','элимума':'elimum|Elimum|能量','наследие':'legacy|Erbe|传承','наследия':'legacy|Erbe|传承','наследию':'legacy|Erbe|传承','закон':'law|Gesetz|法则','законы':'laws|Gesetze|法则','законов':'laws|Gesetze|法则','множитель':'multiplier|Multiplikator|倍率','множителя':'multiplier|Multiplikator|倍率','реальности':'reality|Realität|现实','реальность':'reality|Realität|现实','млечный':'milky|Milch|银河','путь':'path|Weg|之路','будущее':'future|Zukunft|未来','будущего':'future|Zukunft|未来','древо':'tree|Baum|树','дерево':'tree|Baum|树','ветка':'branch|Zweig|分支','ветки':'branches|Zweige|分支','ветке':'branch|Zweig|分支','ветку':'branch|Zweig|分支','узел':'node|Knoten|节点','узлы':'nodes|Knoten|节点','узлов':'nodes|Knoten|节点','узла':'node|Knoten|节点','ядро':'core|Kern|核心','луч':'ray|Strahl|射线','лучи':'rays|Strahlen|射线','луча':'ray|Strahl|射线','кольцо':'ring|Ring|环','кольца':'ring|Ring|环',
+'книга':'book|Buch|图鉴','книги':'book|Buch|图鉴','коллекция':'collection|Sammlung|收藏','коллекции':'collection|Sammlung|收藏','достижение':'achievement|Erfolg|成就','достижения':'achievements|Erfolge|成就','достижений':'achievements|Erfolge|成就','статистика':'statistics|Statistik|统计','статистики':'statistics|Statistik|统计','настройки':'settings|Einstellungen|设置','настройках':'settings|Einstellungen|设置','справка':'help|Hilfe|帮助','обучение':'tutorial|Tutorial|教程','подсказка':'hint|Hinweis|提示','подсказки':'hints|Hinweise|提示','задание':'task|Aufgabe|任务','задания':'tasks|Aufgaben|任务','заданий':'tasks|Aufgaben|任务','цель':'goal|Ziel|目标','цели':'goals|Ziele|目标','награда':'reward|Belohnung|奖励','награды':'rewards|Belohnungen|奖励','награду':'reward|Belohnung|奖励','бонус':'bonus|Bonus|加成','бонусы':'bonuses|Boni|加成','буст':'boost|Boost|增益','лихорадка':'fever|Fieber|狂热','золотая':'golden|goldene|黄金','золотой':'golden|golden|黄金','комбо':'combo|Combo|连击','серия':'streak|Serie|连击','крит':'crit|Krit|暴击','критический':'critical|kritisch|暴击','натиск':'rush|Ansturm|冲刺','ресурсы':'resources|Ressourcen|资源','скорость':'speed|Geschwindigkeit|速度','энергия':'energy|Energie|能量','сложность':'difficulty|Schwierigkeit|难度','легкая':'easy|Leicht|简单','обычная':'normal|Normal|普通','сложная':'hard|Schwer|困难','легенда':'legend|Legende|传说','кошмар':'nightmare|Albtraum|噩梦','стиль':'style|Stil|风格','стили':'styles|Stile|风格','оформление':'theme|Design|主题','язык':'language|Sprache|语言','языка':'language|Sprache|语言','звук':'sound|Ton|音效','звуки':'sounds|Töne|音效','музыка':'music|Musik|音乐','музыки':'music|Musik|音乐','громкость':'volume|Lautstärke|音量','вибрация':'vibration|Vibration|震动','тряска':'shake|Wackeln|震动','уведомления':'notifications|Benachrichtigungen|通知','автосохранение':'autosave|Autospeichern|自动存档','сохранение':'save|Speichern|存档','сохранения':'save|Speichern|存档','экспорт':'export|Export|导出','импорт':'import|Import|导入','сброс':'reset|Zurücksetzen|重置','сбросить':'reset|zurücksetzen|重置','сбросится':'resets|wird zurückgesetzt|会重置','останется':'stays|bleibt|保留','останутся':'stay|bleiben|保留','сохранится':'saved|bleibt erhalten|保留','сохранятся':'saved|bleiben erhalten|保留',
+'продать':'sell|verkaufen|出售','продажа':'sell|Verkauf|出售','продажи':'sales|Verkäufe|出售','продается':'sells|verkauft|出售','продаются':'sell|verkauft|出售','мусор':'junk|Müll|垃圾','мусора':'junk|Müll|垃圾','материалы':'materials|Materialien|材料','материалов':'materials|Materialien|材料','корм':'food|Futter|食物','корма':'food|Futter|食物','редкость':'rarity|Seltenheit|稀有度','редкости':'rarity|Seltenheit|稀有度','обычный':'common|gewöhnlich|普通','необычный':'uncommon|ungewöhnlich|稀有','редкий':'rare|selten|稀有','эпический':'epic|episch|史诗','легендарный':'legendary|legendär|传说','мифический':'mythic|mythisch|神话','вещь':'item|Sache|物品','вещи':'items|Sachen|物品','вид':'kind|Art|类型','тип':'type|Typ|类型','типы':'types|Typen|类型','пусто':'empty|leer|空','надеть':'equip|anlegen|装备','надет':'equipped|angelegt|已装备','снять':'remove|ablegen|卸下','активен':'active|aktiv|激活','выбрать':'select|wählen|选择','выбран':'selected|gewählt|已选','готово':'done|fertig|完成','готов':'ready|bereit|就绪','готова':'ready|bereit|就绪','готовы':'ready|bereit|就绪','поделиться':'share|teilen|分享','закрыть':'close|schließen|关闭','продолжить':'continue|weiter|继续','пропустить':'skip|überspringen|跳过','далее':'next|weiter|下一步','назад':'back|zurück|返回','начать':'start|starten|开始','запустить':'start|starten|启动','остановить':'stop|stoppen|停止','крутить':'spin|drehen|旋转','подбросить':'flip|werfen|抛起','вращать':'spin|drehen|旋转','забрать':'cash out|abholen|领取','поставить':'bet|setzen|下注','ставка':'bet|Einsatz|下注','ставки':'bets|Einsätze|下注','ставку':'bet|Einsatz|下注','выиграть':'win|gewinnen|赢得','проиграть':'lose|verlieren|输掉','победа':'victory|Sieg|胜利','побед':'wins|Siege|胜利','поражение':'defeat|Niederlage|失败','мимо':'miss|vorbei|未中','зеро':'zero|Null|零','красное':'red|Rot|红','черное':'black|Schwarz|黑','орел':'heads|Kopf|正面','решка':'tails|Zahl|反面','ребро':'edge|Kante|边缘','сумма':'sum|Summe|和','меньше':'less|weniger|小于','больше':'more|mehr|大于','ровно':'exactly|genau|正好','рулетка':'roulette|Roulette|轮盘','краш':'crash|Crash|崩盘','график':'graph|Diagramm|图表','ракета':'rocket|Rakete|火箭','рухнула':'crashed|abgestürzt|坠毁','дуэль':'duel|Duell|对决','судьбы':'fate|Schicksal|命运','судьба':'fate|Schicksal|命运','элита':'elite|Elite|精英','ежедневный':'daily|täglich|每日','ежедневно':'daily|täglich|每日','волшебник':'wizard|Zauberer|巫师','воскресенье':'Sunday|Sonntag|周日','метеорит':'meteor|Meteor|陨石','погода':'weather|Wetter|天气','область':'region|Region|区域','локация':'location|Ort|地点','локации':'locations|Orte|地点',
+'валюта':'currency|Währung|货币','валюты':'currencies|Währungen|货币','рубль':'ruble|Rubel|卢布','доллар':'dollar|Dollar|美元','евро':'euro|Euro|欧元','юань':'yuan|Yuan|元','иена':'yen|Yen|日元','фунт':'pound|Pfund|英镑','франк':'franc|Franken|法郎','рупия':'rupee|Rupie|卢比','биткоин':'bitcoin|Bitcoin|比特币','кредит':'credit|Kredit|信用点','кристаллы':'crystals|Kristalle|水晶','жетон':'token|Token|代币','жетоны':'tokens|Tokens|代币','руны':'runes|Runen|符文','руна':'rune|Rune|符文','звезды':'stars|Sterne|星星','звезд':'stars|Sterne|星星','звезда':'star|Stern|星星','золото':'gold|Gold|黄金','серебро':'silver|Silber|白银','бронза':'bronze|Bronze|青铜','опыт':'experience|Erfahrung|经验','прогресс':'progress|Fortschritt|进度','всего':'total|insgesamt|总计','осталось':'left|übrig|剩余','следующей':'next|nächste|下一个','следующее':'next|nächste|下一个','следующая':'next|nächste|下一个','следующий':'next|nächste|下一个','ступени':'tier|Stufe|阶段','ступень':'tier|Stufe|阶段','накоплено':'accumulated|angesammelt|已积累','получишь':'you get|du erhältst|获得','станет':'becomes|wird|变为','стало':'became|wurde|变为','лучше':'better|besser|更好','быстрее':'faster|schneller|更快','дешевле':'cheaper|billiger|更便宜','дороже':'more expensive|teurer|更贵','выгоднее':'more profitable|rentabler|更划算','эффективнее':'more effective|effektiver|更有效','сильнее':'stronger|stärker|更强','выше':'higher|höher|更高','ниже':'lower|niedriger|更低',
+'каждый':'each|jeder|每个','каждая':'each|jede|每个','каждое':'each|jedes|每个','каждые':'every|alle|每','каждого':'each|jedes|每个','каждой':'each|jeder|每个','новый':'new|neu|新','новая':'new|neu|新','новое':'new|neu|新','новые':'new|neue|新','новых':'new|neue|新','первый':'first|erste|第一','первая':'first|erste|第一','первое':'first|erste|第一','первые':'first|erste|第一','второй':'second|zweite|第二','третий':'third|dritte|第三','последний':'last|letzte|最后','текущий':'current|aktuell|当前','текущая':'current|aktuelle|当前','текущее':'current|aktuelles|当前','общий':'total|gesamt|总','общая':'total|gesamt|总','общее':'total|gesamt|总','макс':'max|Max|最大','мин':'min|Min|最小','сек':'sec|Sek|秒',
+'стабилизировать':'stabilize|stabilisieren|稳定','стабилизировано':'stabilized|stabilisiert|已稳定','стабилизирована':'stabilized|stabilisiert|已稳定','стабилизируй':'stabilize|stabilisiere|稳定','стабильна':'stable|stabil|稳定','нестабильна':'unstable|instabil|不稳定','выполни':'complete|erfülle|完成','выполнено':'completed|erledigt|完成','выполнил':'completed|erledigt|完成','заработать':'earn|verdienen|赚取','заработай':'earn|verdiene|赚取','заработано':'earned|verdient|已赚','заработок':'earnings|Verdienst|收入','получить':'get|erhalten|获得','получи':'get|erhalte|获得','получено':'received|erhalten|已获得','нажми':'tap|tippe|点击','нажать':'press|drücken|按下','нажимает':'presses|drückt|按下','куплено':'bought|gekauft|已购','построить':'build|bauen|建造','построй':'build|baue|建造','собрать':'collect|sammeln|收集','собери':'collect|sammle|收集','собрано':'collected|gesammelt|已收集','скрафтить':'craft|herstellen|制作','создать':'create|erstellen|创建','создано':'created|erstellt|已创建','синтез':'synthesis|Synthese|合成','синтезировать':'synthesize|synthetisieren|合成','слияние':'merge|Verschmelzung|融合','слить':'merge|verschmelzen|融合','плавить':'melt|schmelzen|熔炼','расплавить':'melt|einschmelzen|熔炼','открывает':'opens|öffnet|开启','усилить':'enhance|verstärken|强化','усиливает':'enhances|verstärkt|强化','увеличить':'increase|erhöhen|增加','увеличивает':'increases|erhöht|增加','уменьшить':'reduce|verringern|减少','уменьшает':'reduces|verringert|减少','добавляет':'adds|fügt hinzu|增加','добавить':'add|hinzufügen|添加','дает':'gives|gibt|提供','дают':'give|geben|提供','даст':'will give|gibt|将提供','растет':'grows|wächst|增长','растут':'grow|wachsen|增长','растит':'grows|steigert|提升','повышает':'increases|erhöht|提升','повысить':'increase|erhöhen|提升','снижает':'reduces|senkt|降低','снизить':'reduce|senken|降低','ускоряет':'speeds up|beschleunigt|加速','ускорить':'speed up|beschleunigen|加速','замедляет':'slows|verlangsamt|减速','включает':'enables|aktiviert|开启','включить':'enable|aktivieren|开启','выключить':'disable|deaktivieren|关闭','включено':'on|an|开启','выключено':'off|aus|关闭','вкл':'on|an|开','выкл':'off|aus|关','сохранить':'save|speichern|保存','сохраняет':'keeps|behält|保留','сбрасывает':'resets|setzt zurück|重置','сбрасываются':'reset|werden zurückgesetzt|重置','сбрасывай':'reset|setze zurück|重置','выбери':'choose|wähle|选择','выбирай':'choose|wähle|选择','выбор':'choice|Auswahl|选择','выбрано':'selected|gewählt|已选','жми':'tap|drücke|点击','крути':'spin|drehe|旋转','крутится':'spinning|dreht sich|旋转中','катятся':'rolling|rollen|滚动中','летит':'flying|fliegt|飞行中','подбрасываем':'tossing|werfen|抛起中','выпало':'rolled|gewürfelt|掷出','ждет':'waits|wartet|等待','думает':'thinks|denkt|思考','найдено':'found|gefunden|已找到','найден':'found|gefunden|已找到','получен':'received|erhalten|获得','получена':'received|erhalten|获得','открыта':'unlocked|freigeschaltet|已解锁','открыты':'unlocked|freigeschaltet|已解锁','пройдено':'completed|abgeschlossen|已完成','пройдены':'completed|abgeschlossen|已完成','пройден':'completed|abgeschlossen|已完成','завершено':'completed|abgeschlossen|已完成','завершить':'complete|abschließen|完成','заверши':'complete|schließe ab|完成','начато':'started|gestartet|已开始','запущено':'started|gestartet|已启动','запущен':'started|gestartet|已启动','созрело':'ready|reif|成熟','созревает':'ripening|reift|孵化中','инкубируется':'incubating|brütet|孵化中','вылупился':'hatched|geschlüpft|已孵化','вылупить':'hatch|ausbrüten|孵化','мутация':'mutation|Mutation|变异','отправиться':'set off|aufbrechen|出发','отправь':'send|sende|派遣','идти':'go|gehen|前进','шаг':'step|Schritt|步','шаги':'steps|Schritte|步','шагов':'steps|Schritte|步','дорога':'road|Straße|道路','вернулся':'returned|zurückgekehrt|已返回','вернуться':'return|zurückkehren|返回','событие':'event|Ereignis|事件','события':'events|Ereignisse|事件','случай':'chance|Zufall|随机','выпадает':'drops|fällt|掉落','падает':'falls|fällt|掉落','падают':'fall|fallen|掉落','найти':'find|finden|寻找','ищет':'searches|sucht|寻找','ищут':'search|suchen|寻找','урон':'damage|Schaden|伤害','атака':'attack|Angriff|攻击','защита':'defense|Verteidigung|防御','здоровье':'health|Leben|生命','жизни':'lives|Leben|生命','попытка':'attempt|Versuch|尝试','попытки':'attempts|Versuche|尝试','удар':'hit|Treffer|攻击','точно':'exact|genau|精准','уклонение':'dodge|Ausweichen|闪避','прикрыл':'covered|gedeckt|掩护','помогает':'helps|hilft|协助','победить':'defeat|besiegen|击败','побежден':'defeated|besiegt|已击败','отступил':'retreated|zurückgezogen|撤退','утешительная':'consolation|Trost|安慰','добыча':'loot|Beute|战利品','добычи':'loot|Beute|战利品','добыче':'loot|Beute|战利品','трофей':'trophy|Trophäe|奖杯','трофеи':'trophies|Trophäen|奖杯','трофеев':'trophies|Trophäen|奖杯','подарок':'gift|Geschenk|礼物','подарки':'gifts|Geschenke|礼物','сундук':'chest|Truhe|宝箱','сундуки':'chests|Truhen|宝箱','ключ':'key|Schlüssel|钥匙','ключи':'keys|Schlüssel|钥匙','пропуск':'pass|Pass|通行证','билет':'ticket|Ticket|票','билеты':'tickets|Tickets|票','волшебные':'magic|magische|魔法','обычные':'regular|normale|普通','астральные':'astral|astrale|星界','особый':'special|besonders|特殊','особая':'special|besondere|特殊','особое':'special|besonderes|特殊','уникальный':'unique|einzigartig|独特','уникальная':'unique|einzigartige|独特','уникальное':'unique|einzigartiges|独特','секретный':'secret|geheim|秘密','секретная':'secret|geheime|秘密','секретное':'secret|geheimes|秘密','тайный':'hidden|verborgen|隐藏','тайные':'hidden|verborgene|隐藏','тайных':'hidden|verborgene|隐藏','тайна':'secret|Geheimnis|秘密','тайны':'secrets|Geheimnisse|秘密','скрытый':'hidden|versteckt|隐藏','скрытые':'hidden|versteckte|隐藏','неизвестный':'unknown|unbekannt|未知','неизвестных':'unknown|unbekannte|未知','неизвестно':'unknown|unbekannt|未知','слух':'rumor|Gerücht|传闻','слухи':'rumors|Gerüchte|传闻','ветвь':'branch|Zweig|分支','ветви':'branches|Zweige|分支','ветвей':'branches|Zweige|分支',
+'большой':'big|groß|大','маленький':'small|klein|小','малый':'small|klein|小','крупный':'large|groß|大型','огромный':'huge|riesig|巨大','быстрый':'fast|schnell|快速','медленный':'slow|langsam|缓慢','сильный':'strong|stark|强力','слабый':'weak|schwach|弱','лучший':'best|beste|最佳','худший':'worst|schlechteste|最差','полный':'full|voll|完整','пустой':'empty|leer|空','четвертый':'fourth|vierte|第四','пятый':'fifth|fünfte|第五','шестой':'sixth|sechste|第六','седьмой':'seventh|siebte|第七','восьмой':'eighth|achte|第八','девятый':'ninth|neunte|第九','десятый':'tenth|zehnte|第十','ранний':'early|früh|早期','раннее':'early|frühe|早期','поздний':'late|spät|晚期','доступный':'available|verfügbar|可用','бесплатный':'free|kostenlos|免费','платный':'paid|kostenpflichtig|付费','постоянный':'permanent|dauerhaft|永久','временный':'temporary|temporär|临时','случайный':'random|zufällig|随机','ручной':'manual|manuell|手动','автоматический':'automatic|automatisch|自动','авто':'auto|Auto|自动','главный':'main|Haupt|主要','дополнительный':'extra|zusätzlich|额外','доп':'extra|extra|额外','следующие':'following|folgende|以下','текущие':'current|aktuelle|当前','будущие':'future|künftige|未来','прошлые':'past|vergangene|过去','старых':'old|alte|旧','всех':'all|alle|所有','этом':'this|diesem|此','этого':'this|dieses|这','этой':'this|dieser|这','эту':'this|diese|这','этим':'this|damit|以此','том':'that|dem|那','того':'that|davon|那','тебя':'you|dich|你','тебе':'you|dir|你','мне':'me|mir|我','меня':'me|mich|我','нас':'us|uns|我们','вас':'you|Sie|您','ним':'it|ihm|它','ней':'it|ihr|它','них':'them|ihnen|它们','него':'it|ihn|它','нее':'it|sie|它','здесь':'here|hier|这里','везде':'everywhere|überall|到处','всегда':'always|immer|总是','никогда':'never|nie|从不','иногда':'sometimes|manchmal|有时','часто':'often|oft|经常','редко':'rarely|selten|很少','снова':'again|wieder|再次','опять':'again|wieder|再次','впервые':'first time|zum ersten Mal|首次','почти':'almost|fast|几乎','примерно':'about|etwa|大约','минимум':'minimum|Minimum|最低','вверх':'up|nach oben|向上','вниз':'down|nach unten|向下','вперед':'forward|vorwärts|前进'
+};
+Object.assign(TR_RAW,{
+'абсолютн':'absolute|absolut|绝对','аксолотль':'axolotl|Axolotl|美西螈','активн':'active|aktiv|活跃','акцент':'accent|Akzent|点缀','алхимич':'alchemical|alchemisch|炼金','аметист':'amethyst|Amethyst|紫水晶','амулет':'amulet|Amulett|护身符','анимаци':'animation|Animation|动画','антиматери':'antimatter|Antimaterie|反物质','архив':'archive|Archiv|档案','архимаг':'archmage|Erzmagier|大法师','архитектор':'architect|Architekt|建筑师','астральн':'astral|astral|星界','астрал':'astral|Astral|星界','астролябия':'astrolabe|Astrolabium|星盘',
+'база':'base|Basis|基础','базов':'base|Basis|基础','баланс':'balance|Balance|平衡','банк':'bank|Bank|银行','беж':'runs|rennt|奔跑','бег':'run|Lauf|跑','бел':'white|weiß|白','биржа':'exchange|Börse|交易所','благосклонн':'favor|Gunst|眷顾','блеск':'shine|Glanz|光芒','ближ':'closer|näher|更近','богат':'rich|reich|富饶','богатств':'wealth|Reichtum|财富','болт':'bolt|Bolzen|螺栓','больш':'big|groß|大','бою':'battle|Kampf|战斗','браузер':'browser|Browser|浏览器','броск':'toss|Wurf|投掷','будущ':'future|Zukunft|未来','булыжник':'cobblestone|Pflasterstein|鹅卵石','бить':'hit|schlagen|击打','бьет':'hits|schlägt|击打',
+'валют':'currency|Währung|货币','вариант':'variant|Variante|方案','введи':'enter|gib ein|输入','ведет':'leads|führt|引导','везен':'luck|Glück|运气','везунчик':'lucky|Glückspilz|幸运儿','венец':'crown|Krone|王冠','вернет':'will return|kehrt zurück|将返回','вернуть':'return|zurückgeben|归还','вероятн':'probability|Wahrscheinlichkeit|概率','вех':'milestones|Meilensteine|里程碑','вечност':'eternity|Ewigkeit|永恒','вечн':'eternal|ewige|永恒','визит':'visit|Besuch|到访','винн':'wine|Wein|葡萄酒','возвращен':'return|Rückkehr|回归','войти':'enter|eintreten|进入','волшебн':'magic|magisch|魔法','воскресень':'Sunday|Sonntag|周日','времен':'time|Zeiten|时间','вспомина':'remembers|erinnert|忆起','вспышк':'flash|Blitz|闪光','встав':'paste|einfügen|粘贴','выбира':'chooses|wählt|选择','выгодн':'profitable|rentabel|划算','вызвать':'summon|beschwören|召唤','вызов':'challenge|Herausforderung|挑战','выигр':'win|gewinnen|赢','вылупл':'hatching|Schlüpfen|孵化','высш':'higher|höhere|高阶','вытянуть':'draw|ziehen|抽取','вышк':'tower|Turm|塔',
+'гайд':'guide|Leitfaden|指南','галактик':'galaxy|Galaxie|星系','галактич':'galactic|galaktisch|银河','гараж':'garage|Garage|车库','гвоздь':'nail|Nagel|钉子','гладь':'smooth|Glätte|平静','глубж':'deeper|tiefer|更深','гнет':'presses|drückt|压迫','говор':'say|sagen|说','голем':'golem|Golem|魔像','город':'city|Stadt|城市','гость':'guest|Gast|访客','гран':'facet|Facette|棱面','графит':'graphite|Graphit|石墨','гре':'heats|wärmt|发热','гроз':'storm|Sturm|风暴','дав':'presses|drückt|压迫','дальн':'far|fern|远方','дальш':'further|weiter|更远','данн':'data|Daten|数据','двойн':'double|Doppel|双','двух':'two|zwei|两','действ':'action|Aktion|行动','действу':'act|wirken|生效','дело':'business|Sache|事','денежн':'money|Geld|金钱','дерев':'tree|Baum|树','держ':'holds|hält|保持','десят':'ten|zehn|十','дета':'detail|Detail|零件','дешев':'cheap|billig|便宜','джекпот':'jackpot|Jackpot|大奖','диковин':'curiosity|Kuriosität|奇物','дисциплин':'discipline|Disziplin|自律','длань':'hand|Hand|手掌','дне':'day|Tage|天','добыч':'loot|Beute|战利品','дождь':'rain|Regen|雨','дольше':'longer|länger|更久','дом':'house|Haus|家','доступ':'access|Zugang|访问','дракон':'dragon|Drache|龙','древн':'ancient|alte|古老','дремлют':'slumber|schlummern|沉睡','дроид':'droid|Droide|机器人','дрон':'drone|Drohne|无人机','дроп':'drop|Drop|掉落','друг':'other|andere|其他','дубай':'Dubai|Dubai|迪拜','дубл':'duplicate|Duplikat|重复',
+'ежедневн':'daily|täglich|每日','енот':'raccoon|Waschbär|浣熊','железо':'iron|Eisen|铁','желт':'yellow|gelb|黄','жемчуг':'pearl|Perle|珍珠','жестянк':'tin|Blechdose|铁皮罐','забвен':'oblivion|Vergessen|遗忘','забег':'run|Lauf|一局','забира':'climbs|klettert|攀爬','забыт':'forgotten|vergessen|被遗忘','закат':'sunset|Sonnenuntergang|日落','замен':'replace|ersetzen|替代','замк':'lock|Schloss|锁','заново':'anew|neu|重新','запечатан':'sealed|versiegelt|封印','запуск':'launch|Start|启动','заработ':'earnings|Verdienst|收入','заряд':'charge|Ladung|电量','затем':'then|dann|然后','затихая':'fading|verklingend|渐息','затмен':'eclipse|Finsternis|日食','зато':'but|dafür|但','звен':'link|Glied|环节','зверолов':'tamer|Tierfänger|驯兽师','зеркальн':'mirror|Spiegel|镜面','зеркал':'mirror|Spiegel|镜子','зодчий':'architect|Baumeister|建筑师','зон':'zone|Zone|区域','игр':'game|Spiel|游戏','игров':'game|Spiel|游戏','игрок':'player|Spieler|玩家','идеальн':'ideal|ideal|理想','идет':'goes|geht|进行','изумруд':'emerald|Smaragd|翡翠','изучен':'studied|erforscht|已研究','импульс':'impulse|Impuls|脉冲','инвентар':'inventory|Inventar|背包','индиго':'indigo|Indigo|靛蓝','инерц':'inertia|Trägheit|惯性','инкубац':'incubation|Inkubation|孵化','инсайдер':'insider|Insider|内幕','интерфейс':'interface|Oberfläche|界面','искорк':'spark|Funke|火花','искр':'spark|Funke|火花','испытани':'trial|Prüfung|试炼','истори':'history|Geschichte|历史','источник':'source|Quelle|来源','исход':'outcome|Ergebnis|结果','ищ':'search|such|搜索','йорк':'York|York|约克',
+'кадр':'frame|Frame|帧','кажд':'each|jede|每','камен':'stone|Stein|石头','камень':'stone|Stein|石头','камер':'camera|Kamera|镜头','карман':'pocket|Tasche|口袋','картошк':'potato|Kartoffel|土豆','карт':'map|Karte|地图','карточк':'card|Karte|卡片','кат':'rolls|rollt|滚动','качай':'upgrade|steigere|升级','квазар':'quasar|Quasar|类星体','кварц':'quartz|Quarz|石英','кварков':'quark|Quark|夸克','квест':'quest|Quest|任务','кибер':'cyber|Cyber|赛博','киоск':'kiosk|Kiosk|摊位','кит':'whale|Wal|鲸','клади':'put|lege|放入','клик':'click|Klick|点击','клочок':'scrap|Fetzen|碎片','кнопк':'button|Taste|按钮','код':'code|Code|代码','кодекс':'codex|Kodex|法典','коллекционер':'collector|Sammler|收藏家','колод':'deck|Deck|牌组','колокольчик':'bell|Glocke|铃铛','команд':'command|Befehl|指令','комет':'comet|Komet|彗星','комок':'lump|Klumpen|团块','конвейер':'conveyor|Förderband|传送带','консоль':'console|Konsole|控制台','конфет':'candy|Bonbon|糖果','конц':'end|Ende|结束','копи':'copy|Kopie|副本','коротк':'short|kurz|短','короч':'shorter|kürzer|更短','космич':'cosmic|kosmisch|宇宙','кость':'bone|Knochen|骨头','котор':'which|der|哪个','кот':'cat|Katze|猫','кофейн':'coffee shop|Café|咖啡店','красн':'red|rot|红','крафт':'craft|Handwerk|制作','крив':'crooked|krumm|弯曲','кристальн':'crystal|kristall|水晶','крошк':'crumb|Krümel|碎屑','круг':'circle|Kreis|圆环','крупье':'croupier|Croupier|荷官','кто':'who|wer|谁','кузнец':'blacksmith|Schmied|铁匠','кузн':'forge|Schmiede|铁匠铺','кулдаун':'cooldown|Abklingzeit|冷却','курс':'rate|Kurs|汇率','курьер':'courier|Kurier|信使','кусочек':'piece|Stück|小块','кустарн':'handmade|handgemacht|手工','лавк':'shop|Laden|小店','лап':'paw|Pfote|爪','латун':'brass|Messing|黄铜','левш':'lefty|Linkshänder|左撇子','легенд':'legend|Legende|传说','ледян':'ice|Eis|冰','лес':'forest|Wald|森林','лет':'years|Jahre|年','лету':'flight|Flug|飞行','либо':'or|oder|或','лимонадн':'lemonade|Limonade|柠檬','линз':'lens|Linse|镜片','лини':'line|Linie|线','лисен':'fox cub|Fuchsjunges|小狐狸','лист':'sheet|Blatt|页面','лишь':'only|nur|仅','лов':'catch|fang|抓','лом':'crowbar|Brechstange|撬棍','лунк':'hole|Loch|洞','лунн':'moon|Mond|月亮','лун':'moon|Mond|月','любой':'any|beliebig|任何','люмен':'lumen|Lumen|流明',
+'маджента':'magenta|Magenta|洋红','мало':'few|wenig|少','марс':'Mars|Mars|火星','мастерск':'workshop|Werkstatt|工坊','масть':'suit|Farbe|花色','материал':'material|Material|材料','мгновенн':'instantly|sofort|瞬间','мега':'mega|Mega|超级','медленн':'slowly|langsam|缓慢','медн':'copper|Kupfer|铜','медов':'honey|Honig|蜂蜜','мел':'chalk|Kreide|粉笔','мелкий':'small|klein|细小','мелстройность':'Melstroynost|Melstroynost|梅尔斯特罗伊诺斯特','меню':'menu|Menü|菜单','мер':'measure|Maß|程度','мест':'place|Ort|地方','метк':'mark|Markierung|标记','метро':'metro|Metro|地铁','механик':'mechanic|Mechaniker|机械师','мираж':'mirage|Fata Morgana|幻象','миф':'myth|Mythos|神话','млн':'M|Mio|百万','множител':'multiplier|Multiplikator|倍率','модел':'model|Modell|模型','молч':'silent|schweigt|沉默','момент':'moment|Moment|时刻','монохром':'monochrome|Monochrom|单色','мочь':'can|können|能','мультивселен':'multiverse|Multiversum|多元宇宙','мягк':'soft|weich|柔和','мят':'crumpled|zerknittert|皱的',
+'навык':'skill|Fähigkeit|技能','наград':'reward|Belohnung|奖励','нажат':'press|Druck|按下','найд':'find|finde|找到','найми':'hire|stelle ein|雇佣','накоплен':'accumulated|angesammelt|积累','накормить':'feed|füttern|喂食','наличии':'presence|Vorhandensein|拥有','налог':'tax|Steuer|税','наня':'hire|anheuern|雇佣','написан':'written|geschrieben|写有','научн':'science|Wissenschaft|科学','наход':'find|Fund|发现','начал':'start|Beginn|开始','начина':'starts|beginnt|开始','начисл':'awards|schreibt gut|计入','неизбежн':'inevitable|unvermeidlich|必然','неон':'neon|Neon|霓虹','неотвратимо':'inevitably|unaufhaltsam|不可阻挡','несколько':'several|mehrere|几个','неуклюже':'clumsily|ungeschickt|笨拙','нефт':'oil|Öl|石油','носок':'sock|Socke|袜子','нужн':'needed|nötig|需要','нул':'zero|Null|零','нью':'New|New|纽','оба':'both|beide|两者','обе':'both|beide|两者','оберег':'charm|Amulett|护符','облом':'fragment|Bruchstück|碎片','обновл':'updates|aktualisiert|更新','обрыв':'scrap|Fetzen|残片','обряд':'ritual|Ritual|仪式','обсидиан':'obsidian|Obsidian|黑曜石','общ':'common|gemeinsam|通用','обычн':'regular|gewöhnlich|普通','ожерелье':'necklace|Halskette|项链','ожидаем':'expected|erwartet|预期','окн':'window|Fenster|窗口','окраин':'outskirts|Rand|边缘','олов':'tin|Zinn|锡','оракул':'oracle|Orakel|神谕','оранжев':'orange|orange|橙色','орбит':'orbit|Umlaufbahn|轨道','оскол':'shard|Splitter|碎片','оставл':'leave|lassen|留下','останавл':'stop|stopp|停止','останови':'stop|stopp|停止','отдалить':'delay|verzögern|推迟','отдаст':'gives|gibt|提供','отделк':'finish|Ausstattung|装饰','отдельн':'separate|separat|单独','отел':'hotel|Hotel|酒店','отклик':'response|Resonanz|回响','откро':'opens|öffnet|开启','открыва':'opens|öffnet|开启','отладочн':'debug|Debug|调试','отмена':'cancel|Abbrechen|取消','отраж':'reflects|reflektiert|反射','офлайн':'offline|Offline|离线','оформлен':'themes|Designs|主题','охотник':'hunter|Jäger|猎人','очистить':'clear|reinigen|清除',
+'пальц':'finger|Finger|手指','памят':'memory|Gedächtnis|记忆','панель':'panel|Panel|面板','пара':'pair|Paar|对子','параллельн':'parallel|parallel|并行','пассивн':'passive|passiv|被动','пауза':'pause|Pause|暂停','пекарн':'bakery|Bäckerei|面包房','пепел':'ash|Asche|灰烬','перв':'first|erste|第一','первооткрыватель':'pioneer|Entdecker|开拓者','перевал':'pass|Pass|山口','перевернуть':'flip|umdrehen|翻转','переключ':'toggle|Schalter|切换','перекос':'imbalance|Ungleichgewicht|失衡','перемест':'move|bewegen|移动','перерисов':'redraw|Neuzeichnen|重绘','перерожд':'prestiges|Wiedergeburt|重生','переход':'transition|Übergang|过渡','перстень':'signet|Ring|戒指','песн':'song|Lied|歌曲','песочн':'sand|Sand|沙','песчинк':'grain of sand|Sandkorn|沙粒','печата':'print|drucken|印出','печат':'seal|Siegel|印章','пещер':'cave|Höhle|洞穴','пип':'pip|Punkt|点数','пиршеств':'feast|Festmahl|盛宴','питомц':'pet|Begleiter|宠物','плав':'melts|schmilzt|熔化','плавн':'smooth|flüssig|流畅','пластин':'plate|Platte|板片','плат':'pays|zahlt|支付','плод':'fruit|Frucht|果实','повернуть':'turn|drehen|转动','повтор':'repeat|wiederholen|重复','погнут':'bent|gebogen|弯曲','пожиратель':'devourer|Verschlinger|吞噬者','пойм':'catch|fange|抓住','покуп':'buy|Kauf|购买','пол':'field|Feld|场','полн':'full|voll|完整','полос':'stripe|Streifen|条纹','помочь':'help|helfen|帮助','понедельник':'Monday|Montag|周一','попросим':'ask|bitten|请求','порт':'port|Hafen|港口','постоянн':'permanent|dauerhaft|永久','потерян':'lost|verloren|迷失','поэтому':'therefore|deshalb|所以','появ':'appear|erscheinen|出现','прах':'dust|Staub|尘埃','преград':'blocked|versperrt|挡住','предвид':'foresight|Voraussicht|预知','предложен':'offer|Angebot|提议','предсказ':'predict|vorhersagen|预测','предыдущ':'previous|vorherige|之前','преемствен':'succession|Nachfolge|传承','прежн':'former|frühere|以前','пробк':'cork|Korken|软木塞','проведи':'swipe|fahre|滑动','провидец':'seer|Seher|先知','провод':'wire|Kabel|导线','продав':'sell|verkaufen|出售','производительн':'performance|Leistung|性能','против':'against|gegen|对抗','процедурн':'procedural|prozedural|程序化','процесс':'process|Prozess|过程','прочее':'other|Sonstiges|其他','прочност':'durability|Haltbarkeit|耐久','прошл':'past|Vergangenheit|过去','птенец':'chick|Küken|雏鸟','пут':'path|Weg|路','пыл':'dust|Staub|灰尘','пят':'fifth|fünfte|第五',
+'работ':'work|arbeiten|工作','ради':'for|für|为了','радиальн':'radial|radial|径向','ракет':'rocket|Rakete|火箭','расч':'calculation|Berechnung|计算','реальност':'reality|Realität|现实','ребр':'edge|Kante|棱边','резервн':'backup|Reserve|备用','результат':'result|Ergebnis|结果','реликвия':'relic|Reliquie|遗物','ремесл':'craft|Handwerk|手艺','рендер':'rendering|Rendering|渲染','ресурс':'resource|Ressource|资源','рецепт':'recipe|Rezept|配方','ржав':'rusty|rostig|生锈','риск':'risk|Risiko|风险','робот':'robot|Roboter|机器人','род':'family|Geschlecht|家族','рост':'growth|Wachstum|成长','рубл':'ruble|Rubel|卢布','руин':'ruin|Ruine|废墟','рукав':'sleeve|Ärmel|袖子','рулетк':'roulette|Roulette|轮盘','рунн':'rune|Runen|符文','рун':'rune|Rune|符文','русск':'Russian|Russisch|俄语','рыбк':'fish|Fisch|小鱼','ряд':'row|Reihe|行',
+'сбежать':'escape|entkommen|逃离','сбоку':'side|seitlich|侧面','сборщик':'collector|Sammler|收集器','сведен':'brought|zusammengeführt|凑齐','сверхнов':'supernova|Supernova|超新星','свет':'glows|leuchtet|发光','светляк':'firefly|Glühwürmchen|萤火虫','свечен':'glow|Leuchten|光辉','сво':'own|eigen|自己的','связ':'connected|verbunden|关联','сдвиг':'shift|Verschiebung|偏移','сделай':'do|mache|做','сделк':'deal|Deal|交易','семерк':'seven|Sieben|七','сем':'seven|sieben|七','серебр':'silver|Silber|银','сеть':'network|Netzwerk|网络','сил':'power|Kraft|力量','силуэт':'silhouette|Silhouette|轮廓','сингулярн':'singularity|Singularität|奇点','скачать':'download|herunterladen|下载','сквозь':'through|durch|穿透','склад':'consists|setzt sich zusammen|构成','склянк':'vial|Flasche|小瓶','скольз':'slides|gleitet|滑动','скопидом':'hoarder|Geizhals|守财奴','скорост':'speed|Geschwindigkeit|速度','скрыт':'hidden|versteckt|隐藏','следи':'follow|folge|跟随','слез':'tear|Träne|眼泪','слив':'merge|verschmelzen|融合','слизень':'slug|Schnecke|蛞蝓','слиян':'merge|Verschmelzung|融合','слов':'word|Wort|词语','сложност':'difficulty|Schwierigkeit|难度','сначала':'first|zuerst|首先','снима':'removes|entfernt|移除','собира':'collects|sammelt|收集','сова':'owl|Eule|猫头鹰','совершить':'perform|vollbringen|完成','советник':'advisor|Berater|顾问','совпад':'match|übereinstimmen|相符','созвезд':'constellation|Sternbild|星座','созда':'create|erstellen|创建','сокращен':'abbreviated|verkürzt|缩写','солнечн':'solar|Sonnen|太阳','соль':'salt|Salz|盐','сотн':'hundred|Hundert|百','соты':'honeycomb|Waben|蜂巢','сохран':'preserved|erhalten|保留','союзник':'ally|Verbündeter|盟友','списк':'list|Liste|列表','спит':'sleeps|schläft|沉睡','сплавл':'melt|verschmelzen|熔炼','спокойн':'calm|ruhig|平静','способност':'ability|Fähigkeit|能力','срабат':'trigger|auslösen|触发','сразу':'at once|sofort|立即','средний':'average|Durchschnitt|平均','стажер':'intern|Praktikant|实习生','сталь':'steel|Stahl|钢','стандарт':'standard|Standard|标准','станов':'becomes|wird|变得','станци':'station|Station|站','старательн':'diligently|fleissig|努力','стартап':'startup|Startup|创业','старт':'start|Start|起点','стар':'old|alt|旧','стекл':'glass|Glas|玻璃','стереть':'erase|löschen|擦除','страж':'guardian|Wächter|守卫','стрелк':'arrow|Pfeil|箭头','стро':'builds|baut|建造','строк':'line|Zeile|字符串','судьб':'fate|Schicksal|命运','сфинкс':'sphinx|Sphinx|狮身人面像','счетчик':'counter|Zähler|计数器','сюда':'here|hierher|这里','сюжет':'plot|Handlung|剧情','тает':'melts|schmilzt|融化','тайн':'secret|Geheimnis|秘密','тенге':'tenge|Tenge|坚戈','тенев':'shadow|Schatten|暗影','тепл':'warm|warm|温暖','тех':'those|jene|那些','течет':'flows|fliesst|流动','течь':'flow|fliessen|流动','титан':'titanium|Titan|钛','тих':'quiet|leise|安静','ткань':'fabric|Stoff|布料','товар':'goods|Ware|商品','тогда':'then|dann|那时','тоннель':'tunnel|Tunnel|隧道','торт':'cake|Torte|蛋糕','точн':'exact|genau|精准','тресн':'cracked|gesprungen|裂开的','трет':'third|dritte|第三','трех':'three|drei|三','трон':'throne|Thron|王座','троп':'trail|Pfad|小径','туз':'ace|Ass|王牌','туризм':'tourism|Tourismus|旅游','увод':'lead away|entführen|带走','угл':'corner|Ecke|角落','уголек':'ember|Glut|炭火','удач':'luck|Glück|运气','удачн':'successful|gelungen|成功','удвоен':'doubling|Verdopplung|翻倍','улучш':'improve|verbessern|改善','умнож':'multiply|multiplizieren|乘','уникальн':'unique|einzigartig|独特','упрощ':'simplify|vereinfachen|简化','ур':'lvl|St.|级','усил':'enhance|verstärken|强化','услови':'condition|Bedingung|条件','установ':'install|installieren|设置','фабрик':'factory|Fabrik|工厂','файл':'file|Datei|文件','фамильяр':'familiar|Vertrauter|使魔','фантик':'wrapper|Bonbonpapier|糖纸','феникс':'phoenix|Phönix|凤凰','ферм':'farm|Farm|农场','фильтр':'filter|Filter|筛选','финал':'final|Finale|最终','фиолетов':'purple|violett|紫色','формат':'format|Format|格式','формул':'formula|Formel|公式','хаос':'chaos|Chaos|混沌','хлам':'junk|Müll|杂物','хомяк':'hamster|Hamster|仓鼠','хран':'keep|hüten|守护','хроноклон':'chronoclone|Chronoklon|时之克隆','хронос':'Chronos|Chronos|克洛诺斯','хрустальн':'crystal|kristall|水晶','ценност':'value|Wert|价值','цен':'price|Preis|价格','центр':'center|Zentrum|中心','цербер':'Cerberus|Zerberus|地狱犬','циан':'cyan|Cyan|青色','цикл':'cycle|Zyklus|循环','чашк':'cup|Tasse|杯子','чащ':'thicket|Dickicht|密林','чаще':'more often|öfter|更频繁','чего':'what|was|什么','черн':'black|schwarz|黑','честн':'honest|ehrlich|诚实','чешуйк':'scale|Schuppe|鳞片','числ':'number|Zahl|数字','чист':'pure|rein|纯净','чуть':'slightly|leicht|稍微','шарик':'ball|Kugel|小球','шевел':'stirs|bewegt|摇动','шепот':'whisper|Flüstern|低语','шепч':'whispers|flüstert|低语','шестер':'gear|Zahnrad|齿轮','шестнадцать':'sixteen|sechzehn|十六','шуруп':'screw|Schraube|螺丝','щедр':'generous|großzügig|慷慨','щербат':'chipped|schartig|缺口的','эконом':'saving|Sparmodus|省电','экран':'screen|Bildschirm|屏幕','экспедиц':'expedition|Expedition|远征','эликсир':'elixir|Elixier|药剂','энтроп':'entropy|Entropie|熵','эп':'ep|Ep|回','эссенц':'essence|Essenz|精华','эффект':'effect|Effekt|效果','эхо':'echo|Echo|回声','эха':'echo|Echo|回声','ягод':'berry|Beere|浆果','ядр':'core|Kern|核心','янтарь':'amber|Bernstein|琥珀'
+});
+
+Object.assign(TR_RAW,{
+'гнутый':'bent|gebogen|弯曲','е':'e|e|','ждут':'wait|warten|等待','изучи':'study|erforsche|研究','ии':'AI|KI|人工智能','ищи':'search|suche|寻找','мочи':'can|kannst|能','неизбежен':'inevitable|unvermeidlich|必然','окон':'windows|Fenster|窗口','оставить':'leave|lassen|留下','твою':'your|deine|你的'
+});
+
+Object.assign(TR_RAW,{'ч':'h|Std|时','м':'min|Min|分','редкая':'rare|seltene|稀有','секретная':'secret|geheime|秘密'});
+const TR_W={};
+for(const k in TR_RAW){ const a=TR_RAW[k].split('|'); TR_W[k]=[a[0]||'',a[1]||a[0]||'',a[2]||a[0]||'']; }
+/* Частые фразы: переводятся целиком (ключ — в нижнем регистре, ё→е) */
+const TR_P_RAW={
+'шанс выигрыша':'win chance|Gewinnchance|获胜几率','шанс победы':'win chance|Gewinnchance|获胜几率','бросок':'toss|Wurf|投掷',
+'золотая лихорадка':'golden fever|Goldfieber|黄金狂热','млечный путь':'Milky Way|Milchstraße|银河之路','точка с запятой':'semicolon|Semikolon|分号',
+'новый рекорд':'new record|neuer Rekord|新纪录','игра':'game|Spiel|游戏','казино':'casino|Casino|赌场','бизнес':'business|Geschäft|商业','будущее':'future|Zukunft|未来','млечный':'milky|Milch|银河','навсегда':'forever|für immer|永久'
+};
+const TR_P={};
+for(const k in TR_P_RAW){ const a=TR_P_RAW[k].split('|'); TR_P[k]=[a[0]||'',a[1]||a[0]||'',a[2]||a[0]||'']; }
+const TR_LI={en:0,de:1,zh:2};
+const TR_UNK=new Set();
+const TR_CYR=/[А-Яа-яЁё]/;
+const TR_TRANSLIT={а:'a',б:'b',в:'v',г:'g',д:'d',е:'e',ё:'e',ж:'zh',з:'z',и:'i',й:'y',к:'k',л:'l',м:'m',н:'n',о:'o',п:'p',р:'r',с:'s',т:'t',у:'u',ф:'f',х:'h',ц:'c',ч:'ch',ш:'sh',щ:'sch',ъ:'',ы:'y',ь:'',э:'e',ю:'yu',я:'ya'};
+function trTranslit(w){ return w.replace(/[А-Яа-яЁё]/g, ch=>{ const l=TR_TRANSLIT[ch.toLowerCase()]||''; return ch===ch.toUpperCase()? l.charAt(0).toUpperCase()+l.slice(1):l; }); }
+function trWordLow(key){
+  let v=TR_W[key]; if(v) return v;
+  if(/(ся|сь)$/.test(key)&&key.length>4){ v=TR_W[key.replace(/(ся|сь)$/,'')]; if(v) return v; }
+  for(let l=key.length-1;l>=3;l--){ v=TR_W[key.slice(0,l)]; if(v) return v; }
+  return null;
+}
+function trCase(src,out){
+  if(!out) return out;
+  if(src.length>1&&src===src.toUpperCase()&&/[A-ZА-ЯЁ]/.test(src)) return out.toUpperCase();
+  const c=src.charAt(0), lc=c.toLowerCase();
+  if(c!==lc) return out.charAt(0).toUpperCase()+out.slice(1);
+  return out;
+}
+function trLangNow(){ try{ return (S&&S.set&&S.set.lang)||'ru'; }catch(e){ return 'ru'; } }
+const _trC=new Map();
+function trText(str, lang){
+  if(str==null) return str;
+  str=String(str);
+  lang=lang||trLangNow();
+  if(lang==='ru'||!str) return str;
+  const ck=lang+'|'+str; const hit=_trC.get(ck); if(hit!==undefined) return hit;
+  let out=str;
+  if(lang==='mel'){
+    out=str.split(/(&[a-zA-Z]+;)/).map((seg,i)=> i%2?seg:seg.replace(/[A-Za-zА-Яа-яЁё]+/g,m=>m+'ность')).join('');
+  }else if(lang==='67'){
+    out=str.split(/(&[a-zA-Z]+;)/).map((seg,i)=> i%2?seg:seg.replace(/[A-Za-zА-Яа-яЁё]+/g,'67')).join('');
+  }else if(TR_LI[lang]!=null){
+    const li=TR_LI[lang];
+    const re=/[A-Za-zА-Яа-яЁё]+(?:-[A-Za-zА-Яа-яЁё]+)*/g;
+    const words=[]; let m;
+    while((m=re.exec(str))) words.push({w:m[0], s:m.index, e:re.lastIndex});
+    let res='', pos=0, i=0;
+    while(i<words.length){
+      const a=words[i];
+      let matched=0, phrase=null;
+      for(let n=Math.min(3,words.length-i); n>=2; n--){
+        const b=words[i+n-1];
+        const raw=str.slice(a.s,b.e);
+        if(!/^[A-Za-zА-Яа-яЁё-]+(?:[ \u00a0]+[A-Za-zА-Яа-яЁё-]+)*$/.test(raw)) continue;
+        const pk=raw.toLowerCase().replace(/ё/g,'е');
+        if(TR_P[pk]){ matched=n; phrase=TR_P[pk]; break; }
+      }
+      let endE, rep;
+      if(phrase){
+        const b=words[i+matched-1];
+        const src=str.slice(a.s,b.e); rep=trCase(src,phrase[li]);
+        endE=b.e; i+=matched;
+      }else{
+        const src=a.w; endE=a.e; i++;
+        if(TR_CYR.test(src)&&!src.includes('-')){
+          const key=src.toLowerCase().replace(/ё/g,'е');
+          const v=trWordLow(key);
+          if(v) rep=trCase(src,v[li]);
+          else { TR_UNK.add(key); rep=trTranslit(src); }
+        }else if(src.includes('-')){
+          rep=src.split('-').map(p=>{
+            if(!TR_CYR.test(p)) return p;
+            const key=p.toLowerCase().replace(/ё/g,'е');
+            const v=trWordLow(key);
+            if(!v){ TR_UNK.add(key); return trTranslit(p); }
+            return trCase(p,v[li]);
+          }).join('-');
+        }else rep=src;
+      }
+      res+=str.slice(pos,a.s)+rep; pos=endE;
+    }
+    res+=str.slice(pos);
+    out=res;
+  }
+  if(_trC.size>5000) _trC.clear();
+  _trC.set(ck,out);
+  return out;
+}
+const TR_TAG_RE=/<(?:\/?[a-zA-Z][^>]*|![^>]*)>/g;
+function trHTML(html, lang){
+  if(html==null) return html;
+  lang=lang||trLangNow();
+  if(lang==='ru') return String(html);
+  const s=String(html);
+  if(s.indexOf('<')<0) return trText(s, lang);
+  let out='', pos=0, m;
+  TR_TAG_RE.lastIndex=0;
+  while((m=TR_TAG_RE.exec(s))){
+    if(m.index>pos) out+=trText(s.slice(pos,m.index), lang);
+    let tag=m[0];
+    if(/^<[a-zA-Z]/.test(tag)&&tag.indexOf('="')>0){
+      tag=tag.replace(/\b(aria-label|title|placeholder|alt)="([^"]*)"/g, (all,k,v)=>k+'="'+trText(v,lang).replace(/"/g,'&quot;')+'"');
+    }
+    out+=tag; pos=TR_TAG_RE.lastIndex;
+  }
+  if(pos<s.length) out+=trText(s.slice(pos), lang);
+  return out;
+}
+function trInvalidate(){ _trC.clear(); try{ $$('#hud,#main,#nav,#over').forEach(el=>{ el.__h=null; }); }catch(e){} }
+function trAudit(strs){
+  const before=TR_UNK.size; const lang='en'; const old=trLangNow();
+  for(const s of strs){ if(typeof s==='string') trText(s, lang==='ru'?'en':'en'); }
+  return TR_UNK.size-before;
+}
+
+/* ============================================================
    5. ЭФФЕКТЫ: частицы, всплывающие числа, тосты
    ============================================================ */
 function fly(text,x,y,cls=''){
+  if(cls==='mini'&&S&&S.set&&S.set.potato) return;
+  text=trText(text);
   const d=document.createElement('div');
   d.className='float-num '+cls;
   d.textContent=text;
@@ -5540,7 +6115,7 @@ function fly(text,x,y,cls=''){
 /* Баннер выигрыша: обычный, крупный (big), крит (crit) и джекпот (jackpot) — у каждого свой вид.
    На джекпоте дополнительно лёгкая тряска экрана и вспышка (отключается в настройках). */
 function jackFx(){
-  if(!S.set.fxShake||matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  if(!S.set.fxShake||(S&&S.set&&S.set.potato)||matchMedia('(prefers-reduced-motion:reduce)').matches) return;
   const app=$('#app');
   if(app){
     app.classList.remove('fx-shake'); void app.offsetWidth; app.classList.add('fx-shake');
@@ -5550,10 +6125,12 @@ function jackFx(){
   setTimeout(()=>fl.remove(),640);
 }
 function winBanner(text,label,x,y,cls='',raw=0){
+  text=trText(text); if(label) label=trText(label);
   const d=document.createElement('div');
   d.className='win-pop '+cls;
   const jack=cls.includes('jackpot');
-  const nSpark=jack?12:(cls.includes('crit')||cls.includes('big'))?9:6;
+  const pot=!!(S&&S.set&&S.set.potato);
+  const nSpark=pot?0:jack?12:(cls.includes('crit')||cls.includes('big'))?9:6;
   const sparks=Array.from({length:nSpark},(_,i)=>`<i style="--i:${i}"></i>`).join('');
   d.innerHTML=`<i class="win-ring"></i><i class="win-ring r2"></i>${jack?'<i class="win-ring r3"></i>':''}<i class="win-sheen"></i><span class="win-sparks">${sparks}</span>${label?`<small>${label}</small>`:''}<b>${text}</b>`;
   d.style.left=(x??innerWidth/2)+'px';
@@ -5561,7 +6138,7 @@ function winBanner(text,label,x,y,cls='',raw=0){
   if(jack) jackFx();
   document.body.append(d);
   /* Плавный счётчик: сумма «набегает» от 0 до выплаты за ~0.7 с */
-  if(raw>0&&typeof CUR==='function'){
+  if(!pot&&raw>0&&typeof CUR==='function'){
     const b=d.querySelector('b'); let t0=0;
     const step=ts=>{
       if(!b||!b.isConnected) return;
@@ -5579,10 +6156,11 @@ function winBanner(text,label,x,y,cls='',raw=0){
     {opacity:1,transform:'translate(-50%,-53%) scale(1.025)',offset:.58},
     {opacity:1,transform:'translate(-50%,-54%) scale(1)',offset:.82},
     {opacity:0,transform:'translate(-50%,-88%) scale(.96)'}
-  ],{duration:2900,easing:'cubic-bezier(.18,.85,.25,1)'});
+  ],{duration:pot?1500:2900,easing:'cubic-bezier(.18,.85,.25,1)'});
   a.onfinish=()=>d.remove();
 }
 function particles(x,y,colors=['#E5B84B','#F7D97E','#fff'],count=9,power=1){
+  if(S&&S.set&&S.set.potato) return;
   if(innerWidth<520) count=Math.max(4,Math.round(count*.55));
   for(let i=0;i<count;i++){
     const p=document.createElement('div');
@@ -5599,6 +6177,8 @@ function particles(x,y,colors=['#E5B84B','#F7D97E','#fff'],count=9,power=1){
   }
 }
 function burst(x=innerWidth/2,y=innerHeight*.36,count=26){
+  const _pot=!!(S&&S.set&&S.set.potato);
+  if(_pot) count=Math.min(count,5);
   if(innerWidth<520) count=Math.max(8,Math.round(count*.5));
   const cols=['#E5B84B','#F7D97E','#8B5CF6','#10B981','#F43F5E','#fff'];
   for(let i=0;i<count;i++){
@@ -5613,13 +6193,49 @@ function burst(x=innerWidth/2,y=innerHeight*.36,count=26){
     ],{duration:rand(1000,1700),easing:'cubic-bezier(.15,.7,.35,1)'}).onfinish=()=>p.remove();
   }
 }
+
+/* ============================================================
+   5b. СЕКРЕТНЫЕ МИНИ-КАТСЦЕНЫ: дождь денег, находка предмета
+   ============================================================ */
+let lastCineAt=0,lastItemCine=0,cineT=0,cineOutT=0;
+function cine(kind,data){
+  try{
+    if((typeof RB_REDUCE!=='undefined'&&RB_REDUCE)||(S&&S.set&&S.set.potato)) return;
+    let host=document.getElementById('cine');
+    if(!host){ host=document.createElement('div'); host.id='cine'; host.setAttribute('aria-hidden','true'); document.body.appendChild(host); }
+    const now=Date.now();
+    if(kind==='item'){ if(now-lastItemCine<5000) return; lastItemCine=now; }
+    else { if(now-lastCineAt<900) return; lastCineAt=now; }
+    data=data||{};
+    let h='';
+    if(kind==='coins'){
+      const n=liteMode?10:18;
+      for(let i=0;i<n;i++){
+        const x=(4+Math.random()*92).toFixed(1), dl=(Math.random()*.6).toFixed(2), dur=(1.05+Math.random()*.6).toFixed(2), rot=((Math.random()*720-360)|0)+'deg', sc=(.7+Math.random()*.7).toFixed(2);
+        h+='<span class="cine-coin" style="left:'+x+'%;--dl:'+dl+'s;--dur:'+dur+'s;--rot:'+rot+';--sc:'+sc+'">'+ico('coin',i%3?'gold':'orange')+'</span>';
+      }
+      h+='<span class="cine-wave"></span><span class="cine-wave w2"></span>';
+      h+='<div class="cine-card'+(data.red?' red':'')+'"><div class="cine-kicker">'+ico('sparkles',data.red?'red':'gold')+' '+trText(data.kicker||'СЕКРЕТНАЯ АНИМАЦИЯ')+'</div><div class="cine-amt">'+trText(data.amount||'')+'</div>'+(data.label?'<div class="cine-sub">'+trText(data.label)+'</div>':'')+'</div>';
+    }else if(kind==='item'){
+      const it=data.it||[];
+      const rc=RC[it[3]|0]||RC[0], rar=RAR[it[3]|0]||'';
+      h+='<div class="cine-item" style="--cb:'+rc+';--cc:'+rc+'66;--ct:'+rc+'"><span class="ci-ray"></span><div class="ci-ico">'+ico(it[2]||'sparkles','gold')+'</div><b>'+trText(it[1]||'')+'</b><small>'+trText(rar+' · '+'\u0440\u0435\u0434\u043a\u0430\u044f \u043d\u0430\u0445\u043e\u0434\u043a\u0430')+'</small></div>';
+    }
+    if(!h) return;
+    clearTimeout(cineT); clearTimeout(cineOutT);
+    host.classList.remove('out');
+    host.innerHTML='<div class="cine-layer">'+h+'</div>';
+    const life=kind==='coins'?2000:1700;
+    cineT=setTimeout(()=>{ host.classList.add('out'); cineOutT=setTimeout(()=>{ host.innerHTML=''; host.classList.remove('out'); },290); },life);
+  }catch(e){}
+}
 function toast(text,icoKey='sparkles'){
   const box=$('#toasts');
   if(!box) return;
   while(box.children.length>=3) box.firstChild.remove();
   const t=document.createElement('div');
   t.className='toast';
-  t.innerHTML=`<span class="t-ico">${ico(icoKey)}</span><span>${text}</span>`;
+  t.innerHTML=`<span class="t-ico">${ico(icoKey)}</span><span>${trHTML(text)}</span>`;
   box.append(t);
   setTimeout(()=>{ t.classList.add('out'); setTimeout(()=>t.remove(),320); },2600);
 }
@@ -5752,7 +6368,7 @@ function applyBackupObj(obj){
   toss=null; combo=0; lastOut=null; shownMoney=S.money; shownIps=ips(); selSk={m:-1,idx:0}; skTab='fx'; skFinale=null; skFx=null; modal=''; eraFx=null; clearTimeout(eraFxT);
   if(typeof cancelSkHold==='function') cancelSkHold();
   crash=null; roul=null; spinning=false; spinUntil=0; shots=[]; meteor=null; hatchReveal=null;
-  autoAcc=0; autoNext=0; autoT=AUTOS.map(()=>0); autoTap=AUTOS.map(()=>0);
+  autoAcc=0; autoNext=0; autoT=AUTOS.map(()=>0); autoTap=AUTOS.map(()=>0); autoAnim=AUTOS.map(()=>0); autoPayQ=AUTOS.map(()=>0); cdice=null; ccoin=null; betRoul=.1; betCrash=.1;
   tab='game'; sub='flip'; camReady=false;
   if(S.boss) delete S.boss;
   save();
@@ -6077,10 +6693,11 @@ const A={
     if(S.money<c){ snd.error(); return toast('Не хватает '+$fmt(c-S.money),'money'); }
     S.money-=c;
     S.au[i]++;
-    if(!autoT||autoT.length!==AUTOS.length) autoT=AUTOS.map(()=>0);
+    if(!autoT||autoT.length!==AUTOS.length){ autoT=AUTOS.map(()=>0); autoTap=AUTOS.map(()=>0); autoAnim=AUTOS.map(()=>0); autoPayQ=AUTOS.map(()=>0); }
+    if(!(S.au[i]>1)) autoT[i]=Math.min(autoT[i]||0,autoThink(i)*.35);
     justBought['auto'+i]=Date.now();
     snd.buy(); vib(8);
-    toast(AUTOS[i][0]+' ×'+S.au[i]+' · бросок каждые '+fmtDelay(autoDelay(i)),'hIntern');
+    toast(AUTOS[i][0]+' ×'+S.au[i]+' · бросок каждые '+fmtDelay(autoDelay(i))+' · '+fmt(autoTypeIncome(i))+'/с','hIntern');
     checkAch();
   },
   travel(i){
@@ -6429,6 +7046,34 @@ const A={
     toast('Мастерская улучшена: '+WS_NAMES[S.ws]+' · алтарь ×'+WS_MULT[S.ws]+' · редкость до '+RAR[WS_MAXRAR[S.ws]],'hammer');
     checkAch();
   },
+  petFilter(k){ petFilter=k; snd.click(); vib(4); },
+  sellToggle(v){ sellMode=v==='1'||v===1||v===true; snd.click(); vib(4); },
+  sell(item){
+    const it=ITEM_BY(item);
+    if(!it){ return; }
+    if(S.tal===item){ snd.error(); return toast('Сначала сними надетый талисман','orb'); }
+    if(invN(item)<1){ snd.error(); return; }
+    const v=sellPrice(it);
+    S.inv[item]--; if(!S.inv[item]) delete S.inv[item];
+    earn(v,'other'); snd.cash(); vib(5);
+    fly('+'+$fmt(v),innerWidth/2,innerHeight*.42,'mini');
+    toast('Продано: '+it[1]+' · +'+$fmt(v),'money');
+    checkAch();
+  },
+  sellAll(){
+    let n=0,v=0;
+    S.altar.forEach(id=>{ S.inv[id]=(S.inv[id]||0)+1; }); S.altar=[];
+    ITEMS.forEach(it=>{
+      if(it[4]==='talisman') return;
+      const q=invN(it[0]); if(q<=0) return;
+      n+=q; v+=q*sellPrice(it); S.inv[it[0]]=0;
+    });
+    if(!n){ snd.error(); return toast('Нечего продавать','tag'); }
+    earn(v,'other'); snd.jackpot(); vib([10,20,10]); burst(innerWidth/2,innerHeight*.34,20);
+    fly('+'+$fmt(v),innerWidth/2,innerHeight*.36,'crit');
+    toast('Продано предметов: '+n+' · +'+$fmt(v),'money');
+    checkAch();
+  },
   invFilter(k){ invFilter=k; invMenuOpen=false; snd.click(); },
   invMenu(){ invMenuOpen=!invMenuOpen; snd.click(); vib(4); },
   talEq(id){
@@ -6495,7 +7140,7 @@ const A={
     profGen=(typeof profGen==='number'?profGen:0)+1;
     toss=null; combo=0; lastOut=null; shownMoney=S.money; selSk={m:-1,idx:0}; skTab='fx'; skFinale=null; modal='set';
     cancelSkHold(); crash=null; roul=null; spinning=false; spinUntil=0; shots=[]; meteor=null;
-    autoAcc=0; autoNext=0; autoT=AUTOS.map(()=>0); autoTap=AUTOS.map(()=>0);
+    autoAcc=0; autoNext=0; autoT=AUTOS.map(()=>0); autoTap=AUTOS.map(()=>0); autoAnim=AUTOS.map(()=>0); autoPayQ=AUTOS.map(()=>0);
     if(S.boss) delete S.boss;
     render(); save();
     toast('Сложность: '+target.n+' · '+target.trophy,'sliders');
@@ -6663,8 +7308,8 @@ const A={
         if(k>=4){ S.fever=Date.now()+20000; }
         const cx=innerWidth/2, cy=innerHeight*.32;
         burst(cx,cy,k>=4?30:12);
-        if(k===15){ winBanner('+'+$fmt(v),'ДЖЕКПОТ ×15',cx,cy-24,'jackpot',v); toast('ДЖЕКПОТ! +'+$fmt(v),'slot'); snd.jackpot(); vib([16,26,16]); }
-        else if(k===6){ winBanner('+'+$fmt(v),'КРУПНЫЙ ВЫИГРЫШ ×6',cx,cy-24,'big',v); toast('Крупный выигрыш +'+$fmt(v),'gem'); snd.win(); vib(12); }
+        if(k===15){ winBanner('+'+$fmt(v),'ДЖЕКПОТ ×15',cx,cy-24,'jackpot',v); cine('coins',{kicker:'ДЖЕКПОТ ×15',amount:'+'+$fmt(v),label:'Три семёрки',red:true}); toast('ДЖЕКПОТ! +'+$fmt(v),'slot'); snd.jackpot(); vib([16,26,16]); }
+        else if(k===6){ winBanner('+'+$fmt(v),'КРУПНЫЙ ВЫИГРЫШ ×6',cx,cy-24,'big',v); cine('coins',{kicker:'КРУПНЫЙ ВЫИГРЫШ ×6',amount:'+'+$fmt(v),label:'Слоты Судьбы'}); toast('Крупный выигрыш +'+$fmt(v),'gem'); snd.win(); vib(12); }
         else if(k===4){ winBanner('+'+$fmt(v),'ЗОЛОТАЯ ЛИХОРАДКА ×4',cx,cy-24,'big',v); toast('Золотая лихорадка ×3 на 20с','fire'); snd.jackpot(); }
         else { toast('+'+$fmt(v),'sparkles'); snd.win(); }
       }else{ snd.lose(); }
@@ -6673,12 +7318,14 @@ const A={
       render();
     },950);
   },
-  bet(v){ bet=+v; snd.click(); },
-  /* рулетка: новое казино (красное ×2, чёрное ×2, зеро ×14) */
+  bet(v,which,el){ const w=((el&&el.dataset&&el.dataset.x)||which)==='crash'?'c':'r'; if(w==='c') betCrash=+v; else betRoul=+v; snd.click(); },
+  setDice(v){ dicePick=clamp(+v||1,1,3); snd.click(); vib(4); render(); },
+  setCoin(v){ coinPick=clamp(+v||0,0,2); snd.click(); vib(4); render(); },
+  /* рулетка: красное ×2, чёрное ×2, зеро ×14 */
   roul(pick){
     pick=+pick;
     if(roul&&roul.spinning){ snd.error(); return; }
-    const stake=Math.floor(S.money*bet);
+    const stake=Math.floor(S.money*betRoul);
     if(stake<1){ snd.error(); return toast('Недостаточно средств для ставки','money'); }
     S.money-=stake;
     roul={pick,stake,spinning:true,done:'',num:null,col:null,win:0};
@@ -6690,7 +7337,7 @@ const A={
   crash(){
     if(crash&&crash.done) crash=null;
     if(!crash){
-      const stake=Math.floor(S.money*bet);
+      const stake=Math.floor(S.money*betCrash);
       if(stake<1){ snd.error(); return toast('Недостаточно средств для ставки','money'); }
       S.money-=stake;
       crash={stake,x:1,t:Date.now(),end:Math.min(60,.97/(1-Math.random())),done:0,hist:[[0,1]]};
@@ -6704,6 +7351,70 @@ const A={
     burst(innerWidth/2,innerHeight*.34,16);
     snd.cash(); vib(16);
     checkAch();
+  },
+  /* Кости Судьбы: ставка на «меньше 7» (×2.3), «ровно 7» (×5.8) или «больше 7» (×2.3) */
+  diceBet(pick){
+    pick=+pick||dicePick||1; dicePick=clamp(pick,1,3);
+    if(cdice&&cdice.spinning) return;
+    if(cdice&&!cdice.done){ cdice=null; }
+    const stake=Math.floor(S.money*Math.max(.02,Math.min(.5,betCrash)));
+    if(stake<10){ snd.error(); return toast('Недостаточно средств для ставки','money'); }
+    S.money-=stake;
+    const d1=1+(Math.random()*6|0), d2=1+(Math.random()*6|0), sum=d1+d2;
+    const win=(pick===1&&sum<7)||(pick===2&&sum===7)||(pick===3&&sum>7);
+    cdice={pick,stake,d1,d2,sum,spinning:true,done:'',win:0};
+    snd.spin(); vib(10); musHot(1200);
+    render();
+    const g=profGen;
+    clearTimeout(cdice.tm);
+    cdice.tm=setTimeout(()=>{
+      if(g!==profGen||!cdice) return;
+      cdice.spinning=false;
+      if(win){
+        const k=pick===2?5.8:2.3;
+        const v=Math.floor(stake*k*(1+.25*locB(3,.25))*(1+.06*n('casino'))*(1+.02*L(5)));
+        earn(v,'casino'); S.wins++; drop(.6);
+        cdice.done='+'+$fmt(v); cdice.win=1;
+        toast('Кости Судьбы ×'+k+' · +'+$fmt(v),'dice'); snd.win(); vib(14);
+        burst(innerWidth/2,innerHeight*.34,pick===2?28:14);
+        if(pick===2){ fly('+'+$fmt(v),innerWidth/2,innerHeight*.36,'crit'); snd.jackpot(); cine('coins',{kicker:'РОВНО 7 ×5.8',amount:'+'+$fmt(v),label:'Кости Судьбы'}); }
+      }else{ cdice.done='Сумма '+sum+' · мимо'; snd.lose(); vib(6); }
+      checkAch(); render();
+    },820);
+    render();
+  },
+  /* Монетный дуэль: орёл/решка платят ×1.92, «ребро» — ×18 (шанс 2%) */
+  coinBet(pick){
+    pick=+pick||coinPick||0; coinPick=clamp(pick,0,2);
+    if(ccoin&&ccoin.spinning) return;
+    if(ccoin&&!ccoin.done) ccoin=null;
+    const stake=Math.floor(S.money*Math.max(.02,Math.min(.5,betRoul)));
+    if(stake<10){ snd.error(); return toast('Недостаточно средств для ставки','money'); }
+    S.money-=stake;
+    const r=Math.random();
+    const res=r<.49?0:(r<.98?1:2);
+    ccoin={pick,stake,res,spinning:true,done:'',win:0};
+    snd.spin(); vib(8); musHot(1000);
+    render();
+    const g=profGen;
+    clearTimeout(ccoin.tm);
+    ccoin.tm=setTimeout(()=>{
+      if(g!==profGen||!ccoin) return;
+      ccoin.spinning=false;
+      const win=ccoin.pick===ccoin.res;
+      if(win){
+        const k=ccoin.res===2?18:1.92;
+        const v=Math.floor(stake*k*(1+.25*locB(3,.25))*(1+.06*n('casino'))*(1+.02*L(5)));
+        earn(v,'casino'); S.wins++; drop(.6);
+        ccoin.done='+'+$fmt(v); ccoin.win=1;
+        toast((ccoin.res===2?'РЕБРО! ×18 · ':'Монетный дуэль · ')+'+'+$fmt(v),'coin');
+        if(ccoin.res===2){ snd.jackpot(); vib([12,20,12]); fly('+'+$fmt(v),innerWidth/2,innerHeight*.36,'crit'); cine('coins',{kicker:'РЕБРО ×18',amount:'+'+$fmt(v),label:'Монетный дуэль'}); }
+        else { snd.win(); vib(12); }
+        burst(innerWidth/2,innerHeight*.34,ccoin.res===2?30:12);
+      }else{ ccoin.done=(ccoin.res===0?'Орёл':ccoin.res===1?'Решка':'Ребро')+' · мимо'; snd.lose(); vib(5); }
+      checkAch(); render();
+    },760);
+    render();
   },
 
   /* эпохи */
@@ -6783,7 +7494,7 @@ const A={
     });
     const sm=lgStartMoney(); if(sm>0) S.money=sm;
     if(old.tut===4){ S.tut=5; setTimeout(()=>toast('Обучение завершено: первое перерождение! Ты — Архитектор будущего','crown'),900); }
-    shownMoney=0; combo=0; crash=null; meteor=null; toss=null; shots=[]; lastOut=null; autoAcc=0; autoT=AUTOS.map(()=>0); autoTap=AUTOS.map(()=>0); roul=null; spinning=false; skHold=null; skFx=null; skFinale=null; clearTimeout(skFinaleT); selSk={m:-1,idx:0}; eraFx=null; clearTimeout(eraFxT);
+    shownMoney=0; combo=0; crash=null; meteor=null; toss=null; shots=[]; lastOut=null; autoAcc=0; autoT=AUTOS.map(()=>0); autoTap=AUTOS.map(()=>0); autoAnim=AUTOS.map(()=>0); autoPayQ=AUTOS.map(()=>0); roul=null; cdice=null; ccoin=null; betRoul=.1; betCrash=.1; spinning=false; skHold=null; skFx=null; skFinale=null; clearTimeout(skFinaleT); selSk={m:-1,idx:0}; eraFx=null; clearTimeout(eraFxT);
     profGen=(typeof profGen==='number'?profGen:0)+1; if(S.boss) delete S.boss;
     modal=''; tab='way'; sub='flip'; camReady=false;
     save(); snd.prestige(); vib([20,40,20]);
@@ -6906,6 +7617,14 @@ const A={
     if(k==='fxShake') toast(S.set.fxShake?'Тряска и вспышка на джекпоте включены':'Тряска и вспышка на джекпоте выключены','fire');
     if(k==='autoBiz') toast(S.set.autoBiz?'Автопокупка бизнесов включена':'Автопокупка бизнесов выключена','city');
     if(k==='autoPrestige') toast(S.set.autoPrestige?'Автоперерождение включено: переродится при награде от 15 Элимума':'Автоперерождение выключено','galaxy');
+    if(k==='potato'){ document.body.classList.toggle('potato',!!S.set.potato); toast(S.set.potato?'Эффект картошки включён: модели и анимации упрощены, FPS выше':'Эффект картошки выключен: полные модели и анимации','bolt'); }
+  },
+  setLang(k){
+    const l=LANGS.find(x=>x.k===k); if(!l) return;
+    S.set.lang=l.k; snd.click(); vib(6);
+    if(typeof trInvalidate==='function') trInvalidate();
+    render();
+    toast('Язык игры: '+l.n,'globe');
   },
   fmtSci(v){ S.set.sci=+v; snd.click(); },
   setStyle(i){
@@ -6956,7 +7675,7 @@ function resolveRoul(g){
     const v=Math.floor(r.stake*k*(1+.25*locB(3,.25))*(1+.06*n('casino'))*(1+.02*L(5)));
     earn(v,'casino'); S.wins++; drop(.7); r.done='+'+$fmt(v); r.win=1;
     burst(innerWidth/2,innerHeight*.34,r.pick===2?32:14);
-    if(r.pick===2){ toast('Зеро! Рулетка ×14 · +'+$fmt(v),'slot'); snd.jackpot(); }
+    if(r.pick===2){ toast('Зеро! Рулетка ×14 · +'+$fmt(v),'slot'); snd.jackpot(); cine('coins',{kicker:'ЗЕРО ×14',amount:'+'+$fmt(v),label:'Рулетка Судьбы',red:true}); }
     else { toast('Рулетка: +'+$fmt(v),'roulette'); snd.win(); }
     vib(16);
   }else{
@@ -7063,6 +7782,8 @@ function resolveToss(now){
     const vcls=jack?'jackpot':(t.crit?'crit big':'big');
     const lbl=jack?(t.horror?'КАРТА УЖАСА ×5 · ДЖЕКПОТ':t.crit?'КРИТ ×5 · ДЖЕКПОТ':'ДЖЕКПОТ'):big?(t.crit?'КРИТ ×5':t.rolls>1?'КРУПНЫЙ ВЫИГРЫШ ×'+t.rolls:'КРУПНЫЙ ВЫИГРЫШ'):(t.rolls>1?winTxt+' ×'+t.rolls:winTxt);
     winBanner('+'+$fmt(t.v),lbl,cx,cy-28,vcls,t.v);
+    if(jack) cine('coins',{kicker:t.horror?'КАРТА УЖАСА ×5':t.crit?'КРИТ ×5':'ДЖЕКПОТ',amount:'+'+$fmt(t.v),label:lbl,red:!!(t.horror||t.crit)});
+    else if(big&&Math.random()<.16) cine('coins',{kicker:lbl,amount:'+'+$fmt(t.v),label:winTxt});
   }
   else fly((t.v>0?'+'+$fmt(t.v)+' · ':'')+loseTxt,cx,cy-34,'bad');
   particles(cx,cy,(t.crit||t.horror)?['#F43F5E','#ff9db0','#E5B84B']:['#E5B84B','#F7D97E','#fff'],(t.crit||t.horror)?18:9,(t.crit||t.horror)?1.3:1);
@@ -7075,63 +7796,51 @@ function resolveToss(now){
   }
   checkAch();
 }
-/* Помощники: у каждого типа собственный таймер и своя задержка броска.
-   Бросок оплачивается долей от броска механизма; визуальные снаряды летят
-   к механизму, а при переполнении очереди выплата идёт сразу. */
+/* Помощники (v1.1.5): каждый активный помощник делает ОДИН бросок с анимацией
+   (во время анимации нажимать не может), затем 3–5 секунд «думает». Чем лучше
+   помощник и выше уровень — тем быстрее думает. Выплата идёт в момент
+   завершения анимации и равна выплате за бросок механизма (без инфляции). */
 function autoTick(now,dt){
   if(!autoT||autoT.length!==AUTOS.length) autoT=AUTOS.map(()=>0);
   if(!autoTap||autoTap.length!==AUTOS.length) autoTap=AUTOS.map(()=>0);
-  let fired=0; const tapIds=[];
-  if(autoRate()>0){
-    const haste=autoHaste();
-    for(let i=0;i<AUTOS.length;i++){
-      const lv=S.au[i]|0;
-      if(!lv){ autoT[i]=0; continue; }
-      autoT[i]+=AUTOS[i][2]*lv*haste*dt;
-      if(autoT[i]>3) autoT[i]=3;
-      while(autoT[i]>=1){ autoT[i]-=1; fired++; tapIds.push(i); }
+  if(!autoAnim||autoAnim.length!==AUTOS.length) autoAnim=AUTOS.map(()=>0);
+  if(!autoPayQ||autoPayQ.length!==AUTOS.length) autoPayQ=AUTOS.map(()=>0);
+  let totalPay=0, landedN=0, started=false;
+  for(let i=0;i<AUTOS.length;i++){
+    const lv=S.au[i]|0;
+    if(!lv){ autoT[i]=0; autoAnim[i]=0; continue; }
+    if(autoAnim[i]){
+      if(now>=autoAnim[i]){
+        autoAnim[i]=0; autoTap[i]=now;
+        totalPay+=(autoPayQ[i]||0); autoPayQ[i]=0; landedN++;
+        S.flips++;
+        combo=Math.min(100,combo+1);
+        autoT[i]=autoThink(i);
+      }
+      continue;
+    }
+    if(autoT[i]<=0){
+      const dur=Math.round(clamp(520+(i%4)*60,500,760)*(liteMode?1.15:1));
+      autoAnim[i]=now+dur;
+      autoPayQ[i]=autoPayLv(i)*(Date.now()<S.rain?rainMult():1);
+      autoTap[i]=now; started=true;
+    }else{
+      autoT[i]=Math.max(0,autoT[i]-dt);
     }
   }
-  if(tapIds.length){ for(const i of tapIds) autoTap[i]=now; }
-  let landedSum=0, landedN=0;
-  if(fired>0){
-    const pay=autoPay()*(Date.now()<S.rain?rainMult():1);
-    const baseDur=clamp(delayOf(S.cur)*.55,380,640);
-    let overflow=0;
-    for(let k=0;k<fired;k++){
-      if(shots.length<(liteMode?7:12)){
-        const dur=Math.round(baseDur+Math.random()*120);
-        shots.push({id:++shotSeq,t0:now,land:now+dur,dur,x:Math.random(),y:Math.random(),v:pay});
-      }else overflow++;
-    }
-    if(overflow>0){
-      landedSum+=pay*overflow; landedN+=overflow;
-      S.flips+=overflow;
-      combo=Math.min(100,combo+Math.min(6,overflow));
-    }
-    if(now-lastAutoFly>220&&pay>0){
-      lastAutoFly=now;
-      const r=$('#stage')?.getBoundingClientRect();
-      if(r) fly('+'+$fmt(pay*Math.max(1,fired)),r.left+r.width/2+rand(-40,40),r.top+r.height*.5,'mini');
-    }
-  }
-  for(let i=shots.length-1;i>=0;i--){
-    const s=shots[i];
-    if(now>=s.land){
-      shots.splice(i,1);
-      landedSum+=s.v||0; landedN++;
-      S.flips++;
-      combo=Math.min(100,combo+1);
-    }
+  if(started&&now-lastAutoFly>260){
+    lastAutoFly=now;
+    const r=$('#stage')?.getBoundingClientRect();
+    if(r) fly('помощник бросает…',r.left+r.width/2+rand(-30,30),r.top+r.height*.42,'mini');
   }
   if(landedN>0){
-    if(landedSum>0) earn(landedSum,'auto');
-    if(now-lastAutoSnd>150){ lastAutoSnd=now; snd.coin(); }
-    for(let k=0;k<Math.min(landedN,4);k++) if(Math.random()<.22) drop(.08);
-    if(now-lastAutoFly>300){
+    if(totalPay>0) earn(totalPay,'auto');
+    if(now-lastAutoSnd>160){ lastAutoSnd=now; snd.coin(); }
+    for(let k=0;k<Math.min(landedN,3);k++) if(Math.random()<.22) drop(.08);
+    if(now-lastAutoFly>320){
       lastAutoFly=now;
       const r=$('#stage')?.getBoundingClientRect();
-      if(r&&landedSum>0) fly('+'+$fmt(landedSum),r.left+r.width/2+rand(-32,32),r.top+r.height*.55,'mini');
+      if(r&&totalPay>0) fly('+'+$fmt(totalPay),r.left+r.width/2+rand(-32,32),r.top+r.height*.55,'mini');
     }
   }
 }
@@ -7169,7 +7878,7 @@ function autoBizTick(now){
    9. ОБЩИЕ UI-ХЕЛПЕРЫ
    ============================================================ */
 const btn=(a,i,label,cls='',off=false)=>`<button class="btn ${cls}" data-a="${a}" data-i="${i}" ${off?'disabled':''}>${label}</button>`;
-const seg=(list,cur,a)=>`<div class="seg">${list.map(([k,t])=>`<button data-a="${a}" data-i="${k}" class="${String(cur)===String(k)?'on':''}">${t}</button>`).join('')}</div>`;
+const seg=(list,cur,a,extra='')=>`<div class="seg">${list.map(([k,t])=>`<button data-a="${a}" data-i="${k}" ${extra} class="${String(cur)===String(k)?'on':''}">${t}</button>`).join('')}</div>`;
 const bar=(p,cls='')=>`<div class="bar ${cls}"><i style="width:${clamp(p,0,100)}%"></i></div>`;
 const tile=(k,cls='')=>`<div class="tile ${cls}">${k&&k[0]==='<'?k:ico(EMO[k]||k)}</div>`;
 const stripTxt=t=>String(t).replace(/<[^>]+>/g,'');
@@ -7267,7 +7976,7 @@ function dailyCard(compact=false){
 function autoCard(a,i){
   const era=(i>>1)+1, locked=!autoUnlocked(i), lv=S.au[i]||0, cost=autoCost(i), can=S.money>=cost;
   const fresh=justBought['auto'+i]&&Date.now()-justBought['auto'+i]<850;
-  const delay=autoDelay(i), rate=autoTypeRate(i), pay=autoPay()*(Date.now()<S.rain?10:1);
+  const delay=autoDelay(i), rate=autoTypeRate(i), pay=autoPayLv(i)*(Date.now()<S.rain?rainMult():1);
   const hcols=['gold','cyan','vio','blue','em','orange','red','indigo'];
   const hc=hcols[i%hcols.length];
   if(locked){
@@ -7276,19 +7985,19 @@ function autoCard(a,i){
         <div class="tile auto-tile">${ico('lock','slate')}</div>
         <div class="grow">
           <div class="card-t">${a[0]}</div>
-          <div class="card-s">Откроется в эпохе ${era} (сейчас ${S.era+1}) · ${a[2].toFixed(2)} броска/с</div>
+          <div class="card-s">Откроется в эпохе ${era} (сейчас ${S.era+1}) · бросок с анимацией и пауза 3–5 с</div>
         </div>
         <span class="chip">${ico('lock','slate')} эпоха ${era}</span>
       </div>
     </div>`;
   }
-  const tapping=lv>0&&Date.now()-(autoTap[i]||0)<480;
+  const tapping=lv>0&&((autoAnim[i]||0)>Date.now()||Date.now()-(autoTap[i]||0)<420);
   return `<div class="card tight auto-card ${fresh?'bought':''} ${lv?'active':''} ${tapping?'tapping':''}" style="--hc:${(SK_PAL&&SK_PAL[hc])||'#E5B84B'}">
     <div class="card-h">
       <div class="tile auto-tile"><span class="auto-ring"></span>${ico(a[3],lv?hc:'slate')}<i class="tap-arm"></i></div>
       <div class="grow">
-        <div class="card-t">${a[0]} ${lv?`<span class="lvl">×${lv}</span>`:''}${lv?`<span class="chip mini-chip auto-rate-chip">${fmt(rate)}/с</span>`:''}${tapping?'<span class="chip em mini-chip tap-chip">нажимает</span>':''}</div>
-        <div class="card-s">${lv?a[4]:`Бросок каждые ${fmtDelay(delay)} · ${a[4]}`}</div>
+        <div class="card-t">${a[0]} ${lv?`<span class="lvl">×${lv}</span>`:''}${lv?`<span class="chip mini-chip auto-rate-chip">${fmt(rate)}/с</span>`:''}${tapping?'<span class="chip em mini-chip tap-chip">бросает</span>':''}</div>
+        <div class="card-s">${lv?`Бросок с анимацией · пауза ${fmtDelay(autoThink(i))}`:`Один бросок с анимацией, затем пауза 3–5 с · ${a[4]}`}</div>
         ${lv?`<div class="auto-stats"><span>${ico('clock','cyan')} ${fmtDelay(delay)}</span><span>${ico('bolt','gold')} ${fmt(rate)}/с</span><span>${ico('money','em')} ${$fmt(pay)}/бросок</span></div>`:''}
       </div>
       ${btn('auto',i,(lv?'':ico('plus','gold')+' ')+$fmt(cost),'btn-gold btn-sm auto-buy',!can)}
@@ -7552,7 +8261,7 @@ function luckParts(){
   const pct=v=>Math.round(v*1000)/10;
   const parts=[
     ['База',.5,'coin','gold'],
-    ['Узлы «Орёл»',.08*nl(PREF[S.cur]+'heads'),'eagle','gold'],
+    ['Узлы «Орёл»',.04*nl(PREF[S.cur]+'heads'),'eagle','gold'],
     ['Древо · луч Удачи',skPct('luck',S.cur),'rayLuck','em'],
     ['Артефакты',art('luck'),'gem','vio'],
     ['Законы V и IX',.05*L(5)+.04*L(9),'book','blue'],
@@ -7592,7 +8301,7 @@ function viewFlip(){
       <span class="trip-link-go">${ico('play','gold')}</span>
     </button>
   </div>
-  <div class="helper-line"><span class="chip helper-live ${ar>0?'em':''}">${ico('cycle',ar>0?'em':'slate')} Помощники: <b>${fmt(ar)}/с</b> · ${$fmt(autoPay()*(Date.now()<S.rain?rainMult():1))} за бросок · ${ar>0?'у каждого своя задержка':'пока никого'}</span><span class="chip">${ico(m.ico,m.pal)} ${m.hint}</span></div>
+  <div class="helper-line"><span class="chip helper-live ${ar>0?'em':''}">${ico('cycle',ar>0?'em':'slate')} Помощники: <b>${fmt(ar)}/с</b> · один бросок с анимацией, затем пауза 3–5 с${ar>0?' · чем лучше помощник, тем быстрее думает':''}</span><span class="chip">${ico(m.ico,m.pal)} ${m.hint}</span></div>
   ${mechUpCard(mi)}
   <div class="passive-line">
     <span class="chip ${ib.total>0?'gold':''}">${ico('money',ib.total>0?'gold':'slate')} Пассивно: <b>${$fmt(ib.total)}/с</b></span>
@@ -7988,11 +8697,18 @@ function viewCasino(){
   const x=crash?crash.x:1;
   const active=!!crash&&!crash.done;
   const done=crash?crash.done:0;
-  const stake=Math.floor(S.money*bet);
+  const stakeRoul=Math.floor(S.money*betRoul), stakeCrash=Math.floor(S.money*betCrash);
+  const coinStake=Math.floor(S.money*Math.max(.02,Math.min(.5,betRoul)));
   const cashVal=crash?crash.stake*crash.x*(1+.25*locB(3,.25))*(1+.06*n('casino'))*(1+.02*L(5)):0;
   const feverLeft=Math.max(0,(S.fever-Date.now())/1000);
   const rsp=!!roul&&roul.spinning, rdone=!!roul&&!roul.spinning&&!!roul.done;
   const pickLbl=roul?(roul.pick===0?'Красное':roul.pick===1?'Чёрное':'Зеро'):'';
+  const dsp=!!cdice&&cdice.spinning, ddone=!!cdice&&!cdice.spinning&&!!cdice.done;
+  const csp=!!ccoin&&ccoin.spinning, cdone=!!ccoin&&!ccoin.spinning&&!!ccoin.done;
+  const DP={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+  const die=v=>`<span class="die ${dsp?'roll':''}">${[0,1,2,3,4,5,6,7,8].map(k=>`<i class="${(DP[v]||[]).includes(k)?'on':''}"></i>`).join('')}</span>`;
+  const d1=cdice?cdice.d1:3, d2=cdice?cdice.d2:4;
+  const diceStake=Math.floor(S.money*Math.max(.02,Math.min(.5,betCrash)));
   return `<div class="cabinet">
     <div class="card-h"><div class="grow"><div class="card-t">Слоты Судьбы</div><div class="card-s">Три в ряд — лихорадка. Три семёрки — джекпот.</div></div><span class="chip red">${ico('slot','red')}</span></div>
     <div class="slots">${reels.map(r=>reelHTML(r,spinning)).join('')}</div>
@@ -8005,11 +8721,11 @@ function viewCasino(){
       ${roulWheelHTML()}
       <div class="roul-side">
         <div class="roul-info ${rdone?(roul.win?'win':'lose'):''}">
-          <small>${roul?'Ставка: '+$fmt(roul.stake):'Ставка: '+$fmt(stake)}</small>
+          <small>${roul?'Ставка: '+$fmt(roul.stake):'Ставка: '+$fmt(stakeRoul)}</small>
           <b>${rsp?'Крутится…':rdone?(roul.win?'ВЫИГРЫШ '+roul.done:roul.done):'Выбери сектор'}</b>
           <span>${roul&&roul.num!=null?`Выпало ${roul.num} · ${roul.col===0?'зеро':roul.col===1?'красное':'чёрное'}`:'37 секторов · шанс зеро 1/37'}</span>
         </div>
-        ${seg([[.05,'5%'],[.1,'10%'],[.25,'25%']],bet,'bet')}
+        ${seg([[.05,'5%'],[.1,'10%'],[.25,'25%']],betRoul,'bet','data-x="roul"')}
       </div>
     </div>
     <div class="roul-bets">
@@ -8025,9 +8741,47 @@ function viewCasino(){
       <div class="crash-tag">${active?'Текущий множитель':'Результат'}</div>
       ${crashGraph()}
     </div>
-    ${seg([[.1,'10%'],[.25,'25%'],[.5,'50%']],bet,'bet')}
-    <div class="bar-row" style="margin-top:-4px"><small>Ставка: ${$fmt(stake)}</small><small>${active?'Забрать: '+$fmt(cashVal):''}</small></div>
-    ${btn('crash',0,active?'ЗАБРАТЬ '+$fmt(cashVal):done?'Ещё раз':'Поставить '+$fmt(stake),active?'btn-gold btn-wide':'btn-vio btn-wide',!active&&!done&&stake<1)}
+    ${seg([[.1,'10%'],[.25,'25%'],[.5,'50%']],betCrash,'bet','data-x="crash"')}
+    <div class="bar-row" style="margin-top:-4px"><small>Ставка: ${$fmt(stakeCrash)}</small><small>${active?'Забрать: '+$fmt(cashVal):''}</small></div>
+    ${btn('crash',0,active?'ЗАБРАТЬ '+$fmt(cashVal):done?'Ещё раз':'Поставить '+$fmt(stakeCrash),active?'btn-gold btn-wide':'btn-vio btn-wide',!active&&!done&&stakeCrash<1)}
+  </div>
+  <div class="cabinet dice-cab" style="margin-top:10px">
+    <div class="card-h"><div class="grow"><div class="card-t">Кости Судьбы</div><div class="card-s">${dsp?'Кости катятся по столу…':ddone?(cdice.win?'Сумма '+cdice.sum+' · выигрыш '+cdice.done:'Сумма '+cdice.sum+' · мимо'):'Меньше 7 или больше 7 — ×2.3. Ровно 7 — ×5.8.'}</div></div><span class="chip cyan">${ico('dice','cyan')}</span></div>
+    <div class="dice-table">
+      <div class="dice-tray">${die(d1)}${die(d2)}</div>
+      <div class="dice-sum ${ddone?(cdice.win?'win':'lose'):''}">${cdice?cdice.sum:'?'}<small>сумма</small></div>
+    </div>
+    ${seg([[.05,'5%'],[.1,'10%'],[.25,'25%']],betCrash,'bet','data-x="crash"')}
+    <div class="dice-bets">
+      <button class="roul-bet low ${dicePick===1?'on':''}" data-a="setDice" data-i="1" ${dsp?'disabled':''}><b>Меньше 7</b><small>×2.3</small></button>
+      <button class="roul-bet seven ${dicePick===2?'on':''}" data-a="setDice" data-i="2" ${dsp?'disabled':''}><b>Ровно 7</b><small>×5.8</small></button>
+      <button class="roul-bet high ${dicePick===3?'on':''}" data-a="setDice" data-i="3" ${dsp?'disabled':''}><b>Больше 7</b><small>×2.3</small></button>
+    </div>
+    <div class="bar-row" style="margin-top:8px"><small>Ставка: ${$fmt(diceStake)}</small><small>${dsp?'…':ddone?(cdice.win?cdice.done:'мимо'):'выбери исход'}</small></div>
+    ${btn('diceBet',dicePick,dsp?'Кости катятся…':ddone?'Бросить ещё':'Бросить кости · '+$fmt(diceStake),'btn-gold btn-wide',dsp||diceStake<10)}
+  </div>
+  <div class="cabinet coin-cab" style="margin-top:10px">
+    <div class="card-h"><div class="grow"><div class="card-t">Монетный дуэль</div><div class="card-s">${csp?'Монета в воздухе…':cdone?`${ccoin.res===0?'Орёл':ccoin.res===1?'Решка':'Ребро'} · ${ccoin.done}`:'Орёл или решка — ×1.92. Ребро — ×18, шанс 2%.'}</div></div><span class="chip gold">${ico('coin','gold')}</span></div>
+    <div class="coin-duel">
+      <div class="coin3d ${csp?'spin':''} ${cdone?(ccoin.win?'win':'lose'):''} ${!csp&&ccoin?(ccoin.res===2?'edge':ccoin.res===1?'show-tail':'show-head'):''}">
+        <span class="cf head">${ico('crown','gold')}<b>ОРЁЛ</b></span>
+        <span class="cf tail">${ico('star','gold')}<b>РЕШКА</b></span>
+      </div>
+      <div class="coin-side">
+        <div class="roul-info ${cdone?(ccoin.win?'win':'lose'):''}">
+          <small>Ставка: ${ccoin?$fmt(ccoin.stake):$fmt(coinStake)}</small>
+          <b>${csp?'Подбрасываем…':cdone?(ccoin.win?'ВЫИГРЫШ '+ccoin.done:ccoin.done):'Выбери сторону'}</b>
+          <span>${ccoin&&!csp?`Выпало: ${ccoin.res===0?'орёл':ccoin.res===1?'решка':'ребро'}`:'Шанс ребра 2% · выплата ×18'}</span>
+        </div>
+        ${seg([[.05,'5%'],[.1,'10%'],[.25,'25%']],clamp(betRoul,.02,.5),'bet','data-x="roul"')}
+      </div>
+    </div>
+    <div class="coin-bets">
+      <button class="roul-bet coin-h ${coinPick===0?'on':''}" data-a="setCoin" data-i="0" ${csp?'disabled':''}>${ico('crown','gold')}<b>Орёл</b><small>×1.92</small></button>
+      <button class="roul-bet coin-t ${coinPick===1?'on':''}" data-a="setCoin" data-i="1" ${csp?'disabled':''}>${ico('star','gold')}<b>Решка</b><small>×1.92</small></button>
+      <button class="roul-bet coin-e ${coinPick===2?'on':''}" data-a="setCoin" data-i="2" ${csp?'disabled':''}>${ico('gem','vio')}<b>Ребро</b><small>×18</small></button>
+    </div>
+    ${btn('coinBet',coinPick,csp?'Монета в воздухе…':cdone?'Подбросить ещё':'Подбросить · '+$fmt(coinStake),'btn-gold btn-wide',csp||coinStake<10)}
   </div>
   ${feverLeft>0?`<div class="card tight glow-gold" style="margin-top:10px"><div class="card-h">${tile('fire','gold')}<div class="grow"><div class="card-t">Золотая лихорадка</div><div class="card-s">Все выплаты ×3</div></div><b class="gold-t">${fmtTime(feverLeft)}</b></div>${bar(feverLeft/20*100,'gold')}</div>`:''}`;
 }
@@ -8655,12 +9409,15 @@ function invFilterCount(k){
 function invHTML(){
   const f=invFilter||'all';
   const curF=INV_FILTERS.find(x=>x[0]===f)||INV_FILTERS[0];
-  const list=ITEMS.filter(it=>f==='all'?true:f==='bp'?false:it[4]===f);
+  /* Порядок по возрастанию: сначала обычный хлам, затем редкость и ценность */
+  const sortInv=(a,b)=>(a[3]-b[3])||(a[5]-b[5])||a[1].localeCompare(b[1],'ru');
+  const list=ITEMS.filter(it=>f==='all'?true:f==='bp'?false:it[4]===f).slice().sort(sortInv);
   const bpList=BP_ARTS.map(id=>({id,ok:!!S.bp[id],a:ART_BY(id)}));
   const totalOwned=ITEMS.reduce((s,it)=>s+invN(it[0]),0);
   const tal=talOf();
+  const sellVal=ITEMS.reduce((s,it)=>s+(it[4]==='talisman'?0:invN(it[0])*sellPrice(it)),0);
   return `<h2>Инвентарь <span class="chip gold">${ico('tag','gold')} ${fmt(totalOwned)} предметов</span></h2>
-  <div class="card tight inv-card">
+  <div class="card tight inv-card ${sellMode?'selling':''}">
     <div class="inv-toolbar">
       <button class="inv-filter-btn ${invMenuOpen?'open':''}" data-a="invMenu" aria-expanded="${invMenuOpen}" aria-label="Фильтр инвентаря">
         <span class="inv-fbtn-ico">${ico('sliders','gold')}</span>
@@ -8668,8 +9425,10 @@ function invHTML(){
         <span class="inv-fbtn-n">${fmt(invFilterCount(f))}</span>
         <span class="inv-fbtn-caret">${ico('down',invMenuOpen?'gold':'slate')}</span>
       </button>
+      <button class="inv-sell-toggle ${sellMode?'on':''}" data-a="sellToggle" data-i="${sellMode?'0':'1'}" aria-pressed="${sellMode}">${ico('money',sellMode?'gold':'slate')} ${sellMode?'Продажа вкл':'Продать'}</button>
       ${f!=='all'?`<button class="inv-reset" data-a="invFilter" data-i="all" aria-label="Сбросить фильтр">${ico('close','slate')}</button>`:''}
     </div>
+    ${sellMode?`<div class="inv-sell-bar"><span>${ico('tag','gold')} Нажми на предмет, чтобы продать. Талисманы не продаются.</span>${btn('sellAll',0,'Продать всё лишнее · '+$fmt(sellVal),'btn-red btn-sm',sellVal<1)}</div>`:''}
     ${invMenuOpen?`<div class="inv-fmenu" role="menu">
       ${INV_FILTERS.map(([k,n,i])=>`<button class="inv-fopt ${f===k?'on':''}" data-a="invFilter" data-i="${k}" role="menuitemradio" aria-checked="${f===k}">
         <span class="inv-fopt-ico">${ico(i,f===k?'gold':'slate')}</span>
@@ -8686,15 +9445,17 @@ function invHTML(){
         </div>`).join('')}</div>`
       : (list.length?`<div class="inv-grid">${list.map(it=>{
           const n=invN(it[0]), on=n>0, act=on?invItemAction(it[0]):'', kind=it[4], isTal=kind==='talisman';
-          const canAct=on&&!!act&&!((kind==='junk'||kind==='mat')&&S.altar.length>=ALTAR_N);
+          const sp=sellPrice(it), canSell=sellMode&&on&&!isTal&&S.tal!==it[0];
+          const canAct=sellMode?(canSell||(isTal&&on&&S.tal===it[0])):(on&&!!act&&!((kind==='junk'||kind==='mat')&&S.altar.length>=ALTAR_N));
           const equipped=isTal&&S.tal===it[0];
-          const actName=kind==='food'?'feed':isTal?'talEq':'altarAdd';
-          return `<button class="inv-item r${it[3]} ${on?'on':'off'} ${canAct?'act':''} ${equipped?'equip':''}" style="--rc:${RC[it[3]]}" ${canAct?`data-a="${actName}" data-i="${it[0]}"`:'disabled'} title="${it[6]}${isTal?` · +${Math.round(TAL_BONUS[it[3]]*100)}% к выплатам, +${Math.round(TAL_LUCK[it[3]]*100)}% к удаче`:''}">
+          const actName=sellMode?(isTal?'talEq':'sell'):(kind==='food'?'feed':isTal?'talEq':'altarAdd');
+          const actLbl=sellMode?(isTal?(equipped?'Снять':'Надеть'):'Продать '+$fmt(sp)):act;
+          return `<button class="inv-item r${it[3]} ${on?'on':'off'} ${canAct?'act':''} ${equipped?'equip':''} ${sellMode&&!isTal?'sell':''}" style="--rc:${RC[it[3]]}" ${canAct?`data-a="${actName}" data-i="${it[0]}"`:'disabled'} title="${it[6]}${isTal?` · +${Math.round(TAL_BONUS[it[3]]*100)}% к выплатам, +${Math.round(TAL_LUCK[it[3]]*100)}% к удаче`:` · продажа ${$fmt(sp)}`}">
             <div class="inv-ico">${ico(it[2],RPAL[it[3]])}</div>
             ${equipped?'<span class="inv-equip">НАДЕТ</span>':''}
             <b>${it[1]}</b><small>${RAR[it[3]]} · ${ITEM_KIND[kind]||kind}${isTal?` · +${Math.round(TAL_BONUS[it[3]]*100)}%`:''}</small>
             <span class="inv-n">×${fmt(n)}</span>
-            ${on?`<em class="inv-act ${equipped?'on':''}">${act||'—'}</em>`:`<em class="inv-act dim">пусто</em>`}
+            ${on?`<em class="inv-act ${equipped?'on':''}">${actLbl||'—'}</em>`:`<em class="inv-act dim">пусто</em>`}
           </button>`;
         }).join('')}</div>`:`<div class="inv-empty">${ico('tag','slate')} В этой категории пока пусто</div>`)}
   </div>`;
@@ -8782,7 +9543,17 @@ function viewCraft(){
     <div class="merge-list">${mergeList()}</div>
   </details>
   <h2>Питомцы <span class="chip vio">${petsOwned}/${PETS.length}</span></h2>
-  <div class="pet-grid">${PETS.map(p=>petCard(p)).join('')}</div>
+  ${(()=>{
+    const F=[['all','Все','paw'],['owned','Есть','check'],['luck','Удача','clover'],['click','Клик','bolt'],['idle','Бизнес','city'],['auto','Помощники','hIntern'],['drop','Находки','sparkles'],['boss','Боссы','sword'],['hatch','Инкубация','egg'],['crit','Крит','fire'],['combo','Комбо','rayCombo']];
+    const cur=F.some(x=>x[0]===petFilter)?petFilter:'all';
+    const match=p=>cur==='all'?true:cur==='owned'?(S.pets[p[0]]||0)>0:p[4]===cur;
+    const cnt=k=>PETS.filter(p=>k==='all'?true:k==='owned'?(S.pets[p[0]]||0)>0:p[4]===k).length;
+    const list=PETS.filter(match);
+    return `<div class="pet-layout">
+      <div class="pet-side" role="tablist" aria-label="Фильтр питомцев">${F.map(([k,n,i])=>`<button class="pet-fbtn ${cur===k?'on':''}" data-a="petFilter" data-i="${k}" role="tab" aria-selected="${cur===k}">${ico(i,cur===k?'gold':'slate')}<b>${n}</b><small>${cnt(k)}</small></button>`).join('')}</div>
+      <div class="pet-grid">${list.length?list.map(p=>petCard(p)).join(''):'<div class="inv-empty">'+ico('paw','slate')+' В этом фильтре питомцев нет</div>'}</div>
+    </div>`;
+  })()}
   ${invHTML()}
   <div class="card tight" style="text-align:center;margin-top:10px"><div class="card-s">Материалы, корм и чертежи падают с бросков, бизнеса, казино и экспедиций. «Кибер-Марс» ускоряет добычу ×1.5, Закон Звёздной Кузни — силу артефактов.</div></div>`;
 }
@@ -9036,6 +9807,7 @@ function viewWay(){
       </div>
       <div class="era-dot" style="width:40px;height:40px;flex:0 0 40px;border-color:rgba(229,184,75,.4)">${ico(em.ico,em.pal)}</div>
     </div>
+    ${ready?`<div class="stab-ready-banner" aria-hidden="true"><span class="srb-glow"></span><span class="srb-rays"><i></i><i></i><i></i><i></i></span><span class="srb-ico">${ico('sparkles','gold')}</span><b>${S.era<ERAS.length-1?'ВСЁ ГОТОВО — ЭПОХА МОЖЕТ БЫТЬ СТАБИЛИЗИРОВАНА':'ВСЕ ЭПОХИ ПРОЙДЕНЫ'}</b><span class="srb-sparks"><i></i><i></i><i></i><i></i><i></i><i></i></span></div>`:''}
     <div class="tasks">
       ${t.map(([txt,ok,extra],ti)=>`<div class="task ${ok?'done':''}" style="--i:${ti}"><div class="check">${ico('check','em')}</div><div class="grow"><span>${txt}</span>${extra?`<small>${extra}</small>`:''}</div></div>`).join('')}
     </div>
@@ -9049,7 +9821,14 @@ function viewWay(){
     <div class="reality-ico">${ico('galaxy','vio')}</div>
     <small>МНОЖИТЕЛЬ РЕАЛЬНОСТИ</small>
     <h2>×${prestigeMult().toFixed(2)}</h2>
-    <p>Схлопывай линии времени ради Элимума. Множитель растёт мягко: каждое удвоение накопленного Элимума добавляет +0.35× (×2 при 1 Элимуме, ×3.5 при 15, ×4.5 при 1000), а каждые 100 перерождений дают мега-бонус +10% к выплатам и +2% к шансу. Переродиться можно с эпохи «Кости». Каждое перерождение даёт +1 уровень выбранному наследию. Артефакты, законы, инвентарь, Мастерская, Алтарь, питомцы, инкубаторы, чертежи, уровни способностей и буст дня сохраняются.</p>
+    <p class="reality-lead">Перерождение сбрасывает забег, но даёт <b>Элимум</b> — постоянный множитель выплат.</p>
+    <ul class="reality-steps">
+      <li><b>Когда:</b> с эпохи «Кости» — перерождение доступно уже там.</li>
+      <li><b>Награда:</b> Элимум и +1 уровень выбранному наследию.</li>
+      <li><b>Множитель:</b> +0.35× за каждое удвоение Элимума (×2 при 1, ×3.5 при 15, ×4.5 при 1000).</li>
+      <li><b>Каждое 100-е</b> перерождение — мега: +10% к выплатам и +2% к шансу.</li>
+      <li><b>Останется:</b> артефакты, законы, Элимум, наследие, питомцы, инвентарь, Мастерская и способности.</li>
+    </ul>
     <div class="reality-chips">
       <span class="chip vio">${ico('diamond','vio')} Элимум: ${fmt(S.elim)}</span>
       <span class="chip">${ico('galaxy','slate')} Накоплено: ${fmt(S.got)}</span>
@@ -9073,7 +9852,7 @@ function viewWay(){
           : `<span class="auto-note">${ico('lock','slate')} Автоперерождение откроется в эпохе «Кристалл» (8-я) или после 5 перерождений.</span>`}
       </div>
       <div class="legacy-block">
-        <div class="legacy-head">${ico('crown','gold')}<b>Наследие</b><small>каждое перерождение — +1 уровень выбранному</small></div>
+        <div class="legacy-head">${ico('crown','gold')}<b>Наследие</b><small>выбери в окне перерождения: +1 уровень</small></div>
         <div class="legacy-list">${LEGACIES.map((l,i)=>{
           const lv=lgLv(i), maxed=lv>=l.max;
           return `<div class="legacy-row ${i===curLp?'chosen':''} ${maxed?'maxed':''}" style="--i:${i}">
@@ -9085,25 +9864,25 @@ function viewWay(){
             </div>
           </div>`;
         }).join('')}</div>
-        <div class="tiny muted legacy-note">${ico('crown','gold')} Следующее перерождение усилит «${LEGACIES[curLp].n}»${lgLv(curLp)>=LEGACY_MAX?' (уже максимум — выбери другое в окне подтверждения)':''}. Наследие можно менять перед каждым перерождением.</div>
+        <div class="tiny muted legacy-note">${ico('crown','gold')} Следующее перерождение усилит «${LEGACIES[curLp].n}»${lgLv(curLp)>=LEGACY_MAX?' (уже максимум — выбери другое)':''}. Наследие меняется перед каждым перерождением.</div>
       </div>`;
     })()}
-    <div class="tiny muted" style="margin-top:7px">${canPrestige()?(S.era<ERAS.length-1?`Раннее перерождение (эпоха ${S.era+1}/${ERAS.length}): награда меньше, чем за полный путь, но Элимум, множитель и уровень наследия останутся навсегда.`:'Все эпохи пройдены — полное перерождение. Артефакты, законы, инвентарь, Мастерская, питомцы и способности сохранятся.'):`Перерождение откроется, когда дойдёшь до эпохи «Кости» (сейчас «${ERAS[S.era][0]}»). Стабилизируй «Монету» на вкладке «Млечный», выполнив её задания.`}</div>
+    <div class="reality-hint">${canPrestige()?(S.era<ERAS.length-1?`${ico('clock','gold')} Раннее перерождение на эпохе ${S.era+1}/${ERAS.length}: награда меньше, но Элимум, множитель и наследие останутся навсегда.`:`${ico('check','em')} Все эпохи пройдены — доступно полное перерождение.`):`${ico('lock','slate')} Перерождение откроется на эпохе «Кости» (сейчас «${ERAS[S.era][0]}»).`}</div>
   </div>
-  <div class="card luck-guide">
-    <div class="card-h">${tile('clover','em')}<div class="grow"><div class="card-t">Как поднять шанс выигрыша и Элимум для перерождения</div><div class="card-s">У перерождения нет шанса — оно гарантировано с эпохи «Кости». А вот шанс выигрыша механизма ускоряет заработок, нужен для задания «Шанс выигрыша выше 100%» и напрямую растит Элимум за забег.</div></div></div>
+  <details class="fold-card luck-guide">
+    <summary>${ico('clover','em')} Из чего складывается шанс выигрыша <span class="chip em mini-chip">${Math.round(chance()*100)}%</span></summary>
     <div class="luck-grid">${luckParts().map(([n,v,i,p])=>`<span class="luck-part ${v<0?'neg':''}">${ico(i,p)}<b>${n}</b><em>${v>0?'+':''}${Math.round(v*1000)/10}%</em></span>`).join('')}</div>
-  </div>
+  </details>
   <div class="codex-head"><h2>Кодекс Элимума</h2><span class="codex-pill">${fmt(S.elim)} ${ico('diamond','gold')}</span></div>
   <div class="card tight" style="margin-bottom:10px"><div class="card-s">Вечные законы действуют во всех реальностях. Каждый уровень усиливает эффект навсегда, но цена растёт от уровня, числа перерождений и накопленного Элимума (сейчас ×${lawCostMult().toFixed(2)}). Законы VII–IX запечатаны и открываются только ключами волшебника.</div></div>
   ${LAWS.map((l,i)=>lawCard(i)).join('')}
   <details class="fold-card way-fold">
     <summary>${ico('galaxy','vio')} Как связаны Путь, Мастерская и перерождение <span class="chip vio mini-chip">гайд</span></summary>
     <div class="way-guide">
-      <div class="way-step"><span class="ws-ico">${ico('route','gold')}</span><div><b>1. Экспедиция и находки</b><small>Кнопка «Экспедиция» — под кнопкой броска на вкладке «Игра». На карте выбери один из 6 маршрутов и жми «Искать». В пути ищут корм, материалы, чертежи, инкубаторы и пропуск волшебника. Боссы дают редкую добычу.</small></div></div>
-      <div class="way-step"><span class="ws-ico">${ico('hammer','gold')}</span><div><b>2. Мастерская и Созвездие</b><small>Чертежи открывают артефакты и синтез, мусор и материалы плавятся в талисманы. В «Созвездии» 4 слота: Кольцо, Амулет, Ожерелье, Реликвия. Впервые созданный артефакт надевается сам и заменяет вещь в своём слоте — бонусы дают только надетые артефакты. Талисманы надеваются из инвентаря и дают постоянный бонус к выплатам и удаче.</small></div></div>
-      <div class="way-step"><span class="ws-ico">${ico('tree','em')}</span><div><b>3. «Будущее»</b><small>В ветке каждого механизма 41 узел: Ядро в центре + 10 лучей × 4 кольца. Сначала купи Ядро за деньги — оно открывает лучи и даёт +15% к выплатам. Дальше качай лучи: «Удача» растит шанс выигрыша, «Доход» — выплаты, «Помощники» — темп, «Бизнес» — доход бизнесов, «Элимум» — награду за перерождение. Кольцо 2–4 луча открывается после узла на предыдущем кольце.</small></div></div>
-      <div class="way-step"><span class="ws-ico">${ico('nova','red')}</span><div><b>4. Раннее и полное перерождение</b><small>Дойди до эпохи «Кости» — с неё уже доступно раннее перерождение. Чем дальше эпоха и больше заработок за забег, тем больше Элимум. Множитель реальности растёт от накопленного Элимума логарифмически: +0.35× за каждое удвоение (×2 при 1, ×3.5 при 15, ×4.5 при 1000). Перед перерождением выбери наследие — оно получит +1 уровень: «Удача рода» (+1% к шансу), «Эхо Элимума» (+5% к Элимуму) или «Тёплый старт» (капитал после сброса). Каждое 100-е перерождение — мега: +10% к выплатам и +2% к удаче. Сбрасываются деньги, бизнесы, помощники и «Будущее»; артефакты, законы, наследие, инвентарь, Мастерская, Алтарь, питомцы и чертежи остаются.</small></div></div>
+      <div class="way-step"><span class="ws-ico">${ico('route','gold')}</span><div><b>1. Экспедиция</b><small>Кнопка под броском на вкладке «Игра». Выбери маршрут и жми «Искать» — в пути падают корм, материалы, чертежи, инкубаторы и пропуск волшебника.</small></div></div>
+      <div class="way-step"><span class="ws-ico">${ico('hammer','gold')}</span><div><b>2. Мастерская и Созвездие</b><small>Чертежи открывают артефакты, мусор плавится в талисманы. Надетые артефакты и талисманы дают постоянные бонусы.</small></div></div>
+      <div class="way-step"><span class="ws-ico">${ico('tree','em')}</span><div><b>3. «Будущее»</b><small>41 узел на механизм: Ядро в центре + 10 лучей × 4 кольца. Сначала купи Ядро (+15% к выплатам), затем качай лучи: «Удача», «Доход», «Помощники», «Бизнес», «Элимум» и другие.</small></div></div>
+      <div class="way-step"><span class="ws-ico">${ico('nova','red')}</span><div><b>4. Перерождение</b><small>Доступно с эпохи «Кости». Сбрасывает деньги, бизнесы, помощников и «Будущее». Оставляет артефакты, законы, наследие, питомцев, инвентарь и Мастерскую. Даёт Элимум, множитель и +1 уровень наследию.</small></div></div>
     </div>
   </details>
   ${wizardHTML()}`;
@@ -9170,7 +9949,7 @@ function viewBook(){
   }).join('')}
   <h2>Коллекция артефактов</h2>
   <div class="coll-grid">
-    ${ARTS.map((a,i)=>`<div class="coll ${S.art[a[0]]?'on':''}" style="--i:${Math.min(i,10)}">
+    ${ARTS.slice().sort((a,b)=>(a[3]-b[3])||(a[2]-b[2])||a[1].localeCompare(b[1],'ru')).map((a,i)=>`<div class="coll ${S.art[a[0]]?'on':''}" style="--i:${Math.min(i,10)}">
       <div class="ico">${S.art[a[0]]?ico(a[8],RPAL[a[3]]):ico('question','slate')}</div>
       <b>${S.art[a[0]]?a[1]:'???'}</b>
       <small>${RAR[a[3]]}</small>
@@ -9218,7 +9997,7 @@ function modalHTML(){
     const eco=!S.set.fps60;
     const curStyle=clamp(S.set.style|0,0,STYLES.length-1);
     const stylePicker=`<div class="set-card style-card">
-      <div class="style-head">${ic('crown')}<b>Стиль игры</b><small>Четыре оформления: сюжет и баланс не меняются</small></div>
+      <div class="style-head">${ic('crown')}<b>Стиль игры</b><small>Шесть оформлений: сюжет и баланс не меняются</small></div>
       <div class="style-picker">${STYLES.map((st,i)=>`<button class="style-pick ${i===curStyle?'on':''}" data-a="setStyle" data-i="${i}" style="--sc:${st.c}" aria-pressed="${i===curStyle}">
         <span class="sp-blocks">${st.blocks.map(b=>{ const [k,p]=b.split('|'); return ico(k,p); }).join('')}</span>
         <b>${st.n}</b>
@@ -9230,12 +10009,15 @@ function modalHTML(){
     <div class="set-section"><span class="rom">I</span> Производительность</div>
     <div class="set-card">
       ${setRow('battery','em','Экономия заряда',eco?'30 кадров в секунду, та же скорость':'60 кадров в секунду, максимум плавности',toggle('fps60',eco))}
+      ${setRow('bolt','gold','Эффект картошки',S.set.potato?'Половина моделей и анимаций упрощена — зато FPS выше и телефон не греется':'Упрощает модели, свечение и анимации ради максимального FPS',toggle('potato',S.set.potato))}
       ${setRow('search','vio','Показывать новые узлы','Плавный переход камеры к открытой ветке',toggle('focus',S.set.focus))}
       <div class="set-row">${tile('eye','cyan')}<div class="grow"><b>FPS и время рендера</b><small>Отладочный счётчик: кадры в секунду и стоимость перерисовки</small></div><span class="dbg-val" id="dbg_stats">—</span></div>
     </div>
     <div class="set-section"><span class="rom">II</span> Интерфейс</div>
     ${stylePicker}
     <div class="set-card">
+      <div class="lang-head">${ico('globe','cyan')}<b>Язык игры</b><small>${({ru:'Русский',en:'English',de:'Deutsch',zh:'中文',mel:'Мелстройность',67:'67'})[S.set.lang]||'Русский'}</small></div>
+      <div class="lang-picker">${LANGS.map(l=>`<button class="lang-pill ${(S.set.lang||'ru')===l.k?'on':''}" data-a="setLang" data-i="${l.k}"><b>${l.n}</b><small>${l.s}</small></button>`).join('')}</div>
       ${setRow('eye','gold','Метка «ЛУЧШЕЕ»',L(3)>=5?'Подсвечивает самое выгодное улучшение':'Нужен Закон Предвидения ур. 5',L(3)<5?`<span class="chip gold">${ico('lock','gold')}</span>`:toggle('best',S.set.best),L(3)<5)}
       ${setRow('crown','gold','Тема богатства','Плавно включается с 5 млн и меняет акценты и отделку по мере роста капитала. Выключи, чтобы оставить спокойный вид',toggle('richTheme',S.set.richTheme))}
       ${setRow('fire','red','Тряска и вспышка на джекпоте','Лёгкая тряска экрана и вспышка при джекпоте. Выключи, если нужен спокойный экран',toggle('fxShake',S.set.fxShake))}
@@ -9291,36 +10073,21 @@ function modalHTML(){
       </div>
       ${setRow('trash','red','Сбросить прогресс','Начать судьбу с чистого листа',btn('wipe',0,'Стереть','btn-sm btn-ghost'))}
     </div>
-    <div class="set-section"><span class="rom">VI</span> Справка: что с чем связано</div>
-    <div class="set-card guide-card">
-      ${setRow('coin','gold','Игра · Удача','Бросок механизма — главный источник денег. Выплата за победу = база эпохи × сила клика × множители (комбо, артефакты, талисман, законы, реальность, сложность, буст дня) × (1 + луч «Доход»). «Колода» — веер из пяти карт; при победе с шансом 2.8% открывается Карта Ужаса, умножающая выплату на ×5. Помощники нажимают механизм сами и бросают снаряды.','')}
-      ${setRow('hammer','em','Улучшение механизмов','Карточка под сценой механизма (и список в «Механизмах эпох»): до '+MUP_MAX+' уровней за деньги. Каждый уровень даёт +'+Math.round(MUP_PAY*100)+'% к выплатам, +'+(MUP_CH*100).toFixed(1)+'% к шансу выигрыша и +'+Math.round(MUP_SPD*100)+'% к темпу броска. Улучшения сохраняются после перерождения.','')}
-      ${setRow('mirror','vio','Зеркала · Кристалл · Пески','«Зеркала»: три зеркала — «Гладь» (+14% к шансу, ×0.72 выплаты), «Двойник» (без сдвига) и «Осколок» (−12% к шансу, ×1.55 выплаты), выбираешь кликом. «Кристалл»: луч бежит по четырём граням — жми, когда светится нужная: «Ясность» (+12% · ×0.8), «Сияние» (без сдвига), «Грань» (−10% · ×1.45), «Бездна» (−18% · ×2). «Пески Времени»: песчинка бежит по зонам — «Прошлое» (+13% · ×0.75), «Настоящее» (без сдвига), «Будущее» (−13% · ×1.6).','')}
-      ${setRow('fire','gold','Комбо','Растёт от побед (+7) и помощников (+1), поражение даёт +2. Тает медленно — 3 в секунду. Каждые 25 единиц дают +1× к выплатам (до ×5).','')}
-      ${setRow('clipboard','gold','Ежедневные квесты','3 задания в день. «Разминка» открывает Денежный дождь, «Полоса везения» — Инсайдерскую сделку, третье даёт пыль и инкубатор.','')}
-      ${setRow('bolt','gold','Способности · болт в HUD','Открываются за выполненные ежедневные квесты. Каждая срабатывает 1 раз в день, потом ждёт завтрашних квестов. Уровни покупаются за деньги в том же окне: каждый уровень даёт +5% ко всему доходу навсегда, усиливает дождь (×10 → больше, длиннее) и сделку (больше минут дохода). Шанс выигрыша способности не меняют.','')}
-      ${setRow('calendar','gold','Способности и буст дня','Болт в HUD открывает модальное окно: ежедневный буст (деньги, пыль и множитель дохода на 15–50 минут, серия растёт), две способности за квесты и их прокачка. Каждая способность — 1 раз в день.','')}
-      ${setRow('hIntern','gold','Помощники','Покупаются на вкладке «Игра · Удача», открываются по эпохам. У каждого помощника своя задержка броска и отдельный таймер: каждый уровень добавляет ещё одного помощника этого типа. Выплата — 35% от броска и слабеет с ростом эпохи. Цена растёт с эпохой и на 16% за уровень. Луч «Помощники» в «Будущем» ускоряет их лишь до +25%; Токио, законы и питомцы поднимают общий темп максимум в 1.6 раза.','')} 
-      ${setRow('city','em','Игра · Бизнес','Покупай уровни, запускай цикл вручную или найми менеджера. Прибыль умножается комбо, реальностью и бонусом локации.','')}
-      ${setRow('tent','vio','Экспедиция','Кнопка «Экспедиция» находится под кнопкой броска на вкладке «Игра». Выбери один из 6 маршрутов на анимированной карте: у каждого своя цена, награда, удача и риск разбойников. «Искать» стоит денег и требует передышки; на карте виден идущий отряд, а внизу — превью добычи по редкостям. Босс появляется внезапно; на тропах ищут корм, материалы, чертежи, подсказки, инкубаторы и пропуск волшебника.','')}
-      ${setRow('map','cyan','Локации','Цены растут с локацией: Гараж ${$fmt(0)} → Нью-Йорк ${$fmt(LOCS[1][1])} → Неоновый Токио ${$fmt(LOCS[2][1])} → Дубай ${$fmt(LOCS[3][1])} → Орбита ${$fmt(LOCS[4][1])} → Кибер-Марс ${$fmt(LOCS[5][1])} → Центр Галактики ${$fmt(LOCS[6][1])}. Каждая локация усиливает свой бонус.','')}
-      ${setRow('slot','red','Игра · Казино','Слоты, краш-график и рулетка. Открывается после ${$fmt(300)} общего заработка. В рулетке красное и чёрное платят ×2, зеро — ×14. Три в ряд в слотах дают лихорадку ×3 на 20 секунд.','')}
-      ${setRow('sword','red','Бой с боссом','Три мини-режима: «Разлом времени» — бей, когда искра в золотой зоне; «Печать судьбы» — жми на светящуюся руну; «Эхо-заклинание» — повтори последовательность рун. При потере всех попыток бой проигран, но остаётся утешительная добыча.','')}
-      ${setRow('tree','gold','Будущее','Радиальное древо: Ядро в центре + 10 лучей × 4 кольца = 41 узел у каждого механизма. Ядро покупается первым за деньги и открывает лучи (+15% к выплатам механизма). Кольца 2–4 луча открываются после установки узла на предыдущем кольце, уровни покупаются за деньги. Нажми узел для описания, удерживай ~0.6 с или жми кнопку внизу. Когда все 41 узел на максимуме — смотри финальную анимацию ветки.','')}
-      ${setRow('sparkles','vio','Созвездие','Экипировка 4 артефактов, компактные инкубаторы (у каждой редкости своя модель), питомцы, слияние 5→1 и Инвентарь с кнопкой «Фильтр»: мусор, материалы, корм, талисманы и чертежи. Кормом в инвентаре или на карточке активного питомца растят его уровень. Талисманы из Алтаря надеваются прямо из инвентаря и дают постоянный бонус к выплатам и удаче.','')}
-      ${setRow('hammer','gold','Мастерская','5 уровней Мастерской (Кустарная → Божественная): прокачка дорогая и открывает редкость артефактов выше, а также усиливает Алтарь талисманов. В Алтаре 5 предметов мусора/материалов плавятся в оберег: чем выше редкость и уровень Мастерской, тем сильнее талисман. Синтез двух чертежей даёт уникальный артефакт (до 3 ур.).','')}
-      ${setRow('galaxy','vio','Млечный путь','Задания эпохи → «Стабилизировать» открывает следующий механизм. Перерождение доступно уже с эпохи «Кости» (после стабилизации «Монеты»): даёт Элимум, +1 уровень выбранному наследию и мягкий множитель реальности. Множитель растёт логарифмически: +0.35× за каждое удвоение накопленного Элимума (×2 при 1, ×3.5 при 15, ×4.5 при 1000) — сотни раз он не растёт. Каждые 100 перерождений — мега (+10% к выплатам и +2% к шансу). Цена законов растёт от уровня, перерождений и накопленного Элимума.','')}
-      ${setRow('nova','red','Мега-перерождение','Каждое 100-е перерождение — мега-перерождение: навсегда +10% к выплатам и +2% к шансу выигрыша. Счётчик мега-перерождений виден в «Млечном пути» и в подсказке шанса.','')}
-      ${setRow('coin','em','Архитектор удачи','Блок «Архитектор удачи» под кнопкой броска показывает, из чего складывается шанс: база 50%, узлы «Орёл», луч Удачи, артефакты, законы V и IX, волшебник, сложность, мега-перерождения, наследие «Удача рода», улучшение механизма, талисман и питомец. Шанс выше 100% даёт несколько выплат за бросок.','')}
-      ${setRow('tent','gold','Путь и перерождение','Экспедиция (кнопка под броском) даёт находки, чертежи, инкубаторы и питомцев; Мастерская и Созвездие превращают их в артефакты и талисманы. На вкладке «Млечный» стабилизируй эпохи и переродись с эпохи «Кости»: Элимум покупает вечные законы и открывает ветку дальше, а перед перерождением выбирается наследие (+1 уровень): «Удача рода» (+1% к шансу), «Эхо Элимума» (+5% к Элимуму) или «Тёплый старт» (капитал на старте). Шанс выигрыша растёт от узлов «Орёл», луча «Удача» (после Ядра в «Будущем»), артефактов, талисмана, законов V и IX, волшебника, сложности, наследия «Удача рода», питомца и мега-перерождений; само перерождение гарантировано и шанса не требует.','')}
-      ${setRow('scroll','gold','Чертежи и силуэты','В мастерской часть предметов показана силуэтом «???». Найди обрывок чертежа в экспедиции — и появится название, рецепт и кнопка крафта.','')}
-      ${setRow('paw','gold','Слияние и рост питомцев','5 питомцев одной редкости → 1 питомец следующей редкости. Корм даёт опыт активному питомцу и повышает его уровень; каждый уровень усиливает бонус. Цепочка «Слияние питомцев 5→1» в Созвездии раскрывается и остаётся открытой.','')}
-      ${setRow('clock','cyan','Волшебные часы и мутация','Часы покупаются у волшебника. Запусти инкубатор «С часами»: шанс 35%, что вылупится питомец на редкость выше. Астральные инкубаторы не мутируют.','')}
-      ${setRow('key','vio','Ключи и высшие законы','Волшебник даёт три ключа — Легенд, Мифов и Астрала — за набор артефактов, активного питомца нужной редкости и обряд с часами. Ключ снимает печать с законов VII–IX.','')}
-      ${setRow('crown','gold','Волшебник воскресенья','Приходит по воскресеньям или по пропуску из экспедиции. 4 предложения из 1000 диковинок за Элимум: обереги удачи, деньги, ресурсы, питомцы, Элимум и часы. Диковинки скупает обратно.','')}
-      ${setRow('book','gold','Книга','Статистика, достижения, коллекция артефактов и история эпох.','')}
-      ${setRow('sliders','cyan','Настройки','Экономия заряда — 30 fps; показывать узлы — камера летит к новой ветке; метка «ЛУЧШЕЕ» — после Закона Предвидения ур. 5; для левшей — зеркалит интерфейс; большие числа — формат; сложность меняет выплаты, шансы, дроп и редкость; сброс прогресса стирает всё.','')}
-    </div>
+    <div class="set-section"><span class="rom">VI</span> Справка</div>
+    <details class="fold-card guide-card">
+      <summary>${ico('book','gold')} Что с чем связано <span class="chip gold mini-chip">9 тем</span></summary>
+      <div class="guide-rows">
+      ${setRow('coin','gold','Игра · Удача','Бросок механизма — главный источник денег. Выплата = база эпохи × сила клика × множители (комбо, артефакты, талисман, законы, реальность, сложность, буст дня) × (1 + луч «Доход»). Шанс выигрыша выше 100% даёт несколько выплат за бросок.','')}
+      ${setRow('hIntern','gold','Помощники','Один помощник = один бросок с анимацией: пока идёт анимация, он не нажимает, затем «думает» 3–5 секунд. Чем лучше помощник и выше уровень — тем быстрее думает. Выплата привязана к броску механизма, поэтому помощники не печатают миллионы.','')}
+      ${setRow('city','em','Игра · Бизнес','Покупай уровни и запускай цикл или найми менеджера. Прибыль растёт плавно: цена +14% за уровень, прибыль ×2 каждые 20 уровней.','')}
+      ${setRow('slot','red','Игра · Казино','5 игр: Слоты, Рулетка, Краш-график, Кости Судьбы и Монетный дуэль. У каждого казино своя ставка. Открывается после ${$fmt(300)} общего заработка.','')}
+      ${setRow('tree','gold','Будущее','41 узел у каждого механизма: Ядро в центре + 10 лучей × 4 кольца. Ядро открывает лучи (+15% к выплатам), лучи дают бонусы: «Удача», «Доход», «Крит», «Комбо», «Натиск», «Помощники», «Бизнес», «Ресурсы», «Боссы», «Элимум».','')}
+      ${setRow('sparkles','vio','Созвездие · Инвентарь','4 слота артефактов, инкубаторы, питомцы (сбоку фильтр по типу бонуса), слияние 5→1. В инвентаре можно продавать мусор, материалы и корм; талисманы надеваются и не продаются.','')}
+      ${setRow('hammer','gold','Мастерская','5 уровней Мастерской усиливают Алтарь талисманов и открывают редкость артефактов выше. Синтез двух чертежей даёт уникальный артефакт.','')}
+      ${setRow('galaxy','vio','Млечный путь','Задания эпохи → «Стабилизировать» открывает следующий механизм. Перерождение с эпохи «Кости» даёт Элимум, +1 уровень наследию и мягкий множитель реальности. Законы покупаются за Элимум навсегда.','')}
+      ${setRow('sliders','cyan','Настройки','Экономия заряда — 30 fps; «Эффект картошки» упрощает модели и анимации ради FPS; стили, язык, валюта, сложность, звук и резервные копии.','')}
+      </div>
+    </details>
     <div class="set-note">Автосохранение включено · прогресс хранится в этом браузере</div>`;
   }
   else if(modal==='mech'){
@@ -9375,18 +10142,21 @@ function modalHTML(){
     }).join('');
     content=`<div class="card center glow-vio" style="padding:18px 14px">
       <div class="big-ico">${ico('galaxy','vio')}</div>
-      <h3 style="font-size:16px;margin-top:8px">Схлопнуть линию времени?</h3>
-      <p class="tiny muted" style="margin:8px 0 10px">Сбросятся деньги, бизнесы, помощники и «Будущее». Останутся артефакты, законы, Элимум, наследие, питомцы, инкубаторы, чертежи, навыки, инвентарь, Мастерская и Алтарь.</p>
-      ${S.era<ERAS.length-1?`<div class="tiny muted" style="margin:-4px 0 10px">Раннее перерождение: эпоха ${S.era+1}/${ERAS.length}. Награда меньше, чем за полный путь, но Элимум, множитель и уровень наследия останутся навсегда.</div>`:''}
+      <h3 style="font-size:19px;margin-top:8px">Начать заново?</h3>
+      <div class="confirm-clear">
+        <div class="cc-reset"><b>${ico('cycle','red')} Сбросится</b><span>деньги, бизнесы, помощники, «Будущее»</span></div>
+        <div class="cc-keep"><b>${ico('shield','em')} Останется навсегда</b><span>Элимум, наследие, законы, артефакты, питомцы, инвентарь, Мастерская</span></div>
+      </div>
+      ${S.era<ERAS.length-1?`<div class="reality-hint" style="margin:0 0 10px">${ico('clock','gold')} Раннее перерождение на эпохе ${S.era+1}/${ERAS.length}: награда меньше, но всё важное останется.</div>`:''}
       <div class="row" style="justify-content:center;gap:18px;margin-bottom:8px">
         <div class="center"><small>Множитель сейчас</small><b style="font-size:18px">×${pn.curM.toFixed(2)}</b></div>
         <div style="color:var(--gold);font-size:20px">→</div>
         <div class="center"><small>После перерождения</small><b class="gold-t" style="font-size:18px">×${pn.nextM.toFixed(2)}</b></div>
       </div>
-      <div class="prestige-preview" style="text-align:left;margin:0 0 10px">${ico('diamond','vio')} Получишь <b>+${pn.g} Элимум</b> (всего ${fmt(pn.nextElim)}) · накоплено станет ${fmt(pn.nextGot)} · следующая ступень <b>×${(1+PRESTIGE_K*Math.log2(1+pn.nextMark)).toFixed(2)}</b> при ${fmt(pn.nextMark)} Элимума</div>
+      <div class="prestige-preview" style="text-align:left;margin:0 0 10px">${ico('diamond','vio')} Получишь <b>+${pn.g} Элимум</b> (всего ${fmt(pn.nextElim)}) · множитель <b>×${pn.nextM.toFixed(2)}</b> · следующая ступень при ${fmt(pn.nextMark)} Элимума</div>
       <div class="legacy-head" style="text-align:left">${ico('crown','gold')}<b>Выбери наследие</b><small>+1 уровень выбранному</small></div>
       <div class="legacy-pick">${cards}</div>
-      <div class="tiny muted" style="margin:8px 0 12px">Наследие можно выбрать заново при каждом перерождении.</div>
+      <div class="confirm-note">${ico('crown','gold')} Наследие можно менять перед каждым перерождением.</div>
       <div class="row" style="gap:8px"><div class="grow">${btn('close',0,'Отмена','btn-ghost btn-wide')}</div><div class="grow">${btn('doPrestige',0,'Переродиться','btn-vio btn-wide')}</div></div>
     </div>`;
   }
@@ -9712,6 +10482,11 @@ function render(soft){
   const t0=performance.now();
   document.body.classList.toggle('lefty',!!S.set.lefty);
   document.body.classList.toggle('rich',!!S.set.richTheme&&moneyTier()!=='0');
+  document.body.classList.toggle('potato',!!S.set.potato);
+  document.body.dataset.lang=S.set.lang||'ru';
+  document.title=trText("The Architect's Future");
+  const _wr=tab==='way'&&tasks().every(t=>t[1]);
+  if(document.body.classList.contains('way-ready')!==_wr) document.body.classList.toggle('way-ready',_wr);
   const sty=STYLES[clamp(S.set.style|0,0,STYLES.length-1)]||STYLES[0];
   if(document.body.dataset.style!==sty.k){
     document.body.dataset.style=sty.k;
@@ -9738,7 +10513,7 @@ function render(soft){
   }
   syncSkHold();
   /* Навигация зависит только от активной вкладки — кэшируем по сигнатуре */
-  const navKey=tab+'|'+(S.tut>=4&&!S.set.wayOv?'u':'');
+  const navKey=tab+'|'+(S.tut>=4&&!S.set.wayOv?'u':'')+'|'+(S.set.lang||'ru');
   if(navTabCache!==navKey){ navTabCache=navKey; put($('#nav'),renderNav()); }
   /* Пока открыта модалка, на мягких тиках не пересобираем оверлей: контент обновится
      при действии (render без аргумента) или закрытии окна. */
@@ -9791,7 +10566,7 @@ function put(el,html){
   if(el.__h===html) return;
   el.__h=html;
   const t=el.cloneNode(false);
-  t.innerHTML=iconify(html);
+  t.innerHTML=iconify(trHTML(html));
   morph(el,t);
 }
 
@@ -9995,7 +10770,7 @@ addEventListener('click',e=>{
   if(skSuppressClick&&el.closest('.sk-node')){ skSuppressClick=false; return; }
   ripple(e,el);
   const act=el.dataset.a;
-  if(A[act]) A[act](el.dataset.i,e);
+  if(A[act]) A[act](el.dataset.i,e,el);
   render();
 });
 addEventListener('keydown',e=>{
@@ -10251,6 +11026,7 @@ addEventListener('pointerdown',e=>{
   /* --- Magnet + MagicBento tilt/glare + Dock magnification --- */
   let ptrX = 0, ptrY = 0, ptrRaf = 0, magEl = null, tiltEl = null;
   const MAG_SEL = '.btn,.ib,.pill,.x-btn,.seg button,.sk-tab,.tg,.trip-mini';
+  const noMag = el => !!(el && (el.id === 'toss' || (el.classList && el.classList.contains('toss-btn'))));
 
   function clearMag(){
     if(magEl){
@@ -10278,9 +11054,10 @@ addEventListener('pointerdown',e=>{
     if(!el){ clearMag(); clearTilt(); resetDock(); return; }
 
     /* Magnet: тянем кнопку к курсору (максимум ~4.5px, у центра 0) */
-    const mag = el.closest ? el.closest(MAG_SEL) : null;
+    let mag = el.closest ? el.closest(MAG_SEL) : null;
+    if(noMag(mag)) mag = null;
     if(mag !== magEl){ clearMag(); magEl = mag; }
-    if(magEl && !magEl.closest('.mech-strip')){
+    if(magEl && !magEl.closest('.mech-strip') && !noMag(magEl)){
       const r = magEl.getBoundingClientRect();
       if(r.width && r.height){
         const dx = ptrX - (r.left + r.width / 2);
@@ -10982,7 +11759,7 @@ function loop(){
   shownIps+=(ips()-shownIps)*Math.min(1,dt*4);
   /* UI обновляется чаще на «Игре» и реже на тяжёлых экранах (дерево, экспедиция);
      в скрытой вкладке не тратим батарею на перерисовку. */
-  const uiEvery=tab==='game'?(liteMode?.18:.13):.32;
+  const uiEvery=tab==='game'?(S.set.potato?.3:liteMode?.18:.13):.32;
   if((uiAcc+=dt)>uiEvery){ uiAcc=0; render(true); }
   tickPickVisual(now);
   if((saveAcc+=dt)>5){ saveAcc=0; save(); }
