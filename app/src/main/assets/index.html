@@ -3583,7 +3583,7 @@ body.mobile .era-stab .era-cosmos::after{display:none}
 @keyframes rbDevHold{0%{opacity:.95}70%{opacity:.55}100%{opacity:0}}
 #nav button.dev-hot .ic.icl{color:#FFE9AE;animation:rbDevTap .34s cubic-bezier(.2,1.5,.35,1)}
 @keyframes rbDevTap{0%{scale:.8;rotate:-12deg}55%{scale:1.24;rotate:7deg;filter:drop-shadow(0 0 14px rgba(255,233,174,.95))}100%{scale:1;rotate:0deg}}
-.dev-rail{position:fixed;z-index:60;display:flex;gap:6px;align-items:center;padding:7px 11px;border-radius:99px;
+.dev-rail{position:fixed;z-index:500;display:flex;gap:6px;align-items:center;padding:7px 11px;border-radius:99px;
   background:rgba(9,12,20,.92);border:1px solid rgba(229,184,75,.3);
   box-shadow:0 10px 26px rgba(0,0,0,.5),0 0 22px rgba(229,184,75,.16),inset 0 1px 0 rgba(255,255,255,.06);
   pointer-events:none;opacity:0;transform:translate(-50%,8px) scale(.9);
@@ -4356,6 +4356,143 @@ body.mobile .die{width:42px;height:42px}
 body.potato #cine{display:none!important}
 @media (prefers-reduced-motion:reduce){#cine{display:none!important}}
 
+/* ============================================================
+   v1.1.6 — монета, кости, помощники, «Ток», компактность, FPS
+   ============================================================ */
+/* Декоративные слои не перехватывают нажатия */
+.stage-halo,.combo-ring,.orbit,.shots,.stg-corner,.coin-aura,.coin-orbit,.dice-aura,.deck-aura,.wheel-aura,.plinko-aura,.quant-aura,.mirror-aura,.compass-aura,.sand-aura,.helper-tap-layer,.inc-glow{pointer-events:none}
+.coin-wrap{perspective:860px}
+.coin-edge{position:absolute;inset:0;border-radius:50%;border:6px solid rgba(126,88,22,.6);transform:translateZ(-5px);pointer-events:none;box-shadow:0 0 0 1px rgba(255,233,174,.25)}
+.coin-svg{width:72%;height:72%;display:block;filter:drop-shadow(0 2px 0 rgba(255,255,255,.4)) drop-shadow(0 -1px 0 rgba(60,35,0,.28))}
+.coin-face em{font-family:'Unbounded',sans-serif;font-style:normal;font-weight:800;font-size:9px;letter-spacing:.2em;opacity:.85}
+.coin-face::before{content:"";position:absolute;inset:5px;border-radius:50%;border:1px solid rgba(255,255,255,.28);pointer-events:none}
+.coin-face.front{border:1px solid rgba(255,240,190,.6)}
+.coin-face.back{border:1px solid rgba(230,240,255,.55)}
+.coin3d .coin-svg{width:70%;height:70%}
+.cf .coin-glyph{display:grid;place-items:center;width:100%;height:74%}
+.cf b{font-size:8px;letter-spacing:.14em}
+.coin.flipping{animation:coinSpin var(--tdur,640ms) cubic-bezier(.22,.68,.3,1) forwards}
+@keyframes coinSpin{
+  0%{transform:rotateY(0) rotateX(0) translateY(0) scale(1)}
+  22%{transform:rotateY(430deg) rotateX(20deg) translateY(-44px) scale(1.08)}
+  52%{transform:rotateY(900deg) rotateX(-14deg) translateY(-58px) scale(1.12)}
+  78%{transform:rotateY(1290deg) rotateX(8deg) translateY(-16px) scale(1.04)}
+  100%{transform:rotateY(1440deg) rotateX(0) translateY(0) scale(1)}
+}
+/* Кости: несколько кубиков, уникальные стили, заметный бросок */
+.dice-box{flex-wrap:wrap;gap:10px;max-width:330px;margin:0 auto}
+#stage .die{width:62px;height:62px;border-radius:15px;padding:8px;gap:2px}
+#stage .die.dv1{background:linear-gradient(150deg,#fff8e6,#e3c164);border-color:#fff0c2}
+#stage .die.dv2{background:linear-gradient(150deg,#ffe4e6,#d9778c);border-color:#ffd0d8}
+#stage .die.dv3{background:linear-gradient(150deg,#dbeafe,#7fa4e8);border-color:#c7dcff}
+#stage .die.dv4{background:linear-gradient(150deg,#ede9fe,#a78bfa);border-color:#ddd6fe}
+#stage .die.dv5{background:linear-gradient(150deg,#d1fae5,#4ecfa0);border-color:#b7f3da}
+#stage .die.dv6{background:linear-gradient(150deg,#fef3c7,#f0a43c);border-color:#ffe1a1}
+#stage .die.dv6 i.on{background:radial-gradient(circle at 35% 30%,#7f1d1d,#2a0808)}
+#stage .die.dv5 i.on{background:radial-gradient(circle at 35% 30%,#065f46,#022c22)}
+#stage .die.dv4 i.on{background:radial-gradient(circle at 35% 30%,#4c1d95,#1e0a4a)}
+.dice-box.rolling .die{animation:diceRollN var(--tdur,780ms) cubic-bezier(.2,.65,.25,1) both}
+.dice-box.rolling .die:nth-child(2){animation-delay:.04s}
+.dice-box.rolling .die:nth-child(3){animation-delay:.08s}
+.dice-box.rolling .die:nth-child(4){animation-delay:.12s}
+.dice-box.rolling .die:nth-child(5){animation-delay:.16s}
+.dice-box.rolling .die:nth-child(6){animation-delay:.2s}
+@keyframes diceRollN{0%{transform:translate(0,0) rotate(0)}30%{transform:translate(calc(var(--rx,-18px)),-44px) rotate(-170deg) scale(1.08)}65%{transform:translate(calc(var(--rx,-18px)*.3),-16px) rotate(-290deg) scale(1.02)}100%{transform:translate(0,0) rotate(-360deg) scale(1)}}
+/* Помощники: анимация броска и кольцо КД */
+.orbit .drone.casting i{animation:helperCast .62s cubic-bezier(.35,.1,.3,1) both}
+@keyframes helperCast{0%{transform:rotate(-20deg) scale(1)}35%{transform:rotate(32deg) scale(1.4)}62%{transform:rotate(-26deg) scale(1.2)}100%{transform:rotate(0) scale(1)}}
+.orbit .drone.casting{filter:drop-shadow(0 0 12px rgba(229,184,75,.95));z-index:4}
+.orbit .drone.casting::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid rgba(255,255,255,.12);border-top-color:rgba(229,184,75,.9);animation:spin .75s linear infinite;pointer-events:none}
+.helpers-fold{margin:4px 0 10px}
+.helpers-fold>summary{cursor:pointer;display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-weight:700;font-size:12px;padding:9px 12px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.03);list-style:none}
+.helpers-fold>summary::-webkit-details-marker{display:none}
+.helpers-fold>summary svg.ic{width:18px;height:18px}
+.helpers-fold .auto-groups{margin-top:8px}
+/* «Ток»: новая сцена */
+.quant-wrap{perspective:600px}
+.qbox{width:200px;height:200px;border-radius:50%;background:radial-gradient(circle at 50% 42%,rgba(16,185,129,.16),rgba(4,10,10,.92) 62%,rgba(2,6,8,.98));border:1px solid rgba(52,211,153,.35);box-shadow:inset 0 0 42px rgba(16,185,129,.22),0 14px 34px rgba(0,0,0,.55);overflow:hidden}
+.qbox::before{content:"";position:absolute;inset:9px;border-radius:50%;border:1px dashed rgba(110,231,183,.32);pointer-events:none}
+.qgrid{position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(52,211,153,.08) 0 1px,transparent 1px 18px),repeating-linear-gradient(90deg,rgba(52,211,153,.08) 0 1px,transparent 1px 18px);mask-image:radial-gradient(circle,#000 30%,transparent 76%);-webkit-mask-image:radial-gradient(circle,#000 30%,transparent 76%);pointer-events:none}
+.qarc{position:absolute;inset:16px;border-radius:50%;pointer-events:none}
+.qarc.a1{border:2px solid transparent;border-top-color:#34d399;border-right-color:rgba(52,211,153,.3);animation:qArc 2.6s linear infinite}
+.qarc.a2{inset:30px;border:2px solid transparent;border-bottom-color:#a7f3d0;border-left-color:rgba(167,243,208,.25);animation:qArc 1.8s linear infinite reverse}
+@keyframes qArc{to{transform:rotate(360deg)}}
+.qbolt{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:.55;filter:drop-shadow(0 0 6px rgba(52,211,153,.9));transition:opacity .2s}
+.qbolt path{fill:none;stroke:#a7f3d0;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:140;stroke-dashoffset:0;animation:qBolt 1.3s linear infinite}
+.qbolt.b2 path{animation-delay:-.55s;stroke:#34d399}
+@keyframes qBolt{0%{stroke-dashoffset:140;opacity:0}18%{opacity:1}70%{opacity:1}100%{stroke-dashoffset:0;opacity:0}}
+.qbox.active .qbolt{opacity:1}
+.qbox.active .qbolt path{animation-duration:.42s}
+.qbox.active{box-shadow:inset 0 0 60px rgba(52,211,153,.45),0 0 46px rgba(16,185,129,.5),0 14px 34px rgba(0,0,0,.55)}
+.qbox.active .qcore{animation:qPulse .28s ease-in-out infinite alternate}
+.qbox.shock{animation:qShock .42s linear 2}
+.qbox.shock .qbolt{opacity:1}
+.qbox.shock .qbolt path{stroke:#fff;animation-duration:.25s}
+@keyframes qShock{0%,100%{transform:translate(0,0)}20%{transform:translate(-5px,3px) rotate(-1.5deg)}40%{transform:translate(5px,-3px) rotate(1.5deg)}60%{transform:translate(-4px,-2px)}80%{transform:translate(4px,2px)}}
+.qcore{width:78px;height:78px;background:radial-gradient(circle at 35% 30%,#134e3a,#04100c);border-color:rgba(110,231,183,.65)}
+.qspark{background:#ecfdf5;box-shadow:0 0 14px #6ee7b7,0 0 28px rgba(52,211,153,.7)}
+.qbox.shock .qcore{box-shadow:0 0 64px rgba(255,255,255,.85),0 0 110px rgba(52,211,153,.85),inset 0 0 26px rgba(167,243,208,.6)}
+.qshock-tag{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);font-size:9px;font-weight:800;letter-spacing:.12em;padding:3px 8px;border-radius:99px;background:rgba(16,185,129,.2);border:1px solid rgba(110,231,183,.55);color:#d1fae5;white-space:nowrap;animation:qSpark .8s ease-in-out infinite}
+/* Компактные карточки */
+.mup-card{padding:9px 11px}
+.mup-note{display:none}
+.auto-card{padding:8px 10px}
+.auto-card .auto-stats{gap:5px;font-size:9.5px}
+.trip-shortcut .trip-link{padding:7px 9px}
+.luck-fold summary{padding-top:8px;padding-bottom:8px}
+/* «Больше FPS»: лёгкий режим — гасим фоновые анимации и часть свечения */
+body.fpsmax .stage-halo,body.fpsmax .stg-corner,body.fpsmax .combo-ring,body.fpsmax .coin-orbit,body.fpsmax .helpers-fold .auto-ring,
+body.fpsmax .orbit .drone:not(.casting),body.fpsmax .constel-wrap circle[style*="spin"],body.fpsmax .hero-orb,body.fpsmax .aurora i,
+body.fpsmax .shoot,body.fpsmax .em-stars,body.fpsmax .bg-orb,body.fpsmax .bg-grid,body.fpsmax .sk-star,body.fpsmax .sk-hub-orbit{animation:none!important;display:none!important}
+body.fpsmax #stage{filter:none!important}
+body.fpsmax .card,body.fpsmax .sheet,body.fpsmax .btn{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+body.fpsmax .coin::after,body.fpsmax .qring,body.fpsmax .qarc{animation-duration:2s!important}
+body.fpsmax .toss-btn .toss-title,body.fpsmax .stage-halo{text-shadow:none}
+/* Золотая звезда вместо метеорита */
+.meteor.star{background:radial-gradient(circle at 35% 30%,#fff7cc,#FFD24A 45%,#E5A100 100%);border-radius:50%;box-shadow:0 0 22px rgba(255,210,74,.85),0 0 46px rgba(255,170,0,.45);animation:starFloat 2.2s ease-in-out infinite}
+.meteor.star::before,.meteor.star::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid rgba(255,233,174,.5);animation:starRing 1.8s ease-out infinite;pointer-events:none}
+.meteor.star::after{animation-delay:.9s}
+.meteor.star svg.ic{color:#5b3b00;filter:drop-shadow(0 1px 0 rgba(255,255,255,.5))}
+@keyframes starFloat{50%{transform:translateY(-7px) rotate(8deg) scale(1.06)}}
+@keyframes starRing{0%{transform:scale(1);opacity:.8}100%{transform:scale(1.9);opacity:0}}
+.horror-buff{display:flex;align-items:center;gap:6px;justify-content:center;margin:0 0 8px;padding:6px 10px;border-radius:12px;border:1px solid rgba(244,63,94,.5);background:linear-gradient(90deg,rgba(244,63,94,.18),rgba(229,184,75,.12));color:#ffd9df;font-size:11px;font-weight:700;animation:horrorGlow 1.6s ease-in-out infinite}
+@keyframes horrorGlow{50%{box-shadow:0 0 20px rgba(244,63,94,.35)}}
+/* Компактный выбор языка списком */
+.list-pick{position:relative;margin:6px 0}
+.list-pick>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;padding:9px 12px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.04);font-weight:700;font-size:12px}
+.list-pick>summary::-webkit-details-marker{display:none}
+.list-pick>summary small{margin-left:auto;color:var(--mut2);font-size:10px}
+.list-pick-menu{display:grid;gap:5px;margin-top:6px;padding:7px;border-radius:12px;border:1px solid var(--line);background:rgba(10,12,18,.96)}
+.list-pick-menu button{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:9px;border:1px solid transparent;background:rgba(255,255,255,.03);color:var(--txt);font-size:12px}
+.list-pick-menu button.on{border-color:rgba(229,184,75,.6);background:rgba(229,184,75,.12);color:#FFE9AE}
+/* Мини-инвентарь артефактов */
+.art-mini{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:7px;margin:6px 0 10px}
+.art-mini button{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 5px 7px;border-radius:13px;border:1px solid var(--line);background:rgba(255,255,255,.035);color:var(--txt);text-align:center;min-height:92px}
+.art-mini button.on{border-color:color-mix(in srgb,var(--rc,#E5B84B) 65%,transparent);background:color-mix(in srgb,var(--rc,#E5B84B) 12%,rgba(255,255,255,.02))}
+.art-mini button.eq{box-shadow:inset 0 0 0 1px rgba(229,184,75,.55)}
+.art-mini .am-ico{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:rgba(0,0,0,.32);border:1px solid color-mix(in srgb,var(--rc,#E5B84B) 45%,transparent)}
+.art-mini .am-ico svg.ic{width:22px;height:22px}
+.art-mini b{font-size:9.5px;line-height:1.2;font-weight:700}
+.art-mini small{font-size:8.5px;color:var(--mut2);line-height:1.15}
+.art-mini .am-badge{position:absolute;top:-5px;right:-4px;font-size:7.5px;font-weight:800;padding:2px 5px;border-radius:99px;background:#E5B84B;color:#2a1d05;letter-spacing:.04em}
+.art-mini button.off{opacity:.45;filter:grayscale(.7)}
+.art-mini .am-rare3{--rc:#fbbf24}
+.art-filter{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 8px}
+.art-filter button{padding:5px 10px;border-radius:99px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--mut);font-size:10.5px;font-weight:700}
+.art-filter button.on{border-color:rgba(229,184,75,.6);background:rgba(229,184,75,.14);color:#FFE9AE}
+
+/* Направление броска: лёгкий сдвиг механизма в выбранную сторону */
+.aim-pick{display:flex;align-items:center;justify-content:center;gap:6px;margin:0 0 8px;font-size:11px;color:var(--mut)}
+.aim-pick span{display:inline-flex;align-items:center;gap:4px;margin-right:2px}
+.aim-pick svg.ic{width:14px;height:14px}
+.aim-pick button{width:36px;height:30px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--txt);font-weight:800;font-size:14px;line-height:1}
+.aim-pick button.on{border-color:rgba(229,184,75,.65);background:rgba(229,184,75,.15);color:#FFE9AE;box-shadow:0 0 14px rgba(229,184,75,.25)}
+#stage{--aimx:0px}
+#stage.aim-0{--aimx:-24px}
+#stage.aim-1{--aimx:0px}
+#stage.aim-2{--aimx:24px}
+#stage > .coin-wrap,#stage > .dice-wrap,#stage > .deck-wrap,#stage > .wheel-wrap,#stage > .plinko-wrap,#stage > .quant-wrap,#stage > .mirror-wrap,#stage > .compass-wrap,#stage > .sand-wrap{margin-left:var(--aimx);transition:margin-left .22s var(--ease)}
+.meteor.star{z-index:45}
 </style>
 </head>
 <body>
@@ -4433,7 +4570,7 @@ const MPICK={
 };
 /* Улучшение механизмов эпох: до 20 уровней за деньги. Каждый уровень даёт
    +7% к выплатам, +0.4% к шансу выигрыша и +1.2% к темпу (короче задержка). */
-const MUP_MAX=20, MUP_G=1.48, MUP_PAY=.07, MUP_CH=.004, MUP_SPD=.012;
+const MUP_MAX=20, MUP_G=1.62, MUP_PAY=.07, MUP_CH=.004, MUP_SPD=.012;
 /* Наследия перерождения: при каждом перерождении выбирается одно из трёх и получает +1 уровень (до 20). */
 const LEGACY_MAX=20;
 const LEGACIES=[
@@ -4548,7 +4685,7 @@ const TREE_TPL=[
   ['city','Связи','Бонусы городов +20%',35,-285,'cycle',5000,5,'globe','emp'],
   ['off','Ночная смена','Офлайн-доход +15%',300,-285,'cycle',3000,5,'moon','emp'],
   ['casino','Фарт','Выигрыши казино +6%',165,95,'heads',100,8,'slot','cos'],
-  ['meteor','Метеориты','Золотые метеориты чаще',320,70,'casino',900,5,'meteor','cos'],
+  ['meteor','Звёздный дождь','Золотые звёзды чаще и карты Ужаса',320,70,'casino',900,5,'meteor','cos'],
   ['recipe','Чертежи','Открывает новые рецепты',320,200,'casino',1500,3,'scroll','cos'],
   ['mem','Ветка Памяти','Офлайн-доход +25%',0,205,'heads',20000,5,'clock','leg',3],
   ['chrono','Ветка Времени','Питомцы +6%, механизмы −4%',150,300,'mem',150000,5,'hourglass','leg',5],
@@ -4604,12 +4741,12 @@ const KEY_DEFS=[
 ];
 /* Экспедиционные маршруты: цена/награда/удача/риск/шанс чертежа/явка инкубаторов/эпоха открытия */
 const EXP_ROUTES=[
-  {id:'outskirts',n:'Окраины',ico:'tent',pal:'em',lock:0,cost:1,rew:1,luck:0,risk:.02,egg:.065,bp:.07,d:'Тихие тропы у дома: дёшево и почти безопасно.'},
+  {id:'outskirts',n:'Окраины',ico:'tent',pal:'em',lock:0,cost:1,rew:1,luck:0,risk:.02,egg:.065,bp:.07,d:'Тихие тропы у дома: дёшево и почти безопасно. Обычные находки.'},
   {id:'forest',n:'Шепчущий лес',ico:'tree',pal:'em',lock:1,cost:1.45,rew:1.55,luck:.04,risk:.05,egg:.055,bp:.10,d:'Чаща шепчет подсказки, а тропы уводят глубже.'},
-  {id:'caves',n:'Хрустальные пещеры',ico:'gem',pal:'blue',lock:2,cost:1.95,rew:2.15,luck:.05,risk:.08,egg:.05,bp:.13,d:'Блеск кварца и эхо подземелий.'},
-  {id:'ruins',n:'Руины Забытых',ico:'statue',pal:'vio',lock:4,cost:2.7,rew:3.0,luck:.06,risk:.12,egg:.045,bp:.18,d:'Здесь чаще находят обрывки древних чертежей и подсказки.'},
+  {id:'caves',n:'Хрустальные пещеры',ico:'gem',pal:'blue',lock:2,cost:1.95,rew:2.15,luck:.05,risk:.08,egg:.05,bp:.13,d:'Блеск кварца и эхо подземелий. Редкие находки.'},
+  {id:'ruins',n:'Руины Забытых',ico:'statue',pal:'vio',lock:4,cost:2.7,rew:3.0,luck:.06,risk:.12,egg:.045,bp:.18,d:'Здесь чаще находят обрывки чертежей и мифические находки.'},
   {id:'storm',n:'Грозовой перевал',ico:'bolt',pal:'cyan',lock:6,cost:3.6,rew:4.1,luck:.08,risk:.18,egg:.035,bp:.15,d:'Богатая добыча, но разбойники не дремлют.'},
-  {id:'void',n:'Пустошь Забвения',ico:'vortex',pal:'red',lock:8,cost:5,rew:6.2,luck:.10,risk:.24,egg:.03,bp:.22,d:'Самые щедрые находки и самый большой риск.'}
+  {id:'void',n:'Пустошь Забвения',ico:'vortex',pal:'red',lock:8,cost:5,rew:6.2,luck:.10,risk:.24,egg:.03,bp:.22,d:'Астральные находки, чертежи и самый большой риск.'}
 ];
 /* Подсказки о тайных ветках «Будущего» (открываются в экспедициях) */
 const HINT_DEFS=[
@@ -4662,7 +4799,14 @@ const PETS=[
   ['phoen','Птенец Феникса','phoenix',3,'luck',.10,'+10% к шансу выигрыша'],
   ['axo','Аксолотль','fish',2,'hatch',.20,'Инкубация быстрее на 20%'],
   ['racc','Енот-механик','key',1,'crit',.03,'+3% к шансу крита'],
-  ['cerb','Цербер Удачи','monster',3,'combo',.20,'Комбо держится дольше на 20%']
+  ['cerb','Цербер Удачи','monster',3,'combo',.20,'Комбо держится дольше на 20%'],
+  ['kit','Котёнок-везунчик','cat',0,'crit',.02,'+2% к шансу крита'],
+  ['beetle','Жук-ювелир','bug',1,'combo',.08,'Комбо держится дольше на 8%'],
+  ['seal','Тюлень-рыболов','fish',1,'luck',.035,'+3.5% к шансу выигрыша'],
+  ['griff','Грифон-страж','phoenix',2,'crit',.05,'+5% к шансу крита'],
+  ['moth','Мотылёк судьбы','bug',2,'drop',.25,'+25% к находкам деталей'],
+  ['seraph','Серафим','phoenix',3,'hatch',.40,'Инкубация быстрее на 40%'],
+  ['chronos','Хранитель Времени','clock',3,'combo',.35,'Комбо держится дольше на 35%']
 ];
 const EGG_DUR=[60,120,210,330];        /* секунд на инкубацию по редкости */
 const EGG_W=[.68,.24,.07,.01];          /* шансы редкости яйца */
@@ -4744,10 +4888,18 @@ const ITEMS=[
   ['cometCore','Ядро кометы','star',3,'mat',750,'Астральный материал для алтаря'],
   ['honey','Медовые соты','clover',1,'food',50,'Корм питомцу: +110 опыта'],
   ['cake','Кусочек торта','gift',2,'food',110,'Корм питомцу: +320 опыта'],
-  ['elixir','Эликсир роста','flask',3,'food',200,'Корм питомцу: +900 опыта']
+  ['elixir','Эликсир роста','flask',3,'food',200,'Корм питомцу: +900 опыта'],
+  ['abyssCoral','Коралл бездны','gem',2,'mat',270,'Мифический материал для алтаря'],
+  ['nebulaThread','Нить туманности','sparkles',2,'mat',290,'Мифический материал для алтаря'],
+  ['titanShard','Осколок титана','shield',3,'mat',640,'Астральный материал для алтаря'],
+  ['solarCore','Солнечное ядро','fire',3,'mat',700,'Астральный материал для алтаря'],
+  ['voidGlass','Стекло пустоты','crystal',3,'junk',610,'Астральный хлам для алтаря'],
+  ['ancientCog','Шестерня древних','gear',3,'mat',570,'Астральный материал для алтаря'],
+  ['starJam','Звёздное варенье','flask',2,'food',140,'Корм питомцу: +420 опыта'],
+  ['nectar','Нектар звёзд','drink',3,'food',220,'Корм питомцу: +1000 опыта']
 ];
 const ITEM_BY=id=>ITEMS.find(x=>x[0]===id);
-const ITEM_FOOD_XP={berry:30,fish:80,feast:220,starFruit:600,honey:110,cake:320,elixir:900};
+const ITEM_FOOD_XP={berry:30,fish:80,feast:220,starFruit:600,honey:110,cake:320,elixir:900,starJam:420,nectar:1000};
 const ITEM_KIND={junk:'Мусор',mat:'Материал',food:'Корм',talisman:'Талисман'};
 /* Пул предметов-хлама и материалов по редкости (для находок и алтаря) */
 const ITEM_POOL=[[],[],[],[]];
@@ -5052,8 +5204,8 @@ const fresh=()=>({
   exp:{d:0,steps:0,kills:0,eggs:0,next:0,route:0},
   bp:{},hints:{},keys:[0,0,0],clock:0,wiz:{week:'',buys:[0,0,0,0],curios:0,luck:0,pass:'',clocksUsed:0},
   sk:{},mup:MECH.map(()=>0),mega:0,legacy:[0,0,0],ab:{rain:0,deal:0},fin:{},
-  inv:{},ws:1,petXp:{},altar:[],tal:'',saves:{},
-  set:{fps60:1,focus:1,best:0,lefty:0,sci:0,snd:1,mus:1,vib:1,diff:1,cur:'RUB',richTheme:1,fxShake:1,autoBiz:0,autoPrestige:0,style:0,legacy:0,musVol:.6,sndVol:.8,potato:0,lang:'ru'}
+  inv:{},ws:1,petXp:{},altar:[],tal:'',horrorUntil:0,saves:{},
+  set:{fps60:1,fpsmax:0,aim:1,focus:1,best:0,lefty:0,sci:0,snd:1,mus:1,vib:1,diff:1,cur:'RUB',richTheme:1,fxShake:1,autoBiz:0,autoPrestige:0,style:0,legacy:0,musVol:.6,sndVol:.8,potato:0,lang:'ru'}
 });
 /* Приведение сохранения к актуальной схеме. Не использует функции, объявленные ниже
    (clamp и т.п.), чтобы не ловить TDZ внутри try/catch при загрузке. */
@@ -5110,6 +5262,9 @@ function normalizeState(d){
   s.set.diff=mmax(+s.set.diff||0,0,DIFFS.length-1);
   s.set.style=mmax(+s.set.style||0,0,STYLES.length-1);
   s.set.potato=+s.set.potato?1:0;
+  s.set.fpsmax=+s.set.fpsmax?1:0;
+  s.set.aim=Number.isFinite(+s.set.aim)?clamp(Math.round(+s.set.aim),0,2):1;
+  s.horrorUntil=Math.max(0,+d.horrorUntil||0);
   if(!LANGS.some(l=>l.k===s.set.lang)) s.set.lang='ru';
   s.set.musVol=mmax(isFinite(+s.set.musVol)?+s.set.musVol:.6,0,1);
   s.set.sndVol=mmax(isFinite(+s.set.sndVol)?+s.set.sndVol:.8,0,1);
@@ -5245,7 +5400,7 @@ const abInc=()=>1+.05*(abLv('rain')+abLv('deal'));
 const rainMult=()=>10+2*abLv('rain');
 const rainDur=()=>15000+2500*abLv('rain');
 const dealMin=()=>600+90*abLv('deal');
-const abCost=(k,lv=abLv(k))=>Math.ceil((k==='rain'?1800:5400)*Math.max(1,ERAS[S.era][1])*Math.pow(1.85,Math.max(0,lv)));
+const abCost=(k,lv=abLv(k))=>Math.ceil((k==='rain'?1800:5400)*Math.max(1,ERAS[S.era][1])*(1+.55*S.era)*Math.pow(2.05,Math.max(0,lv)));
 const abUpReady=()=>['rain','deal'].some(k=>abLv(k)<AB_MAX&&S.money>=abCost(k));
 const comboBoost=()=>art('combo')+petBonus('combo')+skPct('combo',S.cur);
 /* Улучшение механизмов: до MUP_MAX уровней за деньги. Каждый уровень даёт
@@ -5254,7 +5409,7 @@ const mupLv=i=>clamp(+((S.mup&&S.mup[i])||0),0,MUP_MAX);
 const mupPayK=i=>1+MUP_PAY*mupLv(i);
 const mupChK=i=>MUP_CH*mupLv(i);
 const mupSpdK=i=>MUP_SPD*mupLv(i);
-const mupCost=(i,lv=mupLv(i))=>Math.ceil(ERAS[i][1]*4*Math.pow(MUP_G,lv));
+const mupCost=(i,lv=mupLv(i))=>Math.ceil(Math.max(1,ERAS[i][1])*4*(1+.12*i)*Math.pow(MUP_G,lv));
 /* Выбор варианта в «Зеркалах», «Кристалле» и «Песках»: зеркало выбирается кликом,
    а в кристалле и песках луч/песчинка бегут по вариантам — лови нужный в момент нажатия. */
 const PICK_STEP={crystal:175,sand:300};
@@ -5265,6 +5420,9 @@ const pickIdxAt=(mi,now=Date.now())=>{
   return Math.floor(Math.max(0,now)/step)%cfg.length;
 };
 const delayOf=mi=>Math.round(Math.max(220,MECH[mi].delay/(1+diffSpd()+.04*legLv('chrono')+mupSpdK(mi))));
+/* Кости: каждый уровень улучшения добавляет новый кубик (до 6), цель растёт вместе с ними */
+const diceN=()=>Math.min(6,1+mupLv(1));
+const diceNeed=n=>Math.ceil(3.5*n);
 
 /* ============================================================
    3.1 НАВЫКИ «БУДУЩЕГО»: 41 узел на каждый механизм
@@ -5328,7 +5486,8 @@ const skCost=(mi,idx)=>{
   if(idx<=0) return skLv(mi,0)>=1?0:skCoreCost(mi);
   const r=skRing(idx), ray=skRay(idx), lv=skLv(mi,idx);
   const base=14*Math.pow(6.4,mi)*Math.pow(3.6,r-1)*(0.85+0.03*((ray*3)%5));
-  return Math.ceil(base*Math.pow(1.5,lv));
+  const b=Math.ceil(base);
+  return Math.ceil(b*Math.pow(22.5,lv));
 };
 function skCanBuy(mi,idx){
   if(idx<0||idx>=SK_TOTAL) return false;
@@ -5403,12 +5562,12 @@ function skMigrate(){
 }
 skMigrate();
 /* Инфляция экономики: крафт и законы дороже на 15% */
-const artCost=(a,lvl)=>a[4].map(v=>Math.ceil(v*(lvl+1)*1.15));
+const artCost=(a,lvl)=>a[4].map(v=>Math.ceil(v*(lvl+1)*1.15*Math.pow(1.18,S.era)));
 const artMax=a=>a.fusion?3:5;
 /* Цена закона растёт от уровня, числа перерождений и накопленного Элимума */
 const lawCostMult=()=>{
   const earned=Math.max(0,(S.got||0)+(S.elim||0));
-  return (1+.05*(S.resets||0))*(1+.006*Math.min(500,earned));
+  return (1+.05*(S.resets||0))*(1+.006*Math.min(500,earned))*Math.pow(1.22,S.era);
 };
 const lawCost=(i,lvl)=>Math.ceil(LAWS[i][2]*(lvl+1)*1.15*lawCostMult());
 /* Наследия перерождения: уровень выбранного наследия и его эффекты */
@@ -5554,6 +5713,7 @@ const mult=()=>{
   let m=prestigeMult()*(1+.10*L(0))*(1+.08*L(7));
   m*=1+locB(1,.15)+locB(4,.30)+locB(6,1);
   if(Date.now()<S.fever) m*=3;
+  if(Date.now()<(S.horrorUntil||0)) m*=1.35;
   if(Date.now()<S.daily.until) m*=1+(S.daily.bonus||0);
   m*=1+Math.min(4,combo/25);
   m*=diffCfg().pay;
@@ -5562,14 +5722,30 @@ const mult=()=>{
   m*=talMult();
   return m;
 };
-const chanceFor=i=>.5+.04*nl(PREF[i]+'heads')+art('luck')+.05*L(5)+.04*L(9)+(S.wiz.luck||0)+diffCfg().ch+skPct('luck',i)+.02*(S.mega||0)+.01*lgLv(0)+talLuck()+mupChK(i);
-const chance=()=>chanceFor(S.cur)+petBonus('luck');
+const CH_CAP=98;
+const chancePartsFor=i=>[
+  ['База',.5,'coin','gold'],
+  ['Узлы «Орёл»',.04*nl(PREF[i]+'heads'),'eagle','gold'],
+  ['Древо · луч Удачи',skPct('luck',i),'rayLuck','em'],
+  ['Артефакты',art('luck'),'gem','vio'],
+  ['Законы V и IX',.05*L(5)+.04*L(9),'book','blue'],
+  ['Волшебник',S.wiz.luck||0,'wizard','indigo'],
+  ['Сложность',diffCfg().ch,'sliders','red'],
+  ['Мега-перерождения',.02*(S.mega||0),'nova','red'],
+  ['Наследие · Удача рода',.01*lgLv(0),'clover','em'],
+  ['Улучшение механизма',mupChK(i),'hammer','cyan'],
+  ['Талисман',talLuck(),'orb','cyan'],
+  ['Питомец',petBonus('luck'),'paw','orange']
+];
+const chanceFor=i=>clamp(chancePartsFor(i).reduce((s,p)=>s+p[1],0),0,CH_CAP);
+const chance=()=>chanceFor(S.cur);
 const tailsOf=i=>.15*nl(PREF[i]+'tails');
-const critOf=i=>Math.min(1,.04*nl(PREF[i]+'crit')+skPct('crit',i));
+const critOf=i=>clamp(.04*nl(PREF[i]+'crit')+skPct('crit',i),0,1);
+const critChance=i=>clamp(critOf(i)+art('crit')+petBonus('crit'),0,1);
 const evMod=i=>([1,1.08,.98,1.05,1.12,1.1,1.14,1.16,1.18,1.22][i]||1)*mupPayK(i);
 const mechEV=i=>{
-  const h=chanceFor(i);
-  return ERAS[i][1]*(h+Math.max(0,1-h)*tailsOf(i))*(1+critOf(i)*4)*mult()*evMod(i);
+  const h=clamp(chanceFor(i),0,CH_CAP);
+  return ERAS[i][1]*(h+Math.max(0,1-h)*tailsOf(i))*(1+critChance(i)*4)*mult()*evMod(i);
 };
 const flipEV=e=>mechEV(e);
 const clickPow=()=>(1+.5*n('power'))*(1+art('click'))*(1+petBonus('click'))*(1+skPct('click',S.cur))*abInc();
@@ -5580,16 +5756,16 @@ const clickPow=()=>(1+.5*n('power'))*(1+art('click'))*(1+petBonus('click'))*(1+s
    печатают миллионы за секунды. Ветка «Помощники» ускоряет «раздумья» до 25%. */
 const autoUnlocked=i=>(i>>1)<=S.era;
 const autoEraFactor=()=>ERAS[S.era][1]/10/(1+.28*S.era);
-const autoCost=i=>Math.ceil(AUTOS[i][1]*Math.pow(1.16,S.au[i])*autoEraFactor());
+const autoCost=i=>Math.ceil(AUTOS[i][1]*Math.pow(1.22,S.au[i])*autoEraFactor());
 const autoSkillK=()=>clamp(skPct('auto',S.cur)/2,0,1);
 const autoHaste=()=>clamp((1+.25*autoSkillK())*(1+.03*L(1))*(1+locB(2,.2))*(1+petBonus('auto')),1,1.6);
-const AUTO_ANIM_S=.56;
+const AUTO_ANIM_S=.62;
 /* Базовая пауза «раздумий»: 4.6 с у первых помощников и ~3.1 с у лучших;
    бонусы и уровень сокращают её, но не меньше 2.4 с. */
 const autoThink=i=>{
-  const lv=S.au[i]|0, base=4.6-i*.08;
-  const sp=autoHaste()*(1+Math.min(.35,.02*lv));
-  return clamp(base/sp,2.4,4.8);
+  const lv=S.au[i]|0, base=6.2-i*.08;
+  const sp=autoHaste()*(1+Math.min(.35,.025*lv));
+  return clamp(base/sp,3.2,6.4);
 };
 const autoDelay=i=>autoThink(i)+AUTO_ANIM_S;
 const fmtDelay=s=>s>=1?s.toFixed(2)+' с':Math.round(s*1000)+' мс';
@@ -5597,8 +5773,8 @@ const autoRate=()=>AUTOS.reduce((s,a,i)=>s+((S.au[i]|0)>0?1/autoDelay(i):0),0);
 const autoTypeRate=i=>(S.au[i]|0)>0?1/autoDelay(i):0;
 /* Выплата за один бросок помощника: ~1.5 ожидаемого броска механизма × бонус
    уровня (линейно, чтобы прокачка была полезна, но не взрывная). */
-const autoPay=()=>mechEV(S.cur)*1.5*abInc();
-const autoPayLv=i=>autoPay()*(.85+.15*Math.max(1,S.au[i]|0));
+const autoPay=()=>mechEV(S.cur)*.85*abInc();
+const autoPayLv=i=>autoPay()*(.75+.25*Math.max(1,S.au[i]|0));
 const autoTypeIncome=i=>(S.au[i]|0)>0?autoPayLv(i)/autoDelay(i):0;
 const cycle=i=>BIZ[i][3]/(1+.1*n('cycle'))/Math.pow(2,Math.floor(S.biz[i].l/50));
 const BIZ_PROFIT_K=.14;
@@ -5630,19 +5806,53 @@ const bizQty=i=>{
   const q=Math.max(1,Math.floor(Math.log(Math.max(0,S.money*.15)/(base*Math.pow(BIZ_G,l))+1)/Math.log(BIZ_G)));
   return [q,Math.ceil(price(base,BIZ_G,l,q))];
 };
-const nodeCost=a=>Math.ceil(a[6]*Math.pow(2.1,nl(a[0]))*Math.pow(.95,L(3)));
+const nodeCost=a=>Math.ceil(a[6]*Math.pow(2.1,nl(a[0]))*Math.pow(.95,L(3))*Math.pow(1.55,S.era));
 const levels=()=>skLevelsAll();
 const artCount=()=>Object.keys(S.art).length;
 const tasks=()=>{
-  const e=S.era, need=5+4*e, ar=Math.min(2,e+1), goal=100*Math.pow(10,e);
-  return [
-    ['Нанять помощника', S.au.some(x=>x>0), ''],
-    ['Шанс выигрыша выше 100%', chance()>1, Math.round(chance()*100)+'%'],
-    ['Серия из 7 побед подряд', S.best>=7, S.best+'/7'],
-    ['Скрафтить артефакты', artCount()>=ar, Math.min(ar,artCount())+'/'+ar],
-    ['Уровни навыков «Будущего»', levels()>=need, Math.min(need,levels())+'/'+need],
-    ['Заработать за забег', S.run>=goal, $fmt(Math.min(goal,S.run))+' / '+$fmt(goal)]
-  ];
+  const e=S.era, base=[], rare=[];
+  const hires=S.au.filter(x=>x>0).length, hg=Math.min(10,2+e);
+  base.push(['Нанять помощников: '+hg, hires>=hg, Math.min(hg,hires)+'/'+hg]);
+  const cg=Math.round((1+.25*e)*100)/100;
+  base.push(['Шанс выигрыша от '+Math.round(cg*100)+'%', chance()>=cg, Math.round(Math.min(chance(),cg)*100)+'% / '+Math.round(cg*100)+'%']);
+  const sg=7+2*e;
+  base.push(['Серия из '+sg+' побед подряд', S.best>=sg, Math.min(sg,S.best)+'/'+sg]);
+  const ag=2+e;
+  base.push(['Скрафтить артефакты', S.crafts>=ag, Math.min(ag,S.crafts)+'/'+ag]);
+  const lg=6+9*e;
+  base.push(['Уровни навыков «Будущего»', levels()>=lg, Math.min(lg,levels())+'/'+lg]);
+  const wg=Math.ceil(120*Math.pow(10,e)*(1+.5*e));
+  base.push(['Заработать за забег', S.run>=wg, $fmt(Math.min(wg,S.run))+' / '+$fmt(wg)]);
+  if(e>=1){
+    const bg=2+e; rare.push(['Победить боссов: '+bg, S.exp.kills>=bg, Math.min(bg,S.exp.kills)+'/'+bg]);
+    const stg=(4+e)*5; rare.push(['Шагов в экспедициях: '+stg, S.exp.steps>=stg, Math.min(stg,S.exp.steps)+'/'+stg]);
+  }
+  if(e>=2){
+    const eg=1+Math.floor(e/2); rare.push(['Найти инкубаторы: '+eg, S.exp.eggs>=eg, Math.min(eg,S.exp.eggs)+'/'+eg]);
+    const pg=Math.min(PETS.length,1+Math.floor(e/2)), pc=Object.keys(S.pets).filter(k=>S.pets[k]>0).length;
+    rare.push(['Собрать питомцев: '+pg, pc>=pg, pc+'/'+pg]);
+    const bpg=Math.min(BP_ARTS.length,2+Math.floor(e/2)), bpc=BP_ARTS.filter(id=>S.bp[id]).length;
+    rare.push(['Найти чертежи: '+bpg, bpc>=bpg, bpc+'/'+bpg]);
+  }
+  if(e>=3){
+    const wsg=Math.min(5,2+Math.floor((e-3)/2)); rare.push(['Мастерская до ур. '+wsg, wsLv()>=wsg, wsLv()+'/'+wsg]);
+    const lsum=S.law.reduce((a,b)=>a+b,0), lgv=Math.min(14,3*e); rare.push(['Уровни законов: '+lgv, lsum>=lgv, Math.min(lgv,lsum)+'/'+lgv]);
+  }
+  if(e>=4){
+    const eg=Math.min(ARTS.length,4+Math.floor(e/2)), ec=ARTS.filter(a=>S.art[a[0]]>0).length;
+    rare.push(['Создать артефакты: '+eg, ec>=eg, ec+'/'+eg]);
+    let fc=0; for(let m=0;m<=S.era;m++) if(skLv(m,0)>=1) fc++;
+    rare.push(['Ядра механизмов: '+(S.era+1), fc>=S.era+1, fc+'/'+(S.era+1)]);
+  }
+  if(e>=5){
+    const mg=Math.max(1,Math.floor(e/2)); rare.push(['Перерождений: '+mg, (S.resets||0)>=mg, Math.min(S.resets||0,mg)+'/'+mg]);
+    const rg=Math.min(8,2+Math.floor((e-5)/2)), rc=PETS.filter(p=>p[3]>=1&&(S.pets[p[0]]||0)>0).length;
+    rare.push(['Питомцы «Редкий»+: '+rg, rc>=rg, Math.min(rg,rc)+'/'+rg]);
+  }
+  const rest=base.slice(2).concat(rare);
+  const pick=[], start=(e*3)%Math.max(1,rest.length);
+  for(let i=0;i<4&&i<rest.length;i++) pick.push(rest[(start+i)%rest.length]);
+  return base.slice(0,2).concat(pick);
 };
 const doneTasks=()=>tasks().filter(t=>t[1]).length;
 /* Перерождение доступно уже с эпохи «Кости» (2-я эпоха): чем дальше эпоха
@@ -5688,11 +5898,23 @@ function drop(p){
   }
   return -1;
 }
-const eggRarity=(bonus=0)=>{
+/* Редкость инкубатора открывается по мере прохождения эпох: на старте только
+   обычные, затем редкие, потом мифические и лишь в конце — астральные. */
+const eggCap=()=>S.era<=0?0:S.era<=2?1:S.era<=4?2:3;
+const eggRarity=(bonus=0,capBoost=0)=>{
   let r=Math.random(), acc=0, tier=0;
   for(let i=0;i<4;i++){ acc+=EGG_W[i]; if(r<acc){ tier=i; break; } }
-  return clamp(tier+bonus+diffCfg().rare+(legLv('chaos')>=3?1:0),0,3);
+  const cap=Math.min(3,eggCap()+capBoost);
+  return clamp(Math.min(tier+bonus+Math.max(0,diffCfg().rare)+(legLv('chaos')>=3?1:0),cap),0,cap);
 };
+/* Добыча экспедиции: чем дальше маршрут и эпоха, тем выше минимальная редкость */
+function rollExpItem(ri=0){
+  const r=clamp(ri|0,0,EXP_ROUTES.length-1);
+  const minR=clamp(Math.floor((S.era+1)/2)+Math.floor(r/2),0,3);
+  const rar=clamp(minR+(Math.random()<.42?1:0)+(Math.random()<.10?1:0),0,3);
+  const pool=ITEM_POOL[rar]&&ITEM_POOL[rar].length?ITEM_POOL[rar]:ITEM_POOL[0];
+  return pool[Math.random()*pool.length|0];
+}
 
 /* ============================================================
    4. ЗВУК (Web Audio API, процедурная генерация + музыка)
@@ -6305,13 +6527,13 @@ const CARD_DECK=[['heart','red'],['diamond','red'],['spade','slate'],['club','sl
 const CARD_RANKS=['A','K','Q','J','10','9','8'];
 const rollHand=()=>Array.from({length:5},()=>{ const d=CARD_DECK[Math.floor(Math.random()*4)], r=CARD_RANKS[Math.floor(Math.random()*CARD_RANKS.length)]; return {k:d[0],p:d[1],rank:r}; });
 
-function findEgg(bonus=0){
+function findEgg(bonus=0,capBoost=0){
   if(S.eggs.length>=4){
     const q=4+bonus*2; S.res[0]+=q;
     toast('Инкубаторы заняты: +'+q+' '+RES_SHORT[0],'sparkles');
     return;
   }
-  const rr=eggRarity(bonus);
+  const rr=eggRarity(bonus,capBoost);
   S.eggs.push({r:rr,at:0});
   S.exp.eggs++;
   toast('Найден инкубатор: '+RAR[rr],'egg');
@@ -6456,16 +6678,23 @@ const A={
     if(Math.random()<h%1) rolls++;
     const win=S.tut===0?true:rolls>0;
     if(S.tut===0) rolls=1;
-    const crit=Math.random()<critOf(mi)+art('crit')+petBonus('crit')+(S.tut===0?0:0);
+    const crit=Math.random()<critChance(mi);
     let v=0;
     if(win) v=ERAS[mi][1]*Math.max(1,rolls)*clickPow()*mult()*evMod(mi)*payMul*(crit?5:1);
     else v=ERAS[mi][1]*tailsOf(mi)*clickPow()*mult()*evMod(mi)*payMul;
-    let face=null, spin=0, hand=null, horror=false, plinko=null;
+    let face=null, spin=0, hand=null, horror=false, plinko=null, shock=false;
     if(mi===0) face=win?'heads':'tails';
     if(mi===1){
-      let d1,d2,tries=0;
-      do{ d1=1+(Math.random()*6|0); d2=1+(Math.random()*6|0); tries++; }while(tries<40&&(win?(d1+d2<7):(d1+d2>=7)));
-      face=[d1,d2];
+      const dn=diceN(), need=diceNeed(dn);
+      let arr, tries=0, sum=0;
+      do{ arr=Array.from({length:dn},()=>1+(Math.random()*6|0)); sum=arr.reduce((a,b)=>a+b,0); tries++; }
+      while(tries<80&&(win?(sum<need):(sum>=need)));
+      face=arr;
+    }
+    if(mi===5){
+      /* «Удар током»: шанс 18% (+2% за уровень улучшения «Тока», до 60%) умножает выплату на 1.5 */
+      shock=win&&Math.random()<clamp(.18+.02*mupLv(5),0,.6);
+      if(shock) v*=1.5;
     }
     if(mi===2){
       hand=rollHand();
@@ -6495,7 +6724,7 @@ const A={
     if(mi===6||mi===7||mi===9) face=pick;
     if(mi===8) spin=win?rand(340,380):rand(90,140);
     const dur=delayOf(mi);
-    toss={t0:now, land:now+dur, dur, mi, win, crit, rolls, v, face, spin, cx, cy, hand, horror, pick, opt, payMul, plinko};
+    toss={t0:now, land:now+dur, dur, mi, win, crit, rolls, v, face, spin, cx, cy, hand, horror, pick, opt, payMul, plinko, shock};
     msg=m.verb+'…'; lastOut=null;
     snd.whoosh(); if(mi===3||mi===7||mi===8||mi===9) snd.spin();
     musHot(dur+250); vib(6);
@@ -6697,7 +6926,7 @@ const A={
     if(!(S.au[i]>1)) autoT[i]=Math.min(autoT[i]||0,autoThink(i)*.35);
     justBought['auto'+i]=Date.now();
     snd.buy(); vib(8);
-    toast(AUTOS[i][0]+' ×'+S.au[i]+' · бросок каждые '+fmtDelay(autoDelay(i))+' · '+fmt(autoTypeIncome(i))+'/с','hIntern');
+    toast(AUTOS[i][0]+' ×'+S.au[i]+' · '+fmtDelay(autoDelay(i))+' на бросок','hIntern');
     checkAch();
   },
   travel(i){
@@ -6728,6 +6957,8 @@ const A={
     S.exp.next=now+cd*1000; exploreNext=S.exp.next;
     S.exp.steps++; S.dc.steps++; S.dc.trips++; S.exp.d++;
     const cfg=diffCfg();
+    const ri=clamp(S.exp.route|0,0,EXP_ROUTES.length-1);
+    const capBoost=ri>=4?1:0;
     const luck=chance()-.5+cfg.luck+rt.luck;
     const step=clamp(.6+luck*.6,.26,.94);
     snd.whoosh(); vib(6); musHot(cd*1000);
@@ -6768,8 +6999,8 @@ const A={
       const i=Math.random()<.55?0:1;
       const q=Math.max(2,Math.round((3+Math.random()*3+S.era*1.2)*resMult()*Math.pow(rt.rew,1.05)));
       S.res[i]+=q;
-      const it=rollItem(S.era+1); gainItem(it);
-      if(Math.random()<.12+luck*.2) findEgg(0);
+      const it=rollExpItem(ri); gainItem(it);
+      if(Math.random()<.12+luck*.2) findEgg(0,capBoost);
       expShow('crit','Редкая находка: '+RES_SHORT[i]+' ×'+fmt(q)+' · '+ITEM_BY(it)[1],RES_ICO[i]);
       snd.jackpot(); vib(16); burst(innerWidth/2,innerHeight*.4,20);
     }else if(roll<step){
@@ -6778,16 +7009,16 @@ const A={
         const q=Math.max(1,Math.round((1+Math.random()*2+S.era*.5)*resMult()*cfg.drop*rt.rew));
         S.res[i]+=q;
         let extra='';
-        if(Math.random()<.6){ const it=rollItem(S.era); gainItem(it,S.exp.steps%3===0?2:1); extra=' · + '+ITEM_BY(it)[1]; }
+        if(Math.random()<.6){ const it=rollExpItem(ri); gainItem(it,S.exp.steps%3===0?2:1); extra=' · + '+ITEM_BY(it)[1]; }
         expShow('ok','Детали для крафта: '+RES_SHORT[i]+' ×'+fmt(q)+extra,RES_ICO[i]);
         snd.buy();
       }else if(Math.random()<.42*rt.egg){
-        findEgg(0); expShow('egg','На найденной стоянке — инкубатор','egg');
+        findEgg(0,capBoost); expShow('egg','На найденной стоянке — инкубатор','egg');
         if(Math.random()<.5) gainItem(FOOD_IDS[Math.max(0,Math.min(3,S.era>>1))],2);
       }else{
         const v=Math.max(60*ERAS[S.era][1],ips()*75)*cfg.pay*rt.rew*rt.rew;
         earn(v,'exp');
-        const it=rollItem(S.era); gainItem(it,2);
+        const it=rollExpItem(ri); gainItem(it,2);
         expShow('ok','Схрон странника: +'+$fmt(v)+' · '+ITEM_BY(it)[1]+' ×2','money');
         snd.cash();
       }
@@ -7593,6 +7824,11 @@ const A={
     }
     checkAch();
   },
+  artPick(_, __, el){
+    const id=(el&&el.dataset&&el.dataset.i)||'';
+    artSel=artSel===id?'':id;
+    snd.click(); vib(5);
+  },
   equip(id){
     const a=ARTS.find(x=>x[0]===id);
     if(!a||!S.art[id]) return;
@@ -7605,6 +7841,11 @@ const A={
   },
 
   /* настройки */
+  setAim(_, __, el){
+    const v=clamp(Math.round(+(el&&el.dataset&&el.dataset.i)||0),0,2);
+    S.set.aim=v; snd.tab(); vib(5);
+    toast(v===0?'Бросок влево':v===2?'Бросок вправо':'Бросок по центру','target');
+  },
   opt(k){
     if(k==='best'&&L(3)<5){ snd.error(); return toast('Нужен Закон Предвидения ур. 5','lock'); }
     if(k==='autoBiz'&&!autoBizUnlocked()){ snd.error(); return toast('Автопокупка откроется в эпохе «Квантовый Ток» (6-я) или после 3 перерождений','lock'); }
@@ -7613,6 +7854,7 @@ const A={
     snd.click(); vib(6);
     if(k==='mus'){ if(S.set.mus){ audioReady=true; audioCtx(); musicWatch(); } else musicStop(); }
     if(k==='snd'&&S.set.snd){ audioCtx(); snd.click(); }
+    if(k==='fpsmax') toast(S.set.fpsmax?'Режим «Больше FPS» включён: фоновые анимации и часть свечения отключены':'Режим «Больше FPS» выключен — все эффекты на месте','target');
     if(k==='richTheme') toast(S.set.richTheme?'Тема богатства включена — интерфейс снова следует за капиталом':'Тема богатства выключена — интерфейс спокойный','crown');
     if(k==='fxShake') toast(S.set.fxShake?'Тряска и вспышка на джекпоте включены':'Тряска и вспышка на джекпоте выключены','fire');
     if(k==='autoBiz') toast(S.set.autoBiz?'Автопокупка бизнесов включена':'Автопокупка бизнесов выключена','city');
@@ -7638,20 +7880,53 @@ const A={
   wipe(){ modal='wipe'; snd.click(); },
   doWipe(){ saveOff=true; try{ localStorage.removeItem(KEY); }catch(e){} location.reload(); },
 
-  /* метеорит */
+  /* золотая звезда вместо метеорита */
   meteor(){
     if(!meteor) return;
-    const v=Math.max(50*ERAS[S.era][1],ips()*90);
-    earn(v,'other');
-    S.res[0]+=3;
-    burst(meteor.px||innerWidth/2,meteor.py||innerHeight/3,24);
-    fly('+'+$fmt(v),meteor.px||innerWidth/2,meteor.py||innerHeight/3,'crit');
-    toast('Золотой метеорит: +'+$fmt(v),'meteor');
-    snd.jackpot(); vib(18);
+    const px=meteor.px||innerWidth/2, py=meteor.py||innerHeight/3;
+    const tier=clamp(n('meteor'),0,5);
+    const v=Math.max(12*ERAS[S.era][1],ips()*28);
+    const cardCh=clamp(.12+.04*tier,0,.5);
+    const cards=Math.min(4,1+Math.ceil(tier/2));
+    /* 50% — «двойная звезда»: выигрыш приходит чуть позже (1.3 с), но вдвое больше */
+    if(Math.random()<.5){
+      toast('Золотая звезда заряжается…','meteor');
+      snd.spin(); vib(10);
+      meteor=null;
+      setTimeout(()=>{
+        earn(v*2,'other'); S.res[0]+=2+Math.floor(tier/2);
+        burst(px,py,28); fly('+'+$fmt(v*2),px,py-10,'crit');
+        toast('Двойная звезда: +'+$fmt(v*2),'meteor');
+        snd.jackpot(); vib(18);
+        maybeHorrorCard(px,py,cardCh,cards);
+        checkAch(); uiAcc=1;
+      },1300);
+      checkAch(); return;
+    }
+    earn(v,'other'); S.res[0]+=1+Math.floor(tier/2);
+    burst(px,py,22);
+    fly('+'+$fmt(v),px,py-10,'crit');
+    toast('Золотая звезда: +'+$fmt(v),'meteor');
+    snd.win(); vib(14);
+    maybeHorrorCard(px,py,cardCh,cards);
     meteor=null;
     checkAch();
   }
 };
+/* Карта Ужаса из золотой звезды: временный бафф ×1.35 ко всем выплатам.
+   Число карт растёт с прокачкой узла «Звёздный дождь»: 1 → 2 → 3 → 4. */
+function maybeHorrorCard(px,py,ch,cards){
+  if(Math.random()>=ch) return;
+  const now=Date.now();
+  S.horrorUntil=Math.max(now,S.horrorUntil||0)+12000+cards*7000;
+  const sec=Math.round((S.horrorUntil-now)/1000);
+  snd.jackpot(); vib([14,24,14]);
+  burst(px,py,36);
+  fly('КАРТА УЖАСА ×1.35',px,py-26,'crit');
+  try{ cine('coins',{kicker:'КАРТА УЖАСА ×1.35',amount:'×1.35 на '+sec+' с',label:'Карт выпало: '+cards,red:true}); }catch(e){}
+  toast('Карта Ужаса'+(cards>1?' ×'+cards:'')+': все выплаты ×1.35 на '+sec+' с','skull');
+  uiAcc=1;
+}
 const earn=(v,src='other')=>{
   if(v<=0) return;
   S.money+=v; S.run+=v; S.total+=v;
@@ -7758,7 +8033,7 @@ function resolveToss(now){
   if(!toss||now<toss.land) return;
   const t=toss; toss=null;
   const mi=t.mi;
-  lastOut={win:t.win, crit:t.crit, v:t.v, cur:mi, face:t.face, spin:t.spin, at:now, horror:!!t.horror, hand:t.hand||null, pick:t.pick, opt:t.opt||null};
+  lastOut={win:t.win, crit:t.crit, v:t.v, cur:mi, face:t.face, spin:t.spin, at:now, horror:!!t.horror, shock:!!t.shock, hand:t.hand||null, pick:t.pick, opt:t.opt||null};
   const winTxt=(t.opt&&t.opt.win)||WIN_TXT[mi];
   const loseTxt=(t.opt&&t.opt.lose)||LOSE_TXT[mi];
   if(t.v>0) earn(t.v,'click');
@@ -7769,9 +8044,9 @@ function resolveToss(now){
   S.streak=t.win?S.streak+1:0;
   S.best=Math.max(S.best,S.streak);
   let txt;
-  if(t.win) txt=(t.horror?'КАРТА УЖАСА ×5! ':'')+(t.crit?'КРИТ ×5! ':'')+winTxt+(t.rolls>1?' ×'+t.rolls:'');
+  if(t.win) txt=(t.shock?'УДАР ТОКОМ ×1.5! ':'')+(t.horror?'КАРТА УЖАСА ×5! ':'')+(t.crit?'КРИТ ×5! ':'')+winTxt+(t.rolls>1?' ×'+t.rolls:'');
   else txt=loseTxt;
-  msg=t.win?(t.horror?'КАРТА УЖАСА ×5! +'+$fmt(t.v):t.crit?'КРИТ ×5 · '+winTxt:(t.rolls>1?winTxt+' ×'+t.rolls:winTxt)):loseTxt;
+  msg=t.win?(t.horror?'КАРТА УЖАСА ×5! +'+$fmt(t.v):t.shock?'УДАР ТОКОМ ×1.5! +'+$fmt(t.v):t.crit?'КРИТ ×5 · '+winTxt:(t.rolls>1?winTxt+' ×'+t.rolls:winTxt)):loseTxt;
   const cx=clamp(t.cx,60,innerWidth-60), cy=clamp(t.cy-30,80,innerHeight-120);
   /* Вариант баннера: крупная сумма или джекпот (крит/карта ужаса/много выплат за бросок) */
   if(t.win){
@@ -7779,8 +8054,8 @@ function resolveToss(now){
     const ratio=t.v/baseWin;
     const jack=t.horror||ratio>=4.4;
     const big=!jack&&(t.crit||t.rolls>=2||ratio>=1.75);
-    const vcls=jack?'jackpot':(t.crit?'crit big':'big');
-    const lbl=jack?(t.horror?'КАРТА УЖАСА ×5 · ДЖЕКПОТ':t.crit?'КРИТ ×5 · ДЖЕКПОТ':'ДЖЕКПОТ'):big?(t.crit?'КРИТ ×5':t.rolls>1?'КРУПНЫЙ ВЫИГРЫШ ×'+t.rolls:'КРУПНЫЙ ВЫИГРЫШ'):(t.rolls>1?winTxt+' ×'+t.rolls:winTxt);
+    const vcls=jack?'jackpot':((t.crit||t.shock)?'crit big':'big');
+    const lbl=jack?(t.horror?'КАРТА УЖАСА ×5 · ДЖЕКПОТ':t.crit?'КРИТ ×5 · ДЖЕКПОТ':'ДЖЕКПОТ'):(t.shock?'УДАР ТОКОМ ×1.5':t.crit?'КРИТ ×5':t.rolls>1?'КРУПНЫЙ ВЫИГРЫШ ×'+t.rolls:'КРУПНЫЙ ВЫИГРЫШ');
     winBanner('+'+$fmt(t.v),lbl,cx,cy-28,vcls,t.v);
     if(jack) cine('coins',{kicker:t.horror?'КАРТА УЖАСА ×5':t.crit?'КРИТ ×5':'ДЖЕКПОТ',amount:'+'+$fmt(t.v),label:lbl,red:!!(t.horror||t.crit)});
     else if(big&&Math.random()<.16) cine('coins',{kicker:lbl,amount:'+'+$fmt(t.v),label:winTxt});
@@ -7820,7 +8095,7 @@ function autoTick(now,dt){
       continue;
     }
     if(autoT[i]<=0){
-      const dur=Math.round(clamp(520+(i%4)*60,500,760)*(liteMode?1.15:1));
+      const dur=Math.round(clamp(600+(i%4)*70,580,900)*(liteMode?1.15:1));
       autoAnim[i]=now+dur;
       autoPayQ[i]=autoPayLv(i)*(Date.now()<S.rain?rainMult():1);
       autoTap[i]=now; started=true;
@@ -7828,20 +8103,10 @@ function autoTick(now,dt){
       autoT[i]=Math.max(0,autoT[i]-dt);
     }
   }
-  if(started&&now-lastAutoFly>260){
-    lastAutoFly=now;
-    const r=$('#stage')?.getBoundingClientRect();
-    if(r) fly('помощник бросает…',r.left+r.width/2+rand(-30,30),r.top+r.height*.42,'mini');
-  }
   if(landedN>0){
     if(totalPay>0) earn(totalPay,'auto');
     if(now-lastAutoSnd>160){ lastAutoSnd=now; snd.coin(); }
     for(let k=0;k<Math.min(landedN,3);k++) if(Math.random()<.22) drop(.08);
-    if(now-lastAutoFly>320){
-      lastAutoFly=now;
-      const r=$('#stage')?.getBoundingClientRect();
-      if(r&&totalPay>0) fly('+'+$fmt(totalPay),r.left+r.width/2+rand(-32,32),r.top+r.height*.55,'mini');
-    }
   }
 }
 
@@ -7985,7 +8250,7 @@ function autoCard(a,i){
         <div class="tile auto-tile">${ico('lock','slate')}</div>
         <div class="grow">
           <div class="card-t">${a[0]}</div>
-          <div class="card-s">Откроется в эпохе ${era} (сейчас ${S.era+1}) · бросок с анимацией и пауза 3–5 с</div>
+          <div class="card-s">Откроется в эпохе ${era} (сейчас ${S.era+1})</div>
         </div>
         <span class="chip">${ico('lock','slate')} эпоха ${era}</span>
       </div>
@@ -7997,7 +8262,7 @@ function autoCard(a,i){
       <div class="tile auto-tile"><span class="auto-ring"></span>${ico(a[3],lv?hc:'slate')}<i class="tap-arm"></i></div>
       <div class="grow">
         <div class="card-t">${a[0]} ${lv?`<span class="lvl">×${lv}</span>`:''}${lv?`<span class="chip mini-chip auto-rate-chip">${fmt(rate)}/с</span>`:''}${tapping?'<span class="chip em mini-chip tap-chip">бросает</span>':''}</div>
-        <div class="card-s">${lv?`Бросок с анимацией · пауза ${fmtDelay(autoThink(i))}`:`Один бросок с анимацией, затем пауза 3–5 с · ${a[4]}`}</div>
+        <div class="card-s">${lv?`КД ${fmtDelay(autoThink(i))}`:a[4]}</div>
         ${lv?`<div class="auto-stats"><span>${ico('clock','cyan')} ${fmtDelay(delay)}</span><span>${ico('bolt','gold')} ${fmt(rate)}/с</span><span>${ico('money','em')} ${$fmt(pay)}/бросок</span></div>`:''}
       </div>
       ${btn('auto',i,(lv?'':ico('plus','gold')+' ')+$fmt(cost),'btn-gold btn-sm auto-buy',!can)}
@@ -8027,7 +8292,9 @@ function eraCard(i){
 const WCOLS=['#E5B84B','#3a4050','#ec4899','#343946','#8B5CF6','#343946','#10B981','#343946'];
 const CARD_FACE={suith:['fire','red'],suitd:['gem','red'],suits:['shield','slate'],suitc:['clover','slate']};
 const PIPS={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
-const dieHTML=v=>`<div class="die">${[...Array(9)].map((_,i)=>`<i class="${PIPS[v].includes(i)?'on':''}"></i>`).join('')}</div>`;
+const COIN_EAGLE_SVG=`<svg class="coin-svg" viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="45" fill="none" stroke="currentColor" stroke-opacity=".32" stroke-width="1.8" stroke-dasharray="2.5 3.5"/><g fill="currentColor"><path d="M47 46 C36 34 22 30 8 34 C15 38 19 42 21 47 C13 47 8 51 5 57 C15 54 24 54 32 57 C38 53 43 50 47 50 Z"/><path d="M49 46 C60 34 74 30 88 34 C81 38 77 42 75 47 C83 47 88 51 91 57 C81 54 72 54 64 57 C58 53 53 50 49 50 Z"/><path d="M48 36 C42 46 41 60 44 72 L48 82 L52 72 C55 60 54 46 48 36 Z"/><path d="M36 66 L28 88 L40 80 L48 90 L56 80 L68 88 L60 66 C54 72 42 72 36 66 Z"/><circle cx="48" cy="30" r="6.5"/><path d="M53 27 L66 31 L53 35 Z"/></g><g fill="currentColor" opacity=".7"><circle cx="17" cy="68" r="1.6"/><circle cx="79" cy="68" r="1.6"/><circle cx="25" cy="78" r="1.1"/><circle cx="71" cy="78" r="1.1"/></g></svg>`;
+const COIN_TAILS_SVG=`<svg class="coin-svg" viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="45" fill="none" stroke="currentColor" stroke-opacity=".32" stroke-width="1.8" stroke-dasharray="2.5 3.5"/><path d="M48 15 L77 26 V48 C77 65 65 78 48 85 C31 78 19 65 19 48 V26 Z" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linejoin="round"/><path d="M48 25 l5.8 12 13.2 1.9 -9.6 9.3 2.3 13.2 -11.7 -6.2 -11.7 6.2 2.3 -13.2 -9.6 -9.3 13.2 -1.9z" fill="currentColor"/><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 42c7 2 11 6 13 12M10 56c6 0 10 2 13 6"/><path d="M84 42c-7 2-11 6-13 12M86 56c-6 0-10 2-13 6"/></g></svg>`;
+const dieHTML=(v,k=0)=>`<div class="die dv${(k%6)+1}">${[...Array(9)].map((_,i)=>`<i class="${PIPS[v].includes(i)?'on':''}"></i>`).join('')}</div>`;
 const shotOrbs=()=>{
   const now=Date.now();
   if(!shots.length) return '';
@@ -8059,18 +8326,22 @@ function stageHTML(){
     obj=`<div class="coin-wrap">
       <span class="coin-aura"></span><span class="coin-orbit o1"></span><span class="coin-orbit o2"></span>
       <button class="coin ${busy?'flipping '+(toss.face||'heads'):''}" id="coin" data-a="toss" aria-label="Бросок монеты" style="--tdur:${tdur}ms;${busy?'':`transform:rotateY(${showFace==='tails'?180:0}deg)`}">
-        <span class="coin-face front"><span class="coin-glyph">${ic('eagle')}</span><em>ОРЁЛ</em></span>
-        <span class="coin-face back"><span class="coin-glyph">${ic('lattice')}</span><em>РЕШКА</em></span>
+        <span class="coin-edge"></span>
+        <span class="coin-face front"><span class="coin-glyph">${COIN_EAGLE_SVG}</span><em>ОРЁЛ</em></span>
+        <span class="coin-face back"><span class="coin-glyph">${COIN_TAILS_SVG}</span><em>РЕШКА</em></span>
       </button>
     </div>`;
   }else if(m.key==='dice'){
-    /* Во время броска показываем уже выпавшую грань — в момент остановки кубики не «переобуваются» */
-    const f=busy?((toss&&toss.face)||[3,4]):(lo&&lo.face)?lo.face:[3,4];
-    const sum=f[0]+f[1];
+    /* Кубиков столько, сколько открыто улучшениями (1 → 6), цель — от 3.5 на кубик */
+    const dn=diceN(), need=diceNeed(dn);
+    const raw=busy?((toss&&toss.face)||null):(lo&&lo.face)?lo.face:null;
+    const f=Array.from({length:dn},(_,k)=>Array.isArray(raw)?(raw[k]||1+(k*2+2)%6):1+(k*2+2)%6);
+    const sum=f.reduce((a,b)=>a+b,0);
+    const aria=f.join(' и ');
     obj=`<div class="dice-wrap">
       <span class="dice-aura"></span>
-      <button class="dice-box ${busy?'rolling':''}" data-a="toss" aria-label="Бросок костей${!busy&&lo&&lo.face?' · '+lo.face[0]+' и '+lo.face[1]:''}">${dieHTML(f[0])}${dieHTML(f[1])}</button>
-      <span class="dice-sum ${!busy&&lo?(lo.win?'win':'lose'):''}">Сумма ${sum}${!busy&&lo?(lo.win?' · от 7':' · меньше 7'):' · цель 7+'}</span>
+      <button class="dice-box ${busy?'rolling':''}" data-a="toss" aria-label="Бросок костей${!busy&&lo&&lo.face?' · '+aria:''}" style="--tdur:${tdur}ms">${f.map((v,k)=>`<span style="display:contents;--rx:${((k%2?1:-1)*(14+k*4))}px">${dieHTML(v,k)}</span>`).join('')}</button>
+      <span class="dice-sum ${!busy&&lo?(lo.win?'win':'lose'):''}">Сумма ${sum} · ${busy?'цель '+need+'+':(!lo?'цель '+need+'+':(lo.win?'от '+need:'меньше '+need))}</span>
     </div>`;
   }else if(m.key==='deck'){
     const show=!busy&&lo, hand=busy?(toss&&toss.hand?toss.hand:rollHand()):(lo&&lo.hand?lo.hand:rollHand());
@@ -8141,13 +8412,19 @@ function stageHTML(){
       </div>
     </div>`;
   }else if(m.key==='quant'){
+    const shock=!busy&&lo&&lo.shock;
     obj=`<div class="quant-wrap">
       <span class="quant-aura"></span>
-      <button class="qbox ${busy?'active':''} ${win?'won':''}" data-a="toss" aria-label="Запустить ток">
+      <button class="qbox ${busy?'active':''} ${shock?'shock':''} ${win?'won':''}" data-a="toss" aria-label="Запустить ток">
+        <i class="qgrid"></i>
+        <i class="qarc a1"></i><i class="qarc a2"></i>
+        <svg class="qbolt b1" viewBox="0 0 200 200" aria-hidden="true"><path d="M108 12 L84 78 L112 80 L78 138 L96 98 L70 94 Z"/><path d="M144 46 L126 92 L146 94 L124 132"/></svg>
+        <svg class="qbolt b2" viewBox="0 0 200 200" aria-hidden="true"><path d="M56 48 L72 92 L52 96 L74 136"/><path d="M92 156 L106 176 L100 150"/></svg>
         <i class="qring r1"></i><i class="qring r2"></i><i class="qring r3"></i>
         <i class="qelectron e1"></i><i class="qelectron e2"></i><i class="qelectron e3"></i>
         <span class="qcore">${ico('atom','em')}</span>
         <span class="qspark s1"></span><span class="qspark s2"></span><span class="qspark s3"></span>
+        ${shock?'<span class="qshock-tag">УДАР ТОКОМ ×1.5</span>':''}
       </button>
     </div>`;
   }else if(m.key==='mirror'){
@@ -8221,7 +8498,7 @@ function stageHTML(){
   }else{
     obj=`<button class="qbox" data-a="toss" aria-label="Бросок">${ico(m.ico,m.pal)}</button>`;
   }
-  return `<div id="stage" class="stg stg-${m.key} ${busy?'busy':''} ${win?'won':''} ${crit?'crit':''}" style="--pal:${pal}">
+  return `<div id="stage" class="stg aim-${S.set.aim|0} stg-${m.key} ${busy?'busy':''} ${win?'won':''} ${crit?'crit':''}" style="--pal:${pal}">
     <div class="stage-halo"></div>
     <span class="stg-corner c1"></span><span class="stg-corner c2"></span><span class="stg-corner c3"></span><span class="stg-corner c4"></span>
     <div class="combo-ring" style="--combo:${combo}"></div>
@@ -8244,8 +8521,8 @@ function orbitDrones(){
   });
   const list=arr.slice(0,10), n=list.length;
   const drones=list.map((d,i)=>{
-    const tap=now-(autoTap[d.i]||0)<420;
-    return `<span class="drone d${i%3} ${tap?'tap':''}" style="--a:${(i*360/Math.max(1,n)).toFixed(1)}deg;--orb:${(16+i*2.5).toFixed(1)}s" title="${d.name} · ур. ${d.n}"><i>${ico(d.k,d.p)}</i><em></em></span>`;
+    const tap=now-(autoTap[d.i]||0)<420, casting=(autoAnim[d.i]||0)>now && now>(autoTap[d.i]||0);
+    return `<span class="drone d${i%3} ${tap?'tap':''} ${casting?'casting':''}" style="--a:${(i*360/Math.max(1,n)).toFixed(1)}deg;--orb:${(16+i*2.5).toFixed(1)}s" title="${d.name} · ур. ${d.n}"><i>${ico(d.k,d.p)}</i><em></em></span>`;
   }).join('');
   const taps=AUTOS.map((a,i)=>{
     if(!(S.au[i]>0)) return '';
@@ -8258,26 +8535,11 @@ function orbitDrones(){
 }
 /* Разбор шанса выигрыша: показывает, из чего складывается удача Архитектора */
 function luckParts(){
-  const pct=v=>Math.round(v*1000)/10;
-  const parts=[
-    ['База',.5,'coin','gold'],
-    ['Узлы «Орёл»',.04*nl(PREF[S.cur]+'heads'),'eagle','gold'],
-    ['Древо · луч Удачи',skPct('luck',S.cur),'rayLuck','em'],
-    ['Артефакты',art('luck'),'gem','vio'],
-    ['Законы V и IX',.05*L(5)+.04*L(9),'book','blue'],
-    ['Волшебник',S.wiz.luck||0,'wizard','indigo'],
-    ['Сложность',diffCfg().ch,'sliders','red'],
-    ['Мега-перерождения',.02*(S.mega||0),'nova','red'],
-    ['Наследие · Удача рода',.01*lgLv(0),'clover','em'],
-    ['Улучшение механизма',mupChK(S.cur),'hammer','cyan'],
-    ['Талисман',talLuck(),'orb','cyan'],
-    ['Питомец',petBonus('luck'),'paw','orange']
-  ];
-  return parts.filter(p=>Math.abs(p[1])>1e-6||p[0]==='База');
+  return chancePartsFor(S.cur).filter(p=>Math.abs(p[1])>1e-6||p[0]==='База');
 }
 function viewFlip(){
   const mi=S.cur, m=MECH[mi];
-  const h=chance(), crit=Math.round(critOf(mi)*100);
+  const h=chance(), crit=Math.round(critChance(mi)*100);
   const perWin=ERAS[mi][1]*clickPow()*mult()*evMod(mi);
   const ar=autoRate(), busy=!!toss, ib=ipsBreakdown();
   const activeBoost=S.daily.until>Date.now();
@@ -8286,8 +8548,13 @@ function viewFlip(){
   const tossSub=picked?(m.key==='mirror'?`выбери зеркало · ${$fmt(perWin)} за базовый выигрыш`:`лови вариант в момент нажатия · ${$fmt(perWin)} за базовый выигрыш`):`${msg} · ${$fmt(perWin)} за выигрыш`;
   return mechanismStrip()+`
   ${stageHTML()}
+  ${Date.now()<(S.horrorUntil||0)?`<div class="horror-buff">${ico('skull','red')} Карта Ужаса: выплаты ×1.35 · ещё ${Math.ceil(((S.horrorUntil||0)-Date.now())/1000)}с</div>`:''}
   <div class="combo-badge"><span>Шанс выигрыша <b>${Math.round(h*100)}%</b></span><span>·</span><span>Комбо <b>×${(1+Math.min(4,combo/25)).toFixed(2)}</b></span>${crit?`<span>·</span><span>Крит <b>${crit}%</b></span>`:''}${activeBoost?`<span>·</span><span>Буст дня <b>×${(1+(S.daily.bonus||0)).toFixed(2)}</b></span>`:''}${tal?`<span>·</span><span>Талисман <b>+${Math.round(TAL_BONUS[tal[3]]*100)}%</b></span>`:''}</div>
   <div class="streak">${[...Array(10)].map((_,i)=>`<i class="${i<Math.min(10,S.streak)?'on':''}"></i>`).join('')}</div>
+  <div class="aim-pick" role="group" aria-label="Куда кинуть">
+    <span>${ico('target','slate')} Куда кинуть</span>
+    ${[['0','←','Влево'],['1','•','По центру'],['2','→','Вправо']].map(([i,g,l])=>`<button class="${(S.set.aim|0)===+i?'on':''}" data-a="setAim" data-i="${i}" title="${l}" aria-label="${l}" aria-pressed="${(S.set.aim|0)===+i}">${g}</button>`).join('')}
+  </div>
   <button class="btn btn-gold toss-btn ${busy?'waiting':''}" id="toss" data-a="toss" ${busy?'disabled':''}>
     <span class="toss-title">${busy?'…':m.verb.toUpperCase()}</span>
     <small>${tossSub}</small>
@@ -8297,11 +8564,11 @@ function viewFlip(){
     <button class="trip-mini" data-a="tab" data-i="trip" aria-label="Экспедиция">${ico('tent','gold')}<i></i></button>
     <button class="trip-link" data-a="tab" data-i="trip">
       <span class="trip-link-ico">${ico('compass','gold')}</span>
-      <span class="grow"><b>Экспедиция</b><small>Маршруты, добыча, боссы и инкубаторы</small></span>
+      <span class="grow"><b>Экспедиция</b><small>${route().n} · награда ×${route().rew}</small></span>
       <span class="trip-link-go">${ico('play','gold')}</span>
     </button>
   </div>
-  <div class="helper-line"><span class="chip helper-live ${ar>0?'em':''}">${ico('cycle',ar>0?'em':'slate')} Помощники: <b>${fmt(ar)}/с</b> · один бросок с анимацией, затем пауза 3–5 с${ar>0?' · чем лучше помощник, тем быстрее думает':''}</span><span class="chip">${ico(m.ico,m.pal)} ${m.hint}</span></div>
+  <div class="helper-line"><span class="chip helper-live ${ar>0?'em':''}">${ico('cycle',ar>0?'em':'slate')} Помощники: <b>${fmt(ar)}/с</b></span><span class="chip">${ico(m.ico,m.pal)} ${m.hint}</span></div>
   ${mechUpCard(mi)}
   <div class="passive-line">
     <span class="chip ${ib.total>0?'gold':''}">${ico('money',ib.total>0?'gold':'slate')} Пассивно: <b>${$fmt(ib.total)}/с</b></span>
@@ -8312,16 +8579,18 @@ function viewFlip(){
     <div class="luck-grid">${luckParts().map(([n,v,i,p])=>`<span class="luck-part ${v<0?'neg':''}">${ico(i,p)}<b>${n}</b><em>${v>0?'+':''}${Math.round(v*1000)/10}%</em></span>`).join('')}</div>
   </details>
   ${comboCard()}
-  ${dailyQuestsCard()}
-  <h2 class="helper-h2">${ico('hIntern','gold')} Помощники ${ar>0?`<span class="chip em">${fmt(ar)}/с</span>`:''}${autoHaste()>1?`<span class="chip gold mini-chip">темп ×${autoHaste().toFixed(2)}</span>`:''}</h2>
-  <div class="auto-groups">${AUTOS.reduce((acc,a,i)=>{
-    if(i%2===0){
-      const era=(i>>1)+1, open=autoUnlocked(i);
-      acc.arr.push(`<div class="auto-era-h ${open?'open':''}">${ico(open?'hIntern':'lock',open?'gold':'slate')} <span>Эпоха ${era}</span> <small>${open?'2 помощника открыты':'закрыто'}</small></div>`);
-    }
-    acc.arr.push(autoCard(a,i));
-    return acc;
-  },{arr:[]}).arr.join('')}</div>`;
+  <details class="fold-card dq-fold"><summary>${ico('clipboard','gold')} Ежедневные квесты <span class="chip gold mini-chip">${S.dq.claimed.filter(Boolean).length}/3</span><span class="chip mini-chip">${ico('calendar','slate')} буст дня</span></summary>${dailyCard(true)}${dailyQuestsCard()}</details>
+  <details class="fold-card helpers-fold">
+    <summary>${ico('hIntern','gold')} Помощники ${ar>0?`<span class="chip em mini-chip">${fmt(ar)}/с</span>`:''}${autoHaste()>1?`<span class="chip gold mini-chip">темп ×${autoHaste().toFixed(2)}</span>`:''} <span class="chip mini-chip">${AUTOS.filter((_,i)=>S.au[i]>0).length}/${AUTOS.length}</span></summary>
+    <div class="auto-groups">${AUTOS.reduce((acc,a,i)=>{
+      if(i%2===0){
+        const era=(i>>1)+1, open=autoUnlocked(i);
+        acc.arr.push(`<div class="auto-era-h ${open?'open':''}">${ico(open?'hIntern':'lock',open?'gold':'slate')} <span>Эпоха ${era}</span> <small>${open?'2 помощника открыты':'закрыто'}</small></div>`);
+      }
+      acc.arr.push(autoCard(a,i));
+      return acc;
+    },{arr:[]}).arr.join('')}</div>
+  </details>`;
 }
 
 function bizCard(i){
@@ -8531,7 +8800,14 @@ function exploreCard(){
     <div class="exp-stats"><span class="chip">${ico('map','cyan')} Шагов: ${fmt(S.exp.steps)}</span><span class="chip">${ico('egg','gold')} Инкубаторов: ${S.exp.eggs}</span><span class="chip">${ico('scroll','gold')} Чертёжи: ${bpFound}/${BP_ARTS.length}</span><span class="chip">${ico('question','slate')} Тайны: ${hintFound}/${HINT_DEFS.length}</span><span class="chip red">${ico('sword','red')} Боссов: ${S.exp.kills}</span></div>
     <div class="exp-drops">
       <span class="exp-drops-h">${ico('gift','gold')} Добыча в пути</span>
-      ${[['rust',0],['cog',1],['starIron',2],['phoenixAsh',3]].map(([id,r])=>{const it=ITEM_BY(id);return `<span class="exp-drop r${r}" style="--rc:${RC[r]}">${ico(it[2],RPAL[r])}<b>${RAR[r]}</b><small>${it[1]}</small></span>`;}).join('')}
+      ${(()=>{
+        const tierA=clamp(Math.floor(S.era/2)+Math.floor(ri/3),0,3), tierB=clamp(tierA+1,0,3);
+        const pa=(ITEM_POOL[tierA]||[]), pb=(ITEM_POOL[tierB]||[]);
+        const picks=[], seen=new Set();
+        const add=(id,r)=>{ if(id&&!seen.has(id)&&picks.length<4){ seen.add(id); picks.push([id,r]); } };
+        add(pa[0],tierA); add(pa[1],tierA); add(pb[0],tierB); add(pb[1],tierB);
+        return picks.map(([id,r])=>{const it=ITEM_BY(id); if(!it) return ''; return `<span class="exp-drop r${r}" style="--rc:${RC[r]}">${ico(it[2],RPAL[r])}<b>${RAR[r]}</b><small>${it[1]}</small></span>`;}).join('');
+      })()}
       <span class="exp-drop food" style="--rc:#F59E0B">${ico('clover','gold')}<b>Корм</b><small>для питомцев</small></span>
       <span class="exp-drop egg" style="--rc:#8B5CF6">${ico('egg','vio')}<b>Инкубатор</b><small>редкий шанс</small></span>
       <span class="exp-drop bp" style="--rc:#22D3EE">${ico('scroll','cyan')}<b>Чертёж</b><small>синтез в мастерской</small></span>
@@ -8764,8 +9040,8 @@ function viewCasino(){
     <div class="card-h"><div class="grow"><div class="card-t">Монетный дуэль</div><div class="card-s">${csp?'Монета в воздухе…':cdone?`${ccoin.res===0?'Орёл':ccoin.res===1?'Решка':'Ребро'} · ${ccoin.done}`:'Орёл или решка — ×1.92. Ребро — ×18, шанс 2%.'}</div></div><span class="chip gold">${ico('coin','gold')}</span></div>
     <div class="coin-duel">
       <div class="coin3d ${csp?'spin':''} ${cdone?(ccoin.win?'win':'lose'):''} ${!csp&&ccoin?(ccoin.res===2?'edge':ccoin.res===1?'show-tail':'show-head'):''}">
-        <span class="cf head">${ico('crown','gold')}<b>ОРЁЛ</b></span>
-        <span class="cf tail">${ico('star','gold')}<b>РЕШКА</b></span>
+        <span class="cf head"><span class="coin-glyph">${COIN_EAGLE_SVG}</span><b>ОРЁЛ</b></span>
+        <span class="cf tail"><span class="coin-glyph">${COIN_TAILS_SVG}</span><b>РЕШКА</b></span>
       </div>
       <div class="coin-side">
         <div class="roul-info ${cdone?(ccoin.win?'win':'lose'):''}">
@@ -9137,6 +9413,7 @@ function gotRay(mi,ray){ for(let r=0;r<SK_RINGS;r++){ if(skLv(mi,1+r*SK_N+ray)>0
    12. ЭКРАНЫ «СОЗВЕЗДИЕ» И «МАСТЕРСКАЯ»
    ============================================================ */
 const RPAL=['slate','blue','vio','gold'];
+let artSel='';
 function artEffect(a,lvl){
   const v=Math.round(a[6]*(1+.5*Math.max(0,lvl-1))*100);
   switch(a[5]){
@@ -9165,7 +9442,7 @@ function artCard(a){
     return `<span class="bp-chip ${ok?'on':''}">${ok&&b?ico(b[8],RPAL[b[3]]):ico('lock','slate')}${ok&&b?b[1]:'Чертёж '+(i+1)+' не найден'}</span>`;
   }).join('<b class="fuse-plus">+</b>')}</div>`:'';
   /* Силуэт, пока не найдены нужные чертежи */
-  if(isF&&haveBP<2){
+  if(isF&&haveBP<2&&!lvl){
     return `<div class="art-card unknown fusion-card" style="--rc:#5b6273">
       <span class="art-eye">${ico('fuse','slate')} СИНТЕЗ ${haveBP}/2</span>
       <div class="art-top">
@@ -9179,7 +9456,7 @@ function artCard(a){
       </div>
     </div>`;
   }
-  if(!haveBP){
+  if(!haveBP&&!lvl){
     return `<div class="art-card unknown" style="--rc:#5b6273">
       <span class="art-eye">${ico('eye','slate')} НЕИЗВЕСТНЫЙ ПРЕДМЕТ</span>
       <div class="art-top">
@@ -9192,7 +9469,7 @@ function artCard(a){
       </div>
     </div>`;
   }
-  if(!recipeOk){
+  if(!recipeOk&&!lvl){
     return `<div class="art-card unknown" style="--rc:#5b6273">
       <span class="art-eye">${ico(wsLv()<needWs?'hammer':'lock','slate')} ${wsLv()<needWs?'НУЖНА МАСТЕРСКАЯ':'НЕ ОТКРЫТО'}</span>
       <div class="art-top">
@@ -9231,26 +9508,40 @@ function equippedStrip(){
     ?`<span class="eq-chip on" style="--rc:${a.fusion?'#FBBF24':RC[a[3]]}">${ico(a[8],a.fusion?'gold':RPAL[a[3]])}<b>${SLOTS[i]}: ${a[1]}</b><small>ур. ${S.art[a[0]]}</small></span>`
     :`<span class="eq-chip">${ico('lock','slate')}<b>${SLOTS[i]}</b><small>пусто</small></span>`).join('')}</div>`;
 }
+function artMiniCard(a,kind=''){
+  const id=a[0], lvl=S.art[id]||0, isF=!!a.fusion, equipped=S.eq.includes(id);
+  const needBP=!isF&&BP_ARTS.includes(id);
+  const haveBP=isF?!!(a.fuse&&a.fuse.every(x=>S.bp[x])):(!needBP||!!S.bp[id]);
+  const known=!!lvl||haveBP;
+  const maxLv=artMax(a), maxed=lvl>=maxLv;
+  const col=isF?'#FBBF24':RC[a[3]];
+  const sub=lvl?('ур. '+lvl+'/'+maxLv):(known?'не создан':'не найден');
+  return `<button class="art-mini-item ${artSel===id?'on':''} ${lvl?'':'off'} ${equipped?'eq':''} ${kind==='bp'?'bp':''}" data-a="artPick" data-i="${id}" style="--rc:${col}" aria-label="${known?a[1]:'???'}">
+    <span class="am-ico">${known?ico(isF?'fuse':a[8],isF?'gold':RPAL[a[3]]):ico(kind==='bp'?'scroll':'lock','slate')}</span>
+    <b>${known?(kind==='bp'&&!BP_ARTS.includes(id)&&!isF?a[1]:a[1]):'???'}</b>
+    <small>${kind==='bp'?(lvl?'чертёж · создан':'чертёж найден'):sub}</small>
+    ${equipped?'<span class="am-badge">НАДЕТ</span>':(lvl&&maxed?'<span class="am-badge" style="background:#34d399;color:#04241a">MAX</span>':'')}
+  </button>`;
+}
 function bpStrip(){
   const found=BP_ARTS.filter(id=>S.bp[id]).length;
   return `<div class="card tight bp-card">
-    <div class="card-h">${tile('scroll','gold')}<div class="grow"><div class="card-t">Чертежи мастерской <span class="chip gold mini-chip">${found}/${BP_ARTS.length}</span></div><div class="card-s">Обрывки находятся в экспедициях (чаще на дальних маршрутах). Пара разных чертежей открывает уникальный синтез ниже.</div></div></div>
-    <div class="bp-row">${BP_ARTS.map(id=>{
-      const a=ART_BY(id)||['','???',0,0,[],'',0,0,'lock'];
-      const ok=!!S.bp[id];
-      return `<span class="bp-chip ${ok?'on':''}">${ok?ico(a[8],RPAL[a[3]]):ico('lock','slate')}${ok?a[1]:'???'}</span>`;
-    }).join('')}</div>
+    <div class="card-h">${tile('scroll','gold')}<div class="grow"><div class="card-t">Чертежи мастерской <span class="chip gold mini-chip">${found}/${BP_ARTS.length}</span></div><div class="card-s">Обрывки находятся в экспедициях. Два разных чертежа открывают уникальный синтез ниже. Нажми на чертёж, чтобы увидеть подробности.</div></div></div>
+    <div class="art-mini bp-mini">${BP_ARTS.map(id=>artMiniCard(ART_BY(id),'bp')).join('')}</div>
   </div>`;
 }
 function fuseStrip(){
-  const done=FUSIONS.filter(f=>S.bp[f.pair[0]]&&S.bp[f.pair[1]]).length;
+  const done=FUSIONS.filter(f=>S.art[f.id]>0||(S.bp[f.pair[0]]&&S.bp[f.pair[1]])).length;
   return `<div class="card tight fuse-intro">
-    <div class="card-h">${tile('fuse','gold')}<div class="grow"><div class="card-t">Синтез чертежей <span class="chip gold mini-chip">${done}/${FUSIONS.length} открыто</span></div><div class="card-s">Два разных найденных чертежа сплавляются в уникальный артефакт: Венец, Ожерелье, Компас, Перстень, Талисман или Печать. У синтеза 3 уровня.</div></div></div>
-  </div>${FUSIONS.map(f=>artCard(ART_BY(f.id))).join('')}`;
+    <div class="card-h">${tile('fuse','gold')}<div class="grow"><div class="card-t">Синтез чертежей <span class="chip gold mini-chip">${done}/${FUSIONS.length} доступно</span></div><div class="card-s">Мини-инвентарь синтезов: два разных найденных чертежа сплавляются в уникальный артефакт. Нажми на предмет — внизу появятся рецепт и кнопка синтеза. У синтеза 3 уровня.</div></div></div>
+    <div class="art-mini">${FUSIONS.map(f=>artMiniCard(ART_BY(f.id),'fuse')).join('')}</div>
+  </div>`;
 }
 function viewWorkshop(){
   const base=ARTS.filter(a=>!a.fusion);
   const equipped=S.eq.filter(id=>S.art[id]).length;
+  const asel=ART_BY(artSel);
+  const selA=asel&&(asel.fusion?(S.art[asel[0]]>0||asel.fuse.every(x=>S.bp[x])):true)?asel:null;
   return `<div class="tree-head">
     <div><div class="stab-kicker">КУЗНИЦА АРХИТЕКТОРА</div><h1>Мастерская</h1></div>
     <span class="chip gold">${ico('hammer','gold')} ${S.crafts} крафтов · ${equipped}/4</span>
@@ -9258,11 +9549,15 @@ function viewWorkshop(){
   ${wsHTML()}
   ${equippedStrip()}
   ${altarHTML()}
+  <h2>Чертежи <span class="chip gold">${ico('scroll','gold')} ${BP_ARTS.filter(id=>S.bp[id]).length}/${BP_ARTS.length}</span></h2>
   ${bpStrip()}
   <h2>Синтез чертежей <span class="chip gold">${ico('fuse','gold')} уникальные</span></h2>
-  <div class="art-grid">${fuseStrip()}</div>
-  <h2>Артефакты <span class="chip em">${S.eq.filter(id=>S.art[id]).length}/4 надето</span></h2>
-  <div class="art-grid">${base.map(a=>artCard(a)).join('')}</div>
+  ${fuseStrip()}
+  <h2>Артефакты <span class="chip em">${equipped}/4 надето</span></h2>
+  <div class="card tight art-inv">
+    <div class="art-mini">${base.map(a=>artMiniCard(a)).join('')}</div>
+  </div>
+  ${selA?`<div class="art-detail">${artCard(selA)}</div>`:`<div class="card tight art-detail-hint">${ico('eye','slate')} <span>Нажми на предмет в мини-инвентаре — здесь появятся стоимость, эффект и кнопка создания.</span></div>`}
   <div class="card tight" style="text-align:center;margin-top:4px"><div class="card-h" style="justify-content:center;gap:8px"><div class="card-s">Материалы и мусор для алтаря — во вкладке «Созвездие» → Инвентарь.</div>${btn('tab','craft',ico('tag','gold')+' Открыть инвентарь','btn-ghost btn-sm')}</div></div>`;
 }
 /* Модели инкубаторов: у каждой редкости своя форма */
@@ -10009,15 +10304,18 @@ function modalHTML(){
     <div class="set-section"><span class="rom">I</span> Производительность</div>
     <div class="set-card">
       ${setRow('battery','em','Экономия заряда',eco?'30 кадров в секунду, та же скорость':'60 кадров в секунду, максимум плавности',toggle('fps60',eco))}
+      ${setRow('target','gold','Больше FPS',S.set.fpsmax?'Фоновые анимации и часть свечения отключены — главные анимации, бросок и помощники остаются':'Лёгкий режим: урезает фоновые анимации и чуть качество эффектов ради плавности',toggle('fpsmax',S.set.fpsmax))}
       ${setRow('bolt','gold','Эффект картошки',S.set.potato?'Половина моделей и анимаций упрощена — зато FPS выше и телефон не греется':'Упрощает модели, свечение и анимации ради максимального FPS',toggle('potato',S.set.potato))}
       ${setRow('search','vio','Показывать новые узлы','Плавный переход камеры к открытой ветке',toggle('focus',S.set.focus))}
-      <div class="set-row">${tile('eye','cyan')}<div class="grow"><b>FPS и время рендера</b><small>Отладочный счётчик: кадры в секунду и стоимость перерисовки</small></div><span class="dbg-val" id="dbg_stats">—</span></div>
     </div>
     <div class="set-section"><span class="rom">II</span> Интерфейс</div>
     ${stylePicker}
     <div class="set-card">
       <div class="lang-head">${ico('globe','cyan')}<b>Язык игры</b><small>${({ru:'Русский',en:'English',de:'Deutsch',zh:'中文',mel:'Мелстройность',67:'67'})[S.set.lang]||'Русский'}</small></div>
-      <div class="lang-picker">${LANGS.map(l=>`<button class="lang-pill ${(S.set.lang||'ru')===l.k?'on':''}" data-a="setLang" data-i="${l.k}"><b>${l.n}</b><small>${l.s}</small></button>`).join('')}</div>
+      <details class="list-pick lang-list">
+        <summary>${ico('globe','cyan')} ${(LANGS.find(l=>(l.k||'ru')===(S.set.lang||'ru'))||LANGS[0]).n} <small>${ico('down','slate')} сменить язык</small></summary>
+        <div class="list-pick-menu">${LANGS.map(l=>`<button class="${(S.set.lang||'ru')===l.k?'on':''}" data-a="setLang" data-i="${l.k}"><span><b>${l.n}</b> <small>${l.s}</small></span>${(S.set.lang||'ru')===l.k?ico('check','gold'):''}</button>`).join('')}</div>
+      </details>
       ${setRow('eye','gold','Метка «ЛУЧШЕЕ»',L(3)>=5?'Подсвечивает самое выгодное улучшение':'Нужен Закон Предвидения ур. 5',L(3)<5?`<span class="chip gold">${ico('lock','gold')}</span>`:toggle('best',S.set.best),L(3)<5)}
       ${setRow('crown','gold','Тема богатства','Плавно включается с 5 млн и меняет акценты и отделку по мере роста капитала. Выключи, чтобы оставить спокойный вид',toggle('richTheme',S.set.richTheme))}
       ${setRow('fire','red','Тряска и вспышка на джекпоте','Лёгкая тряска экрана и вспышка при джекпоте. Выключи, если нужен спокойный экран',toggle('fxShake',S.set.fxShake))}
@@ -10077,15 +10375,15 @@ function modalHTML(){
     <details class="fold-card guide-card">
       <summary>${ico('book','gold')} Что с чем связано <span class="chip gold mini-chip">9 тем</span></summary>
       <div class="guide-rows">
-      ${setRow('coin','gold','Игра · Удача','Бросок механизма — главный источник денег. Выплата = база эпохи × сила клика × множители (комбо, артефакты, талисман, законы, реальность, сложность, буст дня) × (1 + луч «Доход»). Шанс выигрыша выше 100% даёт несколько выплат за бросок.','')}
-      ${setRow('hIntern','gold','Помощники','Один помощник = один бросок с анимацией: пока идёт анимация, он не нажимает, затем «думает» 3–5 секунд. Чем лучше помощник и выше уровень — тем быстрее думает. Выплата привязана к броску механизма, поэтому помощники не печатают миллионы.','')}
+      ${setRow('coin','gold','Игра · Удача','Бросок механизма — главный источник денег. Выплата = база эпохи × сила клика × множители (комбо, артефакты, талисман, законы, реальность, сложность, буст дня, Карта Ужаса ×1.35) × (1 + луч «Доход»). Шанс выигрыша выше 100% даёт несколько выплат за бросок. «Звёздный дождь» (золотая звезда) иногда даёт Карту Ужаса, а «Ток» может ударить ×1.5.','')}
+      ${setRow('hIntern','gold','Помощники','Один помощник = один бросок с анимацией: пока идёт анимация, он не нажимает, затем «думает» и остывает (КД 3–6 с). Чем выше уровень — тем быстрее думает. Выплата — 85% от среднего броска механизма, поэтому помощники не печатают миллионы.','')}
       ${setRow('city','em','Игра · Бизнес','Покупай уровни и запускай цикл или найми менеджера. Прибыль растёт плавно: цена +14% за уровень, прибыль ×2 каждые 20 уровней.','')}
       ${setRow('slot','red','Игра · Казино','5 игр: Слоты, Рулетка, Краш-график, Кости Судьбы и Монетный дуэль. У каждого казино своя ставка. Открывается после ${$fmt(300)} общего заработка.','')}
       ${setRow('tree','gold','Будущее','41 узел у каждого механизма: Ядро в центре + 10 лучей × 4 кольца. Ядро открывает лучи (+15% к выплатам), лучи дают бонусы: «Удача», «Доход», «Крит», «Комбо», «Натиск», «Помощники», «Бизнес», «Ресурсы», «Боссы», «Элимум».','')}
-      ${setRow('sparkles','vio','Созвездие · Инвентарь','4 слота артефактов, инкубаторы, питомцы (сбоку фильтр по типу бонуса), слияние 5→1. В инвентаре можно продавать мусор, материалы и корм; талисманы надеваются и не продаются.','')}
-      ${setRow('hammer','gold','Мастерская','5 уровней Мастерской усиливают Алтарь талисманов и открывают редкость артефактов выше. Синтез двух чертежей даёт уникальный артефакт.','')}
+      ${setRow('sparkles','vio','Созвездие · Инвентарь','4 слота артефактов, инкубаторы, питомцы (сбоку фильтр по типу бонуса), слияние 5→1. В инвентаре можно продавать мусор, материалы и корм; талисманы надеваются и не продаются. В экспедициях редкость находок и инкубаторов растёт по этапам: обычные → редкие → мифические → астральные.','')}
+      ${setRow('hammer','gold','Мастерская','5 уровней Мастерской усиливают Алтарь талисманов и открывают редкость артефактов выше. Чертежи, синтезы и артефакты показаны как мини-инвентарь: нажми на предмет — внизу появятся рецепт, стоимость и кнопка. Синтез двух чертежей даёт уникальный артефакт, и он остаётся в коллекции даже после снятия.','')}
       ${setRow('galaxy','vio','Млечный путь','Задания эпохи → «Стабилизировать» открывает следующий механизм. Перерождение с эпохи «Кости» даёт Элимум, +1 уровень наследию и мягкий множитель реальности. Законы покупаются за Элимум навсегда.','')}
-      ${setRow('sliders','cyan','Настройки','Экономия заряда — 30 fps; «Эффект картошки» упрощает модели и анимации ради FPS; стили, язык, валюта, сложность, звук и резервные копии.','')}
+      ${setRow('sliders','cyan','Настройки','Экономия заряда — 30 fps; «Больше FPS» отключает фоновые анимации и часть свечения, оставляя главные; «Эффект картошки» упрощает модели и анимации ради FPS; стили, язык, валюта, сложность, звук и резервные копии.','')}
       </div>
     </details>
     <div class="set-note">Автосохранение включено · прогресс хранится в этом браузере</div>`;
@@ -10483,6 +10781,7 @@ function render(soft){
   document.body.classList.toggle('lefty',!!S.set.lefty);
   document.body.classList.toggle('rich',!!S.set.richTheme&&moneyTier()!=='0');
   document.body.classList.toggle('potato',!!S.set.potato);
+  document.body.classList.toggle('fpsmax',!!S.set.fpsmax);
   document.body.dataset.lang=S.set.lang||'ru';
   document.title=trText("The Architect's Future");
   const _wr=tab==='way'&&tasks().every(t=>t[1]);
@@ -10521,7 +10820,7 @@ function render(soft){
     const tut=(!eraFx&&!skFinale&&!wayOvOpen())?tutorialHTML():'';
     const over=(modal?modalHTML():'')
       +(skFinale?skFinaleHTML():'')
-      +((meteor&&tab==='game')?`<button class="meteor" data-a="meteor" style="left:${meteor.x}%;top:${meteor.y}%" aria-label="Золотой метеорит">${ico('meteor','gold')}</button>`:'')
+      +((meteor&&tab==='game')?`<button class="meteor star" data-a="meteor" style="left:${meteor.x}%;top:${meteor.y}%" aria-label="Золотая звезда">${ico('star','gold')}</button>`:'')
       +hatchOverlay()
       +tut
       +eraOverlay()
@@ -11288,18 +11587,20 @@ function devOpenPanel(el){
 A.bookTap=function(_, ev){
   const btn=(ev&&ev.target&&ev.target.closest)?ev.target.closest('#n_book'):null;
   const wasBook=(tab==='book');
-  if(!wasBook) devBookTap=0;
+  /* Считаем КАЖДОЕ нажатие по «Книге» подряд: переключение вкладки не обнуляет счётчик.
+     Окно 5 с между нажатиями — достаточно, чтобы успеть настучать 7 раз даже не спеша. */
   devBookTap++;
   clearTimeout(devBookTapT);
   const n=devBookTap;
   if(n>=7){
     devBookTap=0;
-    devBookTapT=setTimeout(devResetTaps,1200);
+    devBookTapT=setTimeout(devResetTaps,1400);
     rbDevTapFx(7, btn);
     devOpenPanel(btn);
+    if(!wasBook) A.tab('book');
     return;
   }
-  devBookTapT=setTimeout(devResetTaps,3600);
+  devBookTapT=setTimeout(devResetTaps,5000);
   if(!wasBook) A.tab('book');
   else { try{ snd.click(); }catch(e){} try{ vib(6); }catch(e){} }
   rbDevTapFx(n, btn);
@@ -11745,7 +12046,7 @@ function loop(){
     }
     if(meteor&&now>meteor.until) meteor=null;
     else if(!meteor&&S.tut>=3&&tab==='game'&&Math.random()<dt*(1+n('meteor'))/160){
-      meteor={x:rand(8,72),y:rand(20,58),until:now+9000};
+      meteor={x:rand(8,72),y:rand(20,58),until:now+9000,star:1};
       meteor.px=meteor.x/100*innerWidth;
       meteor.py=meteor.y/100*innerHeight;
     }
@@ -11759,7 +12060,7 @@ function loop(){
   shownIps+=(ips()-shownIps)*Math.min(1,dt*4);
   /* UI обновляется чаще на «Игре» и реже на тяжёлых экранах (дерево, экспедиция);
      в скрытой вкладке не тратим батарею на перерисовку. */
-  const uiEvery=tab==='game'?(S.set.potato?.3:liteMode?.18:.13):.32;
+  const uiEvery=tab==='game'?(S.set.fpsmax?.22:S.set.potato?.3:liteMode?.18:.13):.4;
   if((uiAcc+=dt)>uiEvery){ uiAcc=0; render(true); }
   tickPickVisual(now);
   if((saveAcc+=dt)>5){ saveAcc=0; save(); }
